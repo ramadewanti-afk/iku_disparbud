@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -28,13 +29,25 @@ export default function IndikatorPage() {
   // Load initial data from localStorage
   useEffect(() => {
     setIsClient(true);
+    let storedIkuData: IKUData[] | null = null;
     try {
-      const storedIkuData = localStorage.getItem('ikuData');
-      setData(storedIkuData ? JSON.parse(storedIkuData) : initialIkuDataList);
+      const storedIku = localStorage.getItem('ikuData');
+      if (storedIku) {
+        storedIkuData = JSON.parse(storedIku);
+      } else {
+        localStorage.setItem('ikuData', JSON.stringify(initialIkuDataList));
+        storedIkuData = initialIkuDataList;
+      }
       
-      setUrusanList(getUrusanList());
-      setTujuanList(getTujuanData());
-      setSasaranList(getSasaranData());
+      const storedUrusan = getUrusanList();
+      const storedTujuan = getTujuanData();
+      const storedSasaran = getSasaranData();
+      
+      setData(storedIkuData || initialIkuDataList);
+      setUrusanList(storedUrusan);
+      setTujuanList(storedTujuan);
+      setSasaranList(storedSasaran);
+
     } catch (error) {
       console.error("Failed to read from localStorage", error);
       setData(initialIkuDataList);
@@ -115,9 +128,7 @@ export default function IndikatorPage() {
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
                           {ikusForTujuan.length > 0 && (
-                            <div className="pb-4 space-y-4">
-                              <h4 className="text-md font-semibold text-foreground">Indikator Kinerja Utama (IKU) Tujuan</h4>
-                              <div className="space-y-6">
+                            <div className="space-y-6 pb-4">
                                 {ikusForTujuan.map((iku) => (
                                   <IkuCard
                                     key={iku.id}
@@ -127,7 +138,6 @@ export default function IndikatorPage() {
                                     onDelete={deleteIku}
                                   />
                                 ))}
-                              </div>
                             </div>
                           )}
                           
@@ -143,21 +153,16 @@ export default function IndikatorPage() {
                                     <AccordionTrigger className="font-medium hover:no-underline">
                                       {sasaran.description}
                                     </AccordionTrigger>
-                                    <AccordionContent className="pt-4">
-                                      <div className="pb-2">
-                                        <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Utama (IKU) Sasaran</h4>
-                                      </div>
-                                      <div className="space-y-6">
-                                        {ikusForSasaran.map((iku) => (
-                                          <IkuCard
-                                            key={iku.id}
-                                            iku={iku}
-                                            isAdmin={isAdmin}
-                                            onUpdate={updateIku}
-                                            onDelete={deleteIku}
-                                          />
-                                        ))}
-                                      </div>
+                                    <AccordionContent className="pt-4 space-y-6">
+                                      {ikusForSasaran.map((iku) => (
+                                        <IkuCard
+                                          key={iku.id}
+                                          iku={iku}
+                                          isAdmin={isAdmin}
+                                          onUpdate={updateIku}
+                                          onDelete={deleteIku}
+                                        />
+                                      ))}
                                     </AccordionContent>
                                   </AccordionItem>
                                 );
