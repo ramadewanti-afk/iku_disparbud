@@ -78,6 +78,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
     const urusan = form.watch("urusan");
     const level = form.watch("level");
+    const formula = form.watch("formula");
 
     const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan, tujuanData]);
     const filteredSasaran = React.useMemo(() => {
@@ -310,7 +311,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                             />
                                         )}
                                     />
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-col gap-2">
+                                        <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
                                         <Controller
                                             control={form.control}
                                             name={`targets.${index}.numerator`}
@@ -636,5 +638,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    

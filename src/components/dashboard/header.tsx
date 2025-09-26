@@ -99,6 +99,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   const planningPeriod = form.watch("planningPeriod");
   const level = form.watch("level");
   const urusan = form.watch("urusan");
+  const formula = form.watch("formula");
 
   const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan, tujuanData]);
   const filteredSasaran = React.useMemo(() => {
@@ -361,7 +362,8 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                 />
                             )}
                         />
-                        <div className="flex gap-2">
+                        <div className="flex flex-col gap-2">
+                             <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
                              <Controller
                                 control={form.control}
                                 name={`targets.${index}.numerator`}
