@@ -81,10 +81,9 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
 
   const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan]);
   const filteredSasaran = React.useMemo(() => {
-    const tujuanIdsForUrusan = tujuanData.filter(t => t.urusan === urusan).map(t => t.id);
+    const tujuanIdsForUrusan = filteredTujuan.map(t => t.id);
     return sasaranData.filter(s => tujuanIdsForUrusan.includes(s.tujuanId));
-  }, [urusan]);
-
+  }, [filteredTujuan]);
 
   React.useEffect(() => {
     if (startYear && !isNaN(startYear)) {
@@ -321,3 +320,5 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
+
+    
