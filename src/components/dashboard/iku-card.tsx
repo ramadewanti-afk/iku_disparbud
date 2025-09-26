@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useMemo, useState, useEffect } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -400,46 +399,47 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
     const hasNumeratorOrDenominator = iku.numeratorLabel || iku.denominatorLabel;
     
     return (
-        <div className="space-y-2">
-            <div className="w-full text-sm text-muted-foreground font-medium border-b">
-                <div className="flex w-full">
-                    <div className="h-12 px-4 flex-1 border-r flex items-center justify-center">Tahun</div>
-                    <div className="h-12 px-4 flex-1 border-r flex items-center justify-center">Target</div>
-                    <div className="flex-[2_2_0%] border-r flex flex-col">
-                        <div className="h-6 flex items-center justify-center border-b">
-                            {hasNumeratorOrDenominator ? 'Formulasi' : 'Formulasi/Detail Perhitungan'}
-                        </div>
-                         {hasNumeratorOrDenominator && (
-                            <div className="flex flex-1">
-                                <div className="h-6 flex-1 flex items-center justify-center border-r">{iku.numeratorLabel || 'Pembilang'}</div>
-                                <div className="h-6 flex-1 flex items-center justify-center">{iku.denominatorLabel || 'Penyebut'}</div>
-                            </div>
-                        )}
-                        {!hasNumeratorOrDenominator && <div className="h-6"></div>}
-                    </div>
-                </div>
-            </div>
-            <Table>
-                <TableBody>
-                    {iku.targets.map(targetItem => {
-                        return (
-                            <TableRow key={targetItem.year}>
-                                <TableCell className="text-center flex-1">{targetItem.year}</TableCell>
-                                <TableCell className="text-center flex-1">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
-                                {hasNumeratorOrDenominator ? (
-                                    <>
-                                        <TableCell className="text-center flex-1">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
-                                        <TableCell className="text-center flex-1">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
-                                    </>
-                                ) : (
-                                    <TableCell className="text-center flex-[2_2_0%]">{iku.formula}</TableCell>
-                                )}
-                            </TableRow>
-                        );
-                    })}
-                </TableBody>
-            </Table>
-        </div>
+        <Table>
+            <TableHeader>
+                {hasNumeratorOrDenominator ? (
+                    <>
+                        <TableRow>
+                            <TableHead rowSpan={2} className="text-center align-middle">Tahun</TableHead>
+                            <TableHead rowSpan={2} className="text-center align-middle">Target</TableHead>
+                            <TableHead colSpan={2} className="text-center align-middle">Formulasi</TableHead>
+                        </TableRow>
+                        <TableRow>
+                            <TableHead className="text-center">{iku.numeratorLabel || 'Pembilang'}</TableHead>
+                            <TableHead className="text-center">{iku.denominatorLabel || 'Penyebut'}</TableHead>
+                        </TableRow>
+                    </>
+                ) : (
+                    <TableRow>
+                        <TableHead className="text-center">Tahun</TableHead>
+                        <TableHead className="text-center">Target</TableHead>
+                        <TableHead className="text-center">Formulasi/Detail Perhitungan</TableHead>
+                    </TableRow>
+                )}
+            </TableHeader>
+            <TableBody>
+                {iku.targets.map(targetItem => {
+                    return (
+                        <TableRow key={targetItem.year}>
+                            <TableCell className="text-center">{targetItem.year}</TableCell>
+                            <TableCell className="text-center">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
+                            {hasNumeratorOrDenominator ? (
+                                <>
+                                    <TableCell className="text-center">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
+                                    <TableCell className="text-center">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
+                                </>
+                            ) : (
+                                <TableCell className="text-center">{iku.formula}</TableCell>
+                            )}
+                        </TableRow>
+                    );
+                })}
+            </TableBody>
+        </Table>
     );
 };
 
