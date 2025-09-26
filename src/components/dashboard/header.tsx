@@ -169,58 +169,60 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                 Tambah IKU
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[800px]">
+            <DialogContent className="sm:max-w-3xl">
               <DialogHeader>
                 <DialogTitle>Tambah Indikator Kinerja Utama</DialogTitle>
                 <DialogDescription>
                   Isi detail IKU, tahun awal, dan target tahunan.
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="urusan" className="text-right">Urusan</Label>
-                  <Controller
-                    control={form.control}
-                    name="urusan"
-                    render={({ field }) => (
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <SelectTrigger className="col-span-3">
-                          <SelectValue placeholder="Pilih Urusan" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {urusanList.map(urusan => (
-                            <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-                {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="urusan">Urusan</Label>
+                      <Controller
+                        control={form.control}
+                        name="urusan"
+                        render={({ field }) => (
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Pilih Urusan" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {urusanList.map(urusan => (
+                                <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                      {form.formState.errors.urusan && <p className="text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
+                    </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="level" className="text-right">Level</Label>
-                  <Controller
-                    control={form.control}
-                    name="level"
-                    render={({ field }) => (
-                      <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
-                        <SelectTrigger className="col-span-3">
-                          <SelectValue placeholder="Pilih Level" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="tujuan">Tujuan</SelectItem>
-                          <SelectItem value="sasaran">Sasaran</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
+                    <div className="space-y-2">
+                      <Label htmlFor="level">Level</Label>
+                      <Controller
+                        control={form.control}
+                        name="level"
+                        render={({ field }) => (
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Pilih Level" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="tujuan">Tujuan</SelectItem>
+                              <SelectItem value="sasaran">Sasaran</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                      {form.formState.errors.level && <p className="text-sm text-destructive">{form.formState.errors.level.message}</p>}
+                    </div>
                 </div>
-                {form.formState.errors.level && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.level.message}</p>}
 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="parentId" className="text-right">
+                <div className="space-y-2">
+                  <Label htmlFor="parentId">
                     {level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
                   </Label>
                   <Controller
@@ -228,7 +230,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                     name="parentId"
                     render={({ field }) => (
                       <Select onValueChange={field.onChange} value={field.value}>
-                        <SelectTrigger className="col-span-3">
+                        <SelectTrigger>
                           <SelectValue placeholder={`Pilih ${level === 'tujuan' ? 'Tujuan' : 'Sasaran'}`} />
                         </SelectTrigger>
                         <SelectContent>
@@ -239,108 +241,106 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                       </Select>
                     )}
                   />
+                  {form.formState.errors.parentId && <p className="text-sm text-destructive">{form.formState.errors.parentId.message}</p>}
                 </div>
-                {form.formState.errors.parentId && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.parentId.message}</p>}
                 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="indicator" className="text-right">Indikator</Label>
-                  <Input id="indicator" {...form.register("indicator")} className="col-span-3" />
-                </div>
-                {form.formState.errors.indicator && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.indicator.message}</p>}
-
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="unit" className="text-right">Satuan</Label>
-                  <Input id="unit" {...form.register("unit")} className="col-span-3" />
-                </div>
-                {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
-                
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="penanggungJawab" className="text-right">Penanggung Jawab</Label>
-                   <Controller
-                    control={form.control}
-                    name="penanggungJawab"
-                    render={({ field }) => (
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <SelectTrigger className="col-span-3">
-                          <SelectValue placeholder="Pilih Penanggung Jawab" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {bidangList.map(bidang => (
-                            <SelectItem key={bidang} value={bidang}>{bidang}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-                {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
-                
-                <div className="grid grid-cols-4 items-start gap-4">
-                  <Label htmlFor="dataSource" className="text-right pt-2">Sumber Data</Label>
-                  <Input id="dataSource" {...form.register("dataSource")} className="col-span-3" />
-                </div>
-                {form.formState.errors.dataSource && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
-
-                <div className="grid grid-cols-4 items-start gap-4">
-                  <Label htmlFor="formula" className="text-right pt-2">Formulasi/Detail Perhitungan</Label>
-                  <Textarea id="formula" {...form.register("formula")} className="col-span-3" />
-                </div>
-                {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
-
-                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="numeratorLabel" className="text-right">Label Pembilang</Label>
-                  <Input id="numeratorLabel" {...form.register("numeratorLabel")} className="col-span-3" placeholder="Opsional, cth: Jumlah Kunjungan" />
-                </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="denominatorLabel" className="text-right">Label Penyebut</Label>
-                  <Input id="denominatorLabel" {...form.register("denominatorLabel")} className="col-span-3" placeholder="Opsional, cth: Total Populasi" />
+                <div className="space-y-2">
+                  <Label htmlFor="indicator">Indikator</Label>
+                  <Input id="indicator" {...form.register("indicator")} />
+                   {form.formState.errors.indicator && <p className="text-sm text-destructive">{form.formState.errors.indicator.message}</p>}
                 </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label className="text-right">Periode</Label>
-                    <div className="col-span-3 grid grid-cols-3 gap-2">
-                        <div className="space-y-1 col-span-2">
-                             <Label htmlFor="startYear" className="text-xs">Tahun Awal</Label>
-                            <Controller
-                                control={form.control}
-                                name="startYear"
-                                render={({ field }) => (
-                                    <Input
-                                        id="startYear"
-                                        type="number"
-                                        placeholder="cth: 2025"
-                                        {...field}
-                                        onChange={e => field.onChange(parseInt(e.target.value, 10) || currentYear)}
-                                        className="col-span-1"
-                                    />
-                                )}
-                            />
-                        </div>
-                         <div className="space-y-1 col-span-1">
-                             <Label htmlFor="planningPeriod" className="text-xs">Periode (Tahun)</Label>
-                             <Controller
-                                control={form.control}
-                                name="planningPeriod"
-                                render={({ field }) => (
-                                    <Input
-                                        id="planningPeriod"
-                                        type="number"
-                                        placeholder="cth: 5"
-                                        {...field}
-                                        onChange={e => field.onChange(parseInt(e.target.value, 10) || 5)}
-                                    />
-                                )}
-                            />
-                        </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="unit">Satuan</Label>
+                        <Input id="unit" {...form.register("unit")} />
+                        {form.formState.errors.unit && <p className="text-sm text-destructive">{form.formState.errors.unit.message}</p>}
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="penanggungJawab">Penanggung Jawab</Label>
+                        <Controller
+                            control={form.control}
+                            name="penanggungJawab"
+                            render={({ field }) => (
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger>
+                                <SelectValue placeholder="Pilih Penanggung Jawab" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                {bidangList.map(bidang => (
+                                    <SelectItem key={bidang} value={bidang}>{bidang}</SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
+                            )}
+                        />
+                        {form.formState.errors.penanggungJawab && <p className="text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
                     </div>
                 </div>
-                {form.formState.errors.startYear && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
-                {form.formState.errors.planningPeriod && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.planningPeriod.message}</p>}
 
+                <div className="space-y-2">
+                  <Label htmlFor="dataSource">Sumber Data</Label>
+                  <Input id="dataSource" {...form.register("dataSource")} />
+                   {form.formState.errors.dataSource && <p className="text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="formula">Formulasi/Detail Perhitungan</Label>
+                  <Textarea id="formula" {...form.register("formula")} />
+                   {form.formState.errors.formula && <p className="text-sm text-destructive">{form.formState.errors.formula.message}</p>}
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="numeratorLabel">Label Pembilang (Opsional)</Label>
+                      <Input id="numeratorLabel" {...form.register("numeratorLabel")} placeholder="cth: Jumlah Kunjungan" />
+                    </div>
+                     <div className="space-y-2">
+                      <Label htmlFor="denominatorLabel">Label Penyebut (Opsional)</Label>
+                      <Input id="denominatorLabel" {...form.register("denominatorLabel")} placeholder="cth: Total Populasi" />
+                    </div>
+                </div>
 
-                <div className="col-span-4 mt-4">
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="startYear">Tahun Awal</Label>
+                        <Controller
+                            control={form.control}
+                            name="startYear"
+                            render={({ field }) => (
+                                <Input
+                                    id="startYear"
+                                    type="number"
+                                    placeholder="cth: 2025"
+                                    {...field}
+                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || currentYear)}
+                                />
+                            )}
+                        />
+                         {form.formState.errors.startYear && <p className="text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
+                    </div>
+                     <div className="space-y-2">
+                         <Label htmlFor="planningPeriod">Periode (Tahun)</Label>
+                         <Controller
+                            control={form.control}
+                            name="planningPeriod"
+                            render={({ field }) => (
+                                <Input
+                                    id="planningPeriod"
+                                    type="number"
+                                    placeholder="cth: 5"
+                                    {...field}
+                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || 5)}
+                                />
+                            )}
+                        />
+                         {form.formState.errors.planningPeriod && <p className="text-sm text-destructive">{form.formState.errors.planningPeriod.message}</p>}
+                    </div>
+                </div>
+
+                <div className="space-y-4">
                   <Label>Target Tahunan</Label>
-                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
+                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {form.getValues('targets').map((target, index) => (
                       <div key={index} className="p-3 border rounded-md space-y-2">
                         <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
