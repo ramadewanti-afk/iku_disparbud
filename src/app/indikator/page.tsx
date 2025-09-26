@@ -13,13 +13,14 @@ import { Header } from "@/components/dashboard/header";
 import { IkuCard } from "@/components/dashboard/iku-card";
 import { initialIkuDataList, sasaranData, tujuanData } from "@/lib/data";
 import type { IKUData } from "@/lib/types";
-import { urusanList } from "@/lib/urusan-data";
+import { getUrusanList } from "@/lib/urusan-data";
 import { useAuth } from "@/context/auth-context";
 
 export default function IndikatorPage() {
   const { user } = useAuth();
   const [data, setData] = useState<IKUData[]>([]);
   const [isClient, setIsClient] = useState(false);
+  const [urusanList, setUrusanList] = useState<string[]>([]);
 
   useEffect(() => {
     setIsClient(true);
@@ -31,9 +32,11 @@ export default function IndikatorPage() {
         localStorage.setItem('ikuData', JSON.stringify(initialIkuDataList));
         setData(initialIkuDataList);
       }
+      setUrusanList(getUrusanList());
     } catch (error) {
       console.error("Failed to read from localStorage", error);
       setData(initialIkuDataList);
+      setUrusanList(getUrusanList());
     }
   }, []);
   

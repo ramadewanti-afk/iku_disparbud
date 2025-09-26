@@ -19,7 +19,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
@@ -29,7 +28,7 @@ import { PlusCircle } from "lucide-react";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { sasaranData, tujuanData } from "@/lib/data";
-import { urusanList } from "@/lib/urusan-data";
+import { getUrusanList } from "@/lib/urusan-data";
 import { bidangList } from "@/lib/bidang-data";
 
 const ikuSchema = z.object({
@@ -58,6 +57,8 @@ interface HeaderProps {
 export function Header({ isAdmin, addIku }: HeaderProps) {
   const [open, setOpen] = React.useState(false);
   const currentYear = new Date().getFullYear();
+  const urusanList = getUrusanList();
+
 
   const form = useForm<IkuFormValues>({
     resolver: zodResolver(ikuSchema),
@@ -320,5 +321,3 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
-
-    

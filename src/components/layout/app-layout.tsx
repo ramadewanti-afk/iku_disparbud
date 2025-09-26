@@ -1,8 +1,9 @@
+
 "use client"
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crosshair, Goal, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
+import { Briefcase, Crosshair, Goal, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
 
 import {
   SidebarProvider,
@@ -31,6 +32,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/indikator", icon: <ListChecks />, label: "Indikator" },
         { href: "/tujuan", icon: <Goal />, label: "Tujuan" },
         { href: "/sasaran", icon: <Crosshair />, label: "Sasaran" },
+        { href: "/urusan", icon: <Briefcase />, label: "Urusan" },
     ];
 
     if (!user) {

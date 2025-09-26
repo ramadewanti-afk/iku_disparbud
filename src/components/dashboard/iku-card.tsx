@@ -20,7 +20,7 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { sasaranData, tujuanData } from "@/lib/data";
-import { urusanList } from "@/lib/urusan-data";
+import { getUrusanList } from "@/lib/urusan-data";
 import { bidangList } from "@/lib/bidang-data";
 
 const ikuSchema = z.object({
@@ -49,6 +49,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const [open, setOpen] = React.useState(false);
     const { toast } = useToast();
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
+    const urusanList = getUrusanList();
+
 
     const form = useForm<Omit<IkuFormValues, 'achievements'>>({
         resolver: zodResolver(ikuSchema.omit({ achievements: true })),
@@ -490,4 +492,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </Card>
     );
 }
-
