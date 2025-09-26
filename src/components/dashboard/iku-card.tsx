@@ -89,17 +89,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
     React.useEffect(() => {
         // Reset parentId if urusan or level changes and the current parentId is no longer valid
-        const currentParentId = form.getValues('parentId');
-        if (level === 'tujuan') {
-            if (!filteredTujuan.some(t => t.id === currentParentId)) {
-                form.setValue('parentId', '');
-            }
-        } else {
-             if (!filteredSasaran.some(s => s.id === currentParentId)) {
-                form.setValue('parentId', '');
-            }
-        }
-    }, [urusan, level, filteredTujuan, filteredSasaran, form]);
+        form.setValue('parentId', '');
+    }, [urusan, level, form]);
 
     const onSubmit = (values: Omit<IkuFormValues, 'achievements'>) => {
         const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
@@ -129,7 +120,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="urusan"
                             render={({ field }) => (
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
                                 <SelectTrigger className="col-span-3">
                                   <SelectValue placeholder="Pilih Urusan" />
                                 </SelectTrigger>
@@ -184,6 +175,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             )}
                         />
                     </div>
+                    {form.formState.errors.parentId && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.parentId.message}</p>}
                     
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="indicator" className="text-right">Indikator</Label>
