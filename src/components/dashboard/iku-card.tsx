@@ -335,38 +335,78 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     );
 };
 
-const IkuDetailsTable = ({ iku }: { iku: IKUData }) => (
-    <Table>
-        <TableHeader>
-            <TableRow>
-                <TableHead>Tahun</TableHead>
-                <TableHead>Target</TableHead>
-                <TableHead>Realisasi</TableHead>
-                <TableHead>Capaian</TableHead>
-            </TableRow>
-        </TableHeader>
-        <TableBody>
-            {iku.targets.map(targetItem => {
-                const achievementItem = iku.achievements.find(a => a.year === targetItem.year);
-                const percentage = targetItem.value && achievementItem?.value ? (achievementItem.value / targetItem.value) * 100 : null;
-                return (
-                    <TableRow key={targetItem.year}>
-                        <TableCell>{targetItem.year}</TableCell>
-                        <TableCell>{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
-                        <TableCell>{achievementItem?.value?.toLocaleString() ?? '-'}</TableCell>
-                        <TableCell>
-                            {percentage !== null ? (
-                                <Badge variant="outline" className={getPerformanceColor(percentage)}>
-                                    {percentage.toFixed(2)}%
-                                </Badge>
-                            ) : '-'}
-                        </TableCell>
+const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
+    const lastAchievementData = useMemo(() => {
+        const achievementsWithData = iku.achievements.filter(a => a.value !== null);
+        if (achievementsWithData.length === 0) return null;
+
+        const lastAchievement = achievementsWithData.reduce((prev, current) => (prev.year > current.year) ? prev : current);
+        const correspondingTarget = iku.targets.find(t => t.year === lastAchievement.year);
+        
+        if (!correspondingTarget || correspondingTarget.value === null || lastAchievement.value === null) return null;
+        
+        const percentage = (lastAchievement.value / correspondingTarget.value) * 100;
+        
+        return {
+            year: lastAchievement.year,
+            value: lastAchievement.value,
+            percentage: percentage
+        };
+    }, [iku]);
+    
+    return (
+        <div className="space-y-2">
+            {lastAchievementData && (
+                <Card className="bg-muted/50">
+                    <CardContent className="p-3 grid grid-cols-2 gap-2">
+                        <div className="text-center">
+                            <p className="text-xs text-muted-foreground">Capaian Terakhir ({lastAchievementData.year})</p>
+                            <p className={cn("text-xl font-bold", getPerformanceColor(lastAchievementData.percentage))}>
+                                {lastAchievementData.percentage.toFixed(2)}%
+                            </p>
+                        </div>
+                        <div className="text-center">
+                             <p className="text-xs text-muted-foreground">Realisasi Terakhir</p>
+                            <p className="text-xl font-bold">
+                                {lastAchievementData.value.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">{iku.unit}</span>
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Tahun</TableHead>
+                        <TableHead>Target</TableHead>
+                        <TableHead>Realisasi</TableHead>
+                        <TableHead>Capaian</TableHead>
                     </TableRow>
-                );
-            })}
-        </TableBody>
-    </Table>
-);
+                </TableHeader>
+                <TableBody>
+                    {iku.targets.map(targetItem => {
+                        const achievementItem = iku.achievements.find(a => a.year === targetItem.year);
+                        const percentage = targetItem.value && achievementItem?.value ? (achievementItem.value / targetItem.value) * 100 : null;
+                        return (
+                            <TableRow key={targetItem.year}>
+                                <TableCell>{targetItem.year}</TableCell>
+                                <TableCell>{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell>{achievementItem?.value?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell>
+                                    {percentage !== null ? (
+                                        <Badge variant="outline" className={getPerformanceColor(percentage)}>
+                                            {percentage.toFixed(2)}%
+                                        </Badge>
+                                    ) : '-'}
+                                </TableCell>
+                            </TableRow>
+                        );
+                    })}
+                </TableBody>
+            </Table>
+        </div>
+    );
+};
 
 
 export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; }) {
