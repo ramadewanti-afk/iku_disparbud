@@ -1,8 +1,8 @@
 
 "use client";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { Pencil, Trash2 } from "lucide-react";
+import { Edit, Pencil, Trash2 } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -37,6 +37,10 @@ const ikuSchema = z.object({
     year: z.number(),
     value: z.number().nullable(),
   })).min(1),
+  achievements: z.array(z.object({
+    year: z.number(),
+    value: z.number().nullable(),
+  })).min(1),
 });
 
 type IkuFormValues = z.infer<typeof ikuSchema>;
@@ -47,7 +51,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
 
     const form = useForm<IkuFormValues>({
-        resolver: zodResolver(ikuSchema),
+        resolver: zodResolver(ikuSchema.omit({ achievements: true })),
         defaultValues: {
             level: iku.level,
             parentId: iku.parentId,
@@ -76,7 +80,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
         }
     }, [startYear, form]);
 
-    const onSubmit = (values: IkuFormValues) => {
+    const onSubmit = (values: Omit<IkuFormValues, 'achievements'>) => {
         const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
         onUpdate({ ...iku, ...values, strategicGoal });
         toast({
@@ -172,7 +176,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     </div>
                     {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
 
-
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="urusan" className="text-right">Urusan</Label>
                           <Controller
@@ -207,7 +210,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     
                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>                        <Controller
+                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>                        <Controller>
                             control={form.control}
                             name="startYear"
                             render={({ field }) => (
@@ -262,10 +265,12 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
 const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     const chartData = useMemo(() => {
-        return iku.targets.map(target => {
+        return iku.targets.map((target) => {
+            const achievement = iku.achievements.find(a => a.year === target.year);
             return {
                 year: target.year.toString(),
                 target: target.value,
+                realisasi: achievement?.value,
             };
         });
     }, [iku]);
@@ -285,13 +290,43 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
                     />
                     <Legend wrapperStyle={{fontSize: "12px"}}/>
                     <Bar dataKey="target" fill="hsl(var(--chart-1))" name="Target" radius={[4, 4, 0, 0]} />
+                    <Line type="monotone" dataKey="realisasi" stroke="hsl(var(--chart-2))" name="Realisasi" strokeWidth={2} />
                 </ComposedChart>
             </ResponsiveContainer>
         </div>
     );
 };
 
-const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
+const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
+    const [isEditing, setIsEditing] = useState<number | null>(null);
+    const [editValue, setEditValue] = useState<string>("");
+
+    const handleEdit = (year: number, value: number | null) => {
+        setIsEditing(year);
+        setEditValue(value === null ? "" : String(value));
+    };
+
+    const handleCancel = () => {
+        setIsEditing(null);
+        setEditValue("");
+    };
+
+    const handleSave = (year: number) => {
+        if (isEditing === null) return;
+        const newAchievements = iku.achievements.map(ach => 
+            ach.year === year ? { ...ach, value: editValue === "" ? null : Number(editValue) } : ach
+        );
+        onUpdate({ ...iku, achievements: newAchievements });
+        setIsEditing(null);
+    };
+
+    const getPerformanceColorClass = (percentage: number | null) => {
+        if (percentage === null || isNaN(percentage)) return 'bg-muted/50';
+        if (percentage >= 100) return 'bg-green-500/20';
+        if (percentage >= 90) return 'bg-yellow-500/20';
+        return 'bg-red-500/20';
+    };
+    
     return (
         <div className="space-y-2">
             <Table>
@@ -299,14 +334,57 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                     <TableRow>
                         <TableHead>Tahun</TableHead>
                         <TableHead>Target</TableHead>
+                        <TableHead>Realisasi</TableHead>
+                        <TableHead>Capaian</TableHead>
+                        {isAdmin && <TableHead className="text-right">Aksi</TableHead>}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {iku.targets.map(targetItem => {
+                        const achievement = iku.achievements.find(a => a.year === targetItem.year);
+                        const targetValue = targetItem.value;
+                        const achValue = achievement?.value;
+                        const isCurrentlyEditing = isEditing === targetItem.year;
+
+                        let percentage: number | null = null;
+                        if (achValue !== null && targetValue !== null && targetValue > 0) {
+                            percentage = (achValue / targetValue) * 100;
+                        }
+
                         return (
-                            <TableRow key={targetItem.year}>
+                            <TableRow key={targetItem.year} className={getPerformanceColorClass(percentage)}>
                                 <TableCell>{targetItem.year}</TableCell>
-                                <TableCell>{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell>{targetValue?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell>
+                                    {isCurrentlyEditing ? (
+                                        <Input
+                                            type="number"
+                                            value={editValue}
+                                            onChange={(e) => setEditValue(e.target.value)}
+                                            onBlur={() => handleSave(targetItem.year)}
+                                            onKeyDown={(e) => e.key === 'Enter' && handleSave(targetItem.year)}
+                                            className="h-8"
+                                            autoFocus
+                                        />
+                                    ) : (
+                                        achValue?.toLocaleString() ?? '-'
+                                    )}
+                                </TableCell>
+                                <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
+                                {isAdmin && (
+                                    <TableCell className="text-right">
+                                        {isCurrentlyEditing ? (
+                                            <div className="flex gap-2 justify-end">
+                                                <Button size="sm" onClick={() => handleSave(targetItem.year)}>Simpan</Button>
+                                                <Button size="sm" variant="ghost" onClick={handleCancel}>Batal</Button>
+                                            </div>
+                                        ) : (
+                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(targetItem.year, achValue ?? null)}>
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                        )}
+                                    </TableCell>
+                                )}
                             </TableRow>
                         );
                     })}
@@ -332,7 +410,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
             return tujuanData.find(t => t.id === iku.parentId)?.description;
         }
         return iku.strategicGoal;
-    }, [iku]);
+    }, [iku.level, iku.parentId, iku.strategicGoal]);
 
     const cardColorClass = iku.urusan === 'Pariwisata' 
         ? 'border-green-500/50' 
@@ -381,7 +459,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                     )}
                 </div>
             </CardHeader>
-            <CardContent className="flex-grow space-y-4">
+            <CardContent className="flex-grow space-y-6">
                 <IkuPerformanceChart iku={iku} />
                 <div className="text-xs text-muted-foreground space-y-1">
                     <p><strong>Satuan:</strong> {iku.unit}</p>
@@ -390,8 +468,9 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                     <p><strong>Asal Data Realisasi:</strong> {iku.dataSource}</p>
                     <p><strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}</p>
                 </div>
-                <IkuDetailsTable iku={iku} />
+                <IkuDetailsTable iku={iku} onUpdate={onUpdate} isAdmin={isAdmin}/>
             </CardContent>
         </Card>
     );
 }
+    

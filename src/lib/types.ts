@@ -26,3 +26,4 @@ export type SasaranData = {
     indicators: string[];
 }
 
+    

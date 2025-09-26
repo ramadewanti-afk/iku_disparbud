@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FileDown, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { sasaranData, tujuanData } from "@/lib/data";
@@ -125,11 +125,6 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         </p>
       </div>
       <div className="flex items-center gap-4">
-        <Button variant="outline" disabled>
-          <FileDown />
-          Export
-        </Button>
-
         {isAdmin && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
