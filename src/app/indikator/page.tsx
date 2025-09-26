@@ -63,9 +63,9 @@ export default function IndikatorPage() {
                       {tujuan.description}
                     </AccordionTrigger>
                     <AccordionContent className="pt-2">
-                      <div className="pl-4 pb-4">
-                        <h4 className="text-sm font-semibold text-muted-foreground mb-2">Indikator Tujuan</h4>
-                        <ul className="list-disc pl-5 space-y-1 text-sm">
+                      <div className="pb-4">
+                        <h4 className="text-md font-semibold text-foreground mb-2">Indikator Tujuan</h4>
+                        <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
                           {tujuan.indicators.map((indicator, index) => (
                             <li key={index}>{indicator}</li>
                           ))}
@@ -85,16 +85,16 @@ export default function IndikatorPage() {
                                   {sasaran.description}
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
-                                   <div className="pl-4 pb-4">
-                                    <h4 className="text-sm font-semibold text-muted-foreground mb-2">Indikator Kinerja Sasaran (IKS)</h4>
-                                    <ul className="list-disc pl-5 space-y-1 text-sm">
+                                   <div className="pb-4">
+                                    <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Sasaran (IKS)</h4>
+                                    <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
                                       {sasaran.indicators.map((indicator, index) => (
                                         <li key={index}>{indicator}</li>
                                       ))}
                                     </ul>
                                   </div>
-                                  <div className="pl-4 pb-2">
-                                     <h4 className="text-sm font-semibold text-muted-foreground mb-2">Indikator Kinerja Utama (IKU)</h4>
+                                  <div className="pb-2">
+                                     <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Utama (IKU)</h4>
                                   </div>
                                   <div className="space-y-6">
                                     {ikusForSasaran.map((iku) => (
@@ -123,4 +123,3 @@ export default function IndikatorPage() {
     </div>
   );
 }
-
