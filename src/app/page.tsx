@@ -148,7 +148,7 @@ export default function PublicDashboardPage() {
                          <AccordionTrigger className="text-lg font-semibold hover:no-underline">
                            <div className="flex flex-col text-left">
                                 <span>{tujuan.description}</span>
-                                <span className="text-sm font-normal text-muted-foreground">Progres Indikator Kinerja Utama (IKU) Tujuan</span>
+                                <span className="text-sm font-normal text-muted-foreground">Indikator Kinerja Utama (IKU) Tujuan</span>
                            </div>
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
