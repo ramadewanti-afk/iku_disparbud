@@ -22,9 +22,11 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { sasaranData, tujuanData } from "@/lib/data";
 
 const ikuSchema = z.object({
-  strategicGoal: z.string().min(1, "Sasaran strategis diperlukan"),
+  level: z.enum(["tujuan", "sasaran"]),
+  parentId: z.string().min(1, "Induk (Tujuan/Sasaran) diperlukan"),
   indicator: z.string().min(1, "Indikator diperlukan"),
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
@@ -51,7 +53,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const form = useForm<IkuFormValues>({
         resolver: zodResolver(ikuSchema),
         defaultValues: {
-            strategicGoal: iku.strategicGoal,
+            level: iku.level,
+            parentId: iku.parentId,
             indicator: iku.indicator,
             unit: iku.unit,
             dataSource: iku.dataSource,
@@ -83,13 +86,16 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     }, [startYear, form]);
 
     const onSubmit = (values: IkuFormValues) => {
-        onUpdate({ ...iku, ...values });
+        const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
+        onUpdate({ ...iku, ...values, strategicGoal });
         toast({
             title: "IKU Diperbarui",
             description: `Indikator "${values.indicator}" telah berhasil diperbarui.`,
         });
         setOpen(false);
     };
+
+    const level = form.watch('level');
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -102,11 +108,47 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
+                    
                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="strategicGoal" className="text-right">Sasaran</Label>
-                        <Input id="strategicGoal" {...form.register("strategicGoal")} className="col-span-3" />
+                        <Label htmlFor="level" className="text-right">Level</Label>
+                        <Controller
+                            control={form.control}
+                            name="level"
+                            render={({ field }) => (
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger className="col-span-3">
+                                    <SelectValue placeholder="Pilih Level" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="tujuan">Tujuan</SelectItem>
+                                    <SelectItem value="sasaran">Sasaran</SelectItem>
+                                </SelectContent>
+                                </Select>
+                            )}
+                        />
                     </div>
-                    {form.formState.errors.strategicGoal && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.strategicGoal.message}</p>}
+
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="parentId" className="text-right">
+                            {level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
+                        </Label>
+                        <Controller
+                            control={form.control}
+                            name="parentId"
+                            render={({ field }) => (
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger className="col-span-3">
+                                    <SelectValue placeholder={`Pilih ${level === 'tujuan' ? 'Tujuan' : 'Sasaran'}`} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {(level === 'tujuan' ? tujuanData : sasaranData).map(item => (
+                                        <SelectItem key={item.id} value={item.id}>{item.description}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                                </Select>
+                            )}
+                        />
+                    </div>
                     
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="indicator" className="text-right">Indikator</Label>
@@ -361,6 +403,14 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
             description: `Indikator "${iku.indicator}" telah berhasil dihapus.`,
         });
     }
+    
+    const parentDescription = useMemo(() => {
+        if (iku.level === 'tujuan') {
+            return tujuanData.find(t => t.id === iku.parentId)?.description;
+        }
+        return iku.strategicGoal;
+    }, [iku]);
+
 
     return (
         <>
@@ -368,8 +418,10 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                 <CardHeader>
                     <div className="flex justify-between items-start gap-2">
                         <div className="flex-1 space-y-1">
-                            <CardDescription>{iku.strategicGoal}</CardDescription>
-                            <CardDescription className="font-semibold text-muted-foreground">Indikator Kinerja Utama (IKU) Sasaran</CardDescription>
+                            <CardDescription>{parentDescription}</CardDescription>
+                            <CardDescription className="font-semibold text-muted-foreground">
+                                Indikator Kinerja Utama (IKU) {iku.level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
+                            </CardDescription>
                             <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                         </div>
                         {isAdmin && (
@@ -434,9 +486,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </>
     );
 }
-
-    
-
-    
-
-    

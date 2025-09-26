@@ -1,6 +1,8 @@
 export type IKUData = {
   id: string;
-  strategicGoal: string;
+  level: 'tujuan' | 'sasaran';
+  parentId: string; // ID of Tujuan or Sasaran
+  strategicGoal?: string; // Only for sasaran level
   indicator: string;
   unit: string;
   dataSource: string;

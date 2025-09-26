@@ -47,74 +47,90 @@ export default function IndikatorPage() {
               <CardTitle className="text-2xl font-headline">{`Urusan ${urusan}`}</CardTitle>
             </CardHeader>
             <CardContent>
-              <Accordion type="multiple" className="w-full space-y-2">
+              <Accordion type="multiple" className="w-full space-y-4">
                 {tujuanData
                   .filter((t) => {
                     const ikuForTujuan = data.filter(
                       (d) =>
-                        d.urusan === urusan &&
-                        sasaranData.find((s) => s.description === d.strategicGoal)?.tujuanId === t.id
+                        d.urusan === urusan && (
+                          d.parentId === t.id || 
+                          sasaranData.find(s => s.id === d.parentId)?.tujuanId === t.id
+                        )
                     );
                     return ikuForTujuan.length > 0;
                   })
-                  .map((tujuan) => (
-                  <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
-                    <AccordionTrigger className="text-lg font-semibold hover:no-underline">
-                      {tujuan.description}
-                    </AccordionTrigger>
-                    <AccordionContent className="pt-2">
-                      <div className="pb-4">
-                        <h4 className="text-md font-semibold text-foreground mb-2">Indikator Tujuan</h4>
-                        <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-                          {tujuan.indicators.map((indicator, index) => (
-                            <li key={index}>{indicator}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <Accordion type="multiple" className="w-full space-y-2">
-                        {sasaranData
-                          .filter((s) => s.tujuanId === tujuan.id)
-                          .map((sasaran) => {
-                            const ikusForSasaran = data.filter(
-                              (d) => d.strategicGoal === sasaran.description && d.urusan === urusan
-                            );
-                            if (ikusForSasaran.length === 0) return null;
-                            return (
-                              <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
-                                <AccordionTrigger className="font-medium hover:no-underline">
-                                  {sasaran.description}
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-4">
-                                   <div className="pb-4">
-                                    <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Sasaran (IKS)</h4>
-                                    <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-                                      {sasaran.indicators.map((indicator, index) => (
-                                        <li key={index}>{indicator}</li>
-                                      ))}
-                                    </ul>
-                                  </div>
-                                  <div className="pb-2">
-                                     <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Utama (IKU)</h4>
-                                  </div>
-                                  <div className="space-y-6">
-                                    {ikusForSasaran.map((iku) => (
-                                      <IkuCard
-                                        key={iku.id}
-                                        iku={iku}
-                                        isAdmin={role === "admin"}
-                                        onUpdate={updateIku}
-                                        onDelete={deleteIku}
-                                      />
-                                    ))}
-                                  </div>
-                                </AccordionContent>
-                              </AccordionItem>
-                            );
-                          })}
-                      </Accordion>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
+                  .map((tujuan) => {
+                    const ikusForTujuan = data.filter(d => d.level === 'tujuan' && d.parentId === tujuan.id && d.urusan === urusan);
+                    
+                    return (
+                      <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
+                        <AccordionTrigger className="text-lg font-semibold hover:no-underline">
+                          {tujuan.description}
+                        </AccordionTrigger>
+                        <AccordionContent className="pt-2">
+                          <div className="pb-4 space-y-4">
+                            <h4 className="text-md font-semibold text-foreground">Indikator Kinerja Utama (IKU) Tujuan</h4>
+                            {ikusForTujuan.length > 0 ? (
+                                <div className="space-y-6">
+                                  {ikusForTujuan.map((iku) => (
+                                    <IkuCard
+                                      key={iku.id}
+                                      iku={iku}
+                                      isAdmin={role === "admin"}
+                                      onUpdate={updateIku}
+                                      onDelete={deleteIku}
+                                    />
+                                  ))}
+                                </div>
+                            ) : (
+                              <p className="text-sm text-muted-foreground">Tidak ada IKU untuk tujuan ini.</p>
+                            )}
+                          </div>
+                          <Accordion type="multiple" className="w-full space-y-2">
+                            {sasaranData
+                              .filter((s) => s.tujuanId === tujuan.id)
+                              .map((sasaran) => {
+                                const ikusForSasaran = data.filter(
+                                  (d) => d.level === 'sasaran' && d.parentId === sasaran.id && d.urusan === urusan
+                                );
+                                if (ikusForSasaran.length === 0) return null;
+                                return (
+                                  <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
+                                    <AccordionTrigger className="font-medium hover:no-underline">
+                                      {sasaran.description}
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pt-4">
+                                      <div className="pb-4">
+                                        <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Sasaran (IKS)</h4>
+                                        <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
+                                          {sasaran.indicators.map((indicator, index) => (
+                                            <li key={index}>{indicator}</li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                      <div className="pb-2">
+                                        <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Utama (IKU) Sasaran</h4>
+                                      </div>
+                                      <div className="space-y-6">
+                                        {ikusForSasaran.map((iku) => (
+                                          <IkuCard
+                                            key={iku.id}
+                                            iku={iku}
+                                            isAdmin={role === "admin"}
+                                            onUpdate={updateIku}
+                                            onDelete={deleteIku}
+                                          />
+                                        ))}
+                                      </div>
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                );
+                              })}
+                          </Accordion>
+                        </AccordionContent>
+                      </AccordionItem>
+                    )
+                  })}
               </Accordion>
             </CardContent>
           </Card>

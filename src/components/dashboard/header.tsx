@@ -28,9 +28,11 @@ import { FileDown, PlusCircle, User, Shield } from "lucide-react";
 import { SidebarTrigger } from "../ui/sidebar";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
+import { sasaranData, tujuanData } from "@/lib/data";
 
 const ikuSchema = z.object({
-  strategicGoal: z.string().min(1, "Sasaran strategis diperlukan"),
+  level: z.enum(["tujuan", "sasaran"], { required_error: "Level diperlukan" }),
+  parentId: z.string().min(1, "Induk (Tujuan/Sasaran) diperlukan"),
   indicator: z.string().min(1, "Indikator diperlukan"),
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
@@ -58,7 +60,8 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
   const form = useForm<IkuFormValues>({
     resolver: zodResolver(ikuSchema),
     defaultValues: {
-      strategicGoal: "",
+      level: "sasaran",
+      parentId: "",
       indicator: "",
       unit: "",
       dataSource: "",
@@ -70,6 +73,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
   });
 
   const startYear = form.watch("startYear");
+  const level = form.watch("level");
 
   React.useEffect(() => {
     if (startYear && !isNaN(startYear)) {
@@ -78,8 +82,12 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
   }, [startYear, form]);
 
   const onSubmit = (values: IkuFormValues) => {
+    const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
+
     const newIku: Omit<IKUData, "id"> = {
-      strategicGoal: values.strategicGoal,
+      level: values.level,
+      parentId: values.parentId,
+      strategicGoal: strategicGoal,
       indicator: values.indicator,
       unit: values.unit,
       dataSource: values.dataSource,
@@ -90,7 +98,8 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
     };
     addIku(newIku as IKUData);
     form.reset({
-        strategicGoal: "",
+        level: "sasaran",
+        parentId: "",
         indicator: "",
         unit: "",
         dataSource: "",
@@ -143,11 +152,49 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
+                
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="strategicGoal" className="text-right">Sasaran</Label>
-                  <Input id="strategicGoal" {...form.register("strategicGoal")} className="col-span-3" />
+                  <Label htmlFor="level" className="text-right">Level</Label>
+                  <Controller
+                    control={form.control}
+                    name="level"
+                    render={({ field }) => (
+                      <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Pilih Level" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="tujuan">Tujuan</SelectItem>
+                          <SelectItem value="sasaran">Sasaran</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </div>
-                {form.formState.errors.strategicGoal && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.strategicGoal.message}</p>}
+                {form.formState.errors.level && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.level.message}</p>}
+
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="parentId" className="text-right">
+                    {level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
+                  </Label>
+                  <Controller
+                    control={form.control}
+                    name="parentId"
+                    render={({ field }) => (
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder={`Pilih ${level === 'tujuan' ? 'Tujuan' : 'Sasaran'}`} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(level === 'tujuan' ? tujuanData : sasaranData).map(item => (
+                            <SelectItem key={item.id} value={item.id}>{item.description}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+                {form.formState.errors.parentId && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.parentId.message}</p>}
                 
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="indicator" className="text-right">Indikator</Label>
@@ -250,5 +297,3 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
     </header>
   );
 }
-
-    
