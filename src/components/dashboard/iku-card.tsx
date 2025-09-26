@@ -38,10 +38,6 @@ const ikuSchema = z.object({
     year: z.number(),
     value: z.number().nullable(),
   })).min(1),
-  achievements: z.array(z.object({
-    year: z.number(),
-    value: z.number().nullable(),
-  })).min(1),
 });
 
 type IkuFormValues = z.infer<typeof ikuSchema>;
@@ -56,8 +52,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const bidangList = getBidangList();
 
 
-    const form = useForm<Omit<IkuFormValues, 'achievements'>>({
-        resolver: zodResolver(ikuSchema.omit({ achievements: true })),
+    const form = useForm<IkuFormValues>({
+        resolver: zodResolver(ikuSchema),
         defaultValues: {
             level: iku.level,
             parentId: iku.parentId,
@@ -98,7 +94,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     }, [startYear, form]);
 
 
-    const onSubmit = (values: Omit<IkuFormValues, 'achievements'>) => {
+    const onSubmit = (values: IkuFormValues) => {
         const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
         onUpdate({ ...iku, ...values, strategicGoal });
         toast({
@@ -316,7 +312,33 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     );
 };
 
-const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
+const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
+    
+    return (
+        <div className="space-y-2">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Tahun</TableHead>
+                        <TableHead className="text-right">Target</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {iku.targets.map(targetItem => {
+                        return (
+                            <TableRow key={targetItem.year}>
+                                <TableCell>{targetItem.year}</TableCell>
+                                <TableCell className="text-right">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
+                            </TableRow>
+                        );
+                    })}
+                </TableBody>
+            </Table>
+        </div>
+    );
+};
+
+const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
     const [editingYear, setEditingYear] = useState<number | null>(null);
     const [editValue, setEditValue] = useState<string>("");
 
@@ -416,7 +438,8 @@ const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (
     );
 };
 
-export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; }) {
+
+export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikator" }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; pageType?: "indikator" | "progres" }) {
     const { toast } = useToast();
     const tujuanData = getTujuanData();
 
@@ -450,7 +473,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                         </CardDescription>
                         <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                     </div>
-                    {isAdmin && (
+                    {isAdmin && pageType === 'indikator' && (
                          <div className="flex flex-shrink-0">
                             <EditIkuDialog iku={iku} onUpdate={onUpdate}>
                                 <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -483,7 +506,8 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                 </div>
             </CardHeader>
             <CardContent className="flex-grow space-y-6">
-                <IkuPerformanceChart iku={iku} />
+                {pageType === 'progres' && <IkuPerformanceChart iku={iku} />}
+
                 <div className="text-xs text-muted-foreground space-y-1">
                     <p><strong>Satuan:</strong> {iku.unit}</p>
                     <p><strong>Urusan:</strong> {iku.urusan}</p>
@@ -491,8 +515,11 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                     <p><strong>Asal Data Realisasi:</strong> {iku.dataSource}</p>
                     <p><strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}</p>
                 </div>
-                <IkuDetailsTable iku={iku} onUpdate={onUpdate} isAdmin={isAdmin}/>
+                
+                {pageType === 'indikator' && <IkuDetailsTable iku={iku} />}
+                {pageType === 'progres' && <IkuRealisasiTable iku={iku} onUpdate={onUpdate} isAdmin={isAdmin}/>}
             </CardContent>
         </Card>
     );
 }
+

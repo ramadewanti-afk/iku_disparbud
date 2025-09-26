@@ -109,14 +109,12 @@ export default function IndikatorPage() {
                     const ikusForTujuan = data.filter(d => d.level === 'tujuan' && d.parentId === tujuan.id && d.urusan === urusan);
                     const sasaranForTujuan = sasaranList.filter(s => s.tujuanId === tujuan.id);
                     
-                    // Check if there are any IKUs for any of the sasaran under this tujuan
                     const ikusForAnySasaranInTujuan = data.some(d => 
                         d.level === 'sasaran' && 
                         d.urusan === urusan && 
                         sasaranForTujuan.some(s => s.id === d.parentId)
                     );
 
-                    // If there are no IKUs for this 'tujuan' and no IKUs for any of its children 'sasaran', don't render this accordion item.
                     if (ikusForTujuan.length === 0 && !ikusForAnySasaranInTujuan) {
                       return null;
                     }
@@ -136,6 +134,7 @@ export default function IndikatorPage() {
                                     isAdmin={isAdmin}
                                     onUpdate={updateIku}
                                     onDelete={deleteIku}
+                                    pageType="indikator"
                                   />
                                 ))}
                             </div>
@@ -164,6 +163,7 @@ export default function IndikatorPage() {
                                           isAdmin={isAdmin}
                                           onUpdate={updateIku}
                                           onDelete={deleteIku}
+                                          pageType="indikator"
                                         />
                                       ))}
                                     </AccordionContent>

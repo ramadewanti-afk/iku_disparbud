@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Crosshair, Goal, LayoutDashboard, ListChecks, LogOut, Users } from "lucide-react";
+import { Briefcase, Crosshair, Goal, LayoutDashboard, ListChecks, LogOut, Users, TrendingUp } from "lucide-react";
 
 import {
   SidebarProvider,
@@ -34,6 +34,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/tujuan", icon: <Goal />, label: "Tujuan" },
         { href: "/sasaran", icon: <Crosshair />, label: "Sasaran" },
         { href: "/indikator", icon: <ListChecks />, label: "Indikator" },
+        { href: "/progres", icon: <TrendingUp />, label: "Progres IKU" },
     ];
 
     if (!user) {
