@@ -39,7 +39,6 @@ const ikuSchema = z.object({
   })).min(1),
 });
 
-
 type IkuFormValues = z.infer<typeof ikuSchema>;
 
 const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (data: IKUData) => void; children: React.ReactNode }) => {
@@ -64,6 +63,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     });
 
     const startYear = form.watch("startYear");
+    const level = form.watch('level');
 
     React.useEffect(() => {
         if (startYear && !isNaN(startYear)) {
@@ -86,8 +86,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
         setOpen(false);
     };
 
-    const level = form.watch('level');
-
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
@@ -106,7 +104,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="level"
                             render={({ field }) => (
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder="Pilih Level" />
                                 </SelectTrigger>
@@ -209,8 +207,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     
                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>
-                        <Controller
+                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>                        <Controller
                             control={form.control}
                             name="startYear"
                             render={({ field }) => (
@@ -242,7 +239,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                                 type="number"
                                                 placeholder="0"
                                                 value={field.value === null ? '' : field.value}
-                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value)))}
                                             />
                                         )}
                                     />
