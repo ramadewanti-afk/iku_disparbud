@@ -18,6 +18,8 @@ import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { Button } from "@/components/ui/button";
 import { AppLogo } from "@/components/icons";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/auth-context";
 
 export default function PublicDashboardPage() {
   const [data, setData] = useState<IKUData[]>([]);
@@ -25,7 +27,16 @@ export default function PublicDashboardPage() {
   const [urusanList, setUrusanList] = useState<string[]>([]);
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
   const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
+  const router = useRouter();
+  const { user } = useAuth();
 
+  useEffect(() => {
+    // Redirect if user is logged in
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [user, router]);
+  
   useEffect(() => {
     setIsClient(true);
     try {
@@ -49,6 +60,11 @@ export default function PublicDashboardPage() {
       setSasaranList(getSasaranData());
     }
   }, []);
+
+  if (user) {
+    // Render nothing or a loading indicator while redirecting
+    return null;
+  }
 
   if (!isClient) {
     // Render a skeleton or loading state on the server
