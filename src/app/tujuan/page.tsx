@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -60,11 +61,11 @@ const TujuanDialog = ({
   const [open, setOpen] = useState(false);
   const urusanList = getUrusanList();
   
-  // Initialize state based on props, but allow it to be updated by user input.
-  // The key ensures the component re-mounts with new initial state when a different 'tujuan' is selected.
   const [description, setDescription] = useState(tujuan?.description || "");
-  const [urusan, setUrusan] = useState(tujuan?.urusan || (urusanList.length > 0 ? urusanList[0] : ""));
+  const [urusan, setUrusan] = useState(tujuan?.urusan || "");
 
+  // This effect will run when the dialog opens, to reset the state based on the props.
+  // It's important for the "Edit" case. For "Add", 'tujuan' is undefined.
   useEffect(() => {
     if (open) {
       setDescription(tujuan?.description || "");
