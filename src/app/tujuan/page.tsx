@@ -61,8 +61,8 @@ const TujuanDialog = ({
   const [open, setOpen] = useState(false);
   const urusanList = getUrusanList();
   
-  const [description, setDescription] = useState("");
-  const [urusan, setUrusan] = useState("");
+  const [description, setDescription] = useState(tujuan?.description || "");
+  const [urusan, setUrusan] = useState(tujuan?.urusan || "");
 
   useEffect(() => {
     if (open) {
@@ -70,7 +70,6 @@ const TujuanDialog = ({
       setUrusan(tujuan?.urusan || (urusanList.length > 0 ? urusanList[0] : ""));
     }
   }, [open, tujuan, urusanList]);
-
 
   const handleSave = () => {
     if (description.trim() && urusan) {
