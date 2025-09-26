@@ -1,16 +1,14 @@
 
 "use client";
-import React, { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, ComposedChart } from "recharts";
+import React, { useMemo } from "react";
+import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Pencil, Trash2 } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
-
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -40,6 +38,7 @@ const ikuSchema = z.object({
     value: z.number().nullable(),
   })).min(1),
 });
+
 
 type IkuFormValues = z.infer<typeof ikuSchema>;
 
@@ -399,5 +398,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </Card>
     );
 }
-
-    
