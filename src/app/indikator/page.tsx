@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -18,12 +18,42 @@ import { useAuth } from "@/context/auth-context";
 
 export default function IndikatorPage() {
   const { user } = useAuth();
-  const [data, setData] = useState<IKUData[]>(initialIkuDataList);
+  const [data, setData] = useState<IKUData[]>([]);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    try {
+      const storedData = localStorage.getItem('ikuData');
+      if (storedData) {
+        setData(JSON.parse(storedData));
+      } else {
+        // If no data in local storage, use initial data and save it.
+        localStorage.setItem('ikuData', JSON.stringify(initialIkuDataList));
+        setData(initialIkuDataList);
+      }
+    } catch (error) {
+      console.error("Failed to read from localStorage", error);
+      setData(initialIkuDataList);
+    }
+  }, []);
+  
+  useEffect(() => {
+    // Only save to localStorage if it's not the initial empty array
+    if (isClient && data.length > 0) {
+      try {
+        localStorage.setItem('ikuData', JSON.stringify(data));
+      } catch (error) {
+        console.error("Failed to save to localStorage", error);
+      }
+    }
+  }, [data, isClient]);
+
 
   const addIku = (newIku: IKUData) => {
     setData((prev) => [
       ...prev,
-      { ...newIku, id: `iku-${(prev.length + 1).toString().padStart(3, '0')}` },
+      { ...newIku, id: `iku-${Date.now()}` },
     ]);
   };
 
@@ -38,6 +68,11 @@ export default function IndikatorPage() {
   };
   
   const isAdmin = user?.role === "admin";
+
+  if (!isClient) {
+    // You can render a loading skeleton or null here to avoid hydration mismatch
+    return null; 
+  }
 
   return (
     <div className="flex flex-col h-full">
