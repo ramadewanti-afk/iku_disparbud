@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Edit, Pencil, Save, Trash2, X } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
@@ -94,7 +94,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const planningPeriod = form.watch("planningPeriod");
     
     React.useEffect(() => {
-        const period = planningPeriod && planningPeriod > 0 ? planningPeriod : 5;
+        const period = planningPeriod > 0 ? planningPeriod : 1;
         if (startYear && !isNaN(startYear)) {
             const currentTargets = form.getValues('targets') || [];
             const newTargets = Array.from({ length: period }, (_, i) => {
@@ -407,9 +407,9 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                         <TableHead rowSpan={2} className="align-middle">Tahun</TableHead>
                         <TableHead rowSpan={2} className="text-center align-middle">Target</TableHead>
                         {hasNumeratorOrDenominator ? (
-                            <TableHead colSpan={2} className="text-center">Formulasi</TableHead>
+                            <TableHead colSpan={2} className="text-center align-middle">Formulasi</TableHead>
                         ) : (
-                            <TableHead rowSpan={2} className="align-middle">Formulasi</TableHead>
+                            <TableHead rowSpan={2} className="align-middle text-center">Formulasi</TableHead>
                         )}
                     </TableRow>
                     {hasNumeratorOrDenominator && (
