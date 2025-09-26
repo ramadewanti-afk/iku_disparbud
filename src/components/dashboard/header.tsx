@@ -98,7 +98,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       urusan: values.urusan,
       penanggungJawab: values.penanggungJawab,
       targets: values.targets,
-      achievements: values.targets.map(t => ({ year: t.year, value: null })),
+      achievements: values.targets.map(t => ({ year: t.year, value: null })), // Keep achievements structure for future use
     };
     addIku(newIku as IKUData);
     form.reset({

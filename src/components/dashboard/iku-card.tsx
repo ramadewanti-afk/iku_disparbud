@@ -107,7 +107,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                 <DialogHeader>
                     <DialogTitle>Edit Indikator Kinerja Utama</DialogTitle>
                     <DialogDescription>
-                        Perbarui detail IKU, target, dan realisasi.
+                        Perbarui detail IKU dan target.
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
@@ -263,30 +263,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         </div>
                     </div>
 
-                     <div className="col-span-4 mt-4">
-                        <Label>Realisasi Tahunan</Label>
-                        <div className="grid grid-cols-5 gap-2 mt-2">
-                            {form.getValues('achievements').map((achievement, index) => (
-                                <div key={index}>
-                                    <Label htmlFor={`achievement-${achievement.year}`}>{achievement.year}</Label>
-                                     <Controller
-                                        control={form.control}
-                                        name={`achievements.${index}.value`}
-                                        render={({ field }) => (
-                                            <Input
-                                                id={`achievement-${achievement.year}`}
-                                                type="number"
-                                                placeholder="0"
-                                                value={field.value === null ? '' : field.value}
-                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                            />
-                                        )}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
                     <DialogFooter className="mt-4 sticky bottom-0 bg-background py-4">
                         <DialogClose asChild>
                             <Button type="button" variant="secondary">Batal</Button>
@@ -302,22 +278,10 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
 const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     const chartData = useMemo(() => {
-        const projection = calculateLinearProjection(iku.achievements);
-        const lastYear = iku.targets.length > 0 ? Math.max(...iku.targets.map(t => t.year)) : new Date().getFullYear();
-
         return iku.targets.map(target => {
-            const achievement = iku.achievements.find(a => a.year === target.year);
-            const projValue = projection.find(p => p.year === target.year)?.value;
-            
-            // Only show projection for future years relative to last achievement
-            const lastAchievementYear = Math.max(...iku.achievements.filter(a => a.value !== null).map(a => a.year));
-            const showProjection = target.year > lastAchievementYear;
-
             return {
                 year: target.year.toString(),
                 target: target.value,
-                realisasi: achievement?.value,
-                proyeksi: showProjection ? projValue : undefined,
             };
         });
     }, [iku]);
@@ -337,8 +301,6 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
                     />
                     <Legend wrapperStyle={{fontSize: "12px"}}/>
                     <Bar dataKey="target" fill="hsl(var(--chart-1))" name="Target" radius={[4, 4, 0, 0]} />
-                    <Line type="monotone" dataKey="realisasi" stroke="hsl(var(--chart-2))" strokeWidth={2} name="Realisasi" connectNulls={false} />
-                    <Line type="monotone" dataKey="proyeksi" stroke="hsl(var(--chart-3))" strokeWidth={2} strokeDasharray="5 5" name="Proyeksi" connectNulls={false} />
                 </ComposedChart>
             </ResponsiveContainer>
         </div>
@@ -346,69 +308,21 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
 };
 
 const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
-    const lastAchievementData = useMemo(() => {
-        const achievementsWithData = iku.achievements.filter(a => a.value !== null);
-        if (achievementsWithData.length === 0) return null;
-
-        const lastAchievement = achievementsWithData.reduce((prev, current) => (prev.year > current.year) ? prev : current);
-        const correspondingTarget = iku.targets.find(t => t.year === lastAchievement.year);
-        
-        if (!correspondingTarget || correspondingTarget.value === null || lastAchievement.value === null) return null;
-        
-        const percentage = (lastAchievement.value / correspondingTarget.value) * 100;
-        
-        return {
-            year: lastAchievement.year,
-            value: lastAchievement.value,
-            percentage: percentage
-        };
-    }, [iku]);
-    
     return (
         <div className="space-y-2">
-            {lastAchievementData && (
-                <Card className="bg-muted/50">
-                    <CardContent className="p-3 grid grid-cols-2 gap-2">
-                        <div className="text-center">
-                            <p className="text-xs text-muted-foreground">Capaian Terakhir ({lastAchievementData.year})</p>
-                            <p className={cn("text-xl font-bold", getPerformanceColor(lastAchievementData.percentage))}>
-                                {lastAchievementData.percentage.toFixed(2)}%
-                            </p>
-                        </div>
-                        <div className="text-center">
-                             <p className="text-xs text-muted-foreground">Realisasi Terakhir</p>
-                            <p className="text-xl font-bold">
-                                {lastAchievementData.value.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">{iku.unit}</span>
-                            </p>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
             <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead>Tahun</TableHead>
                         <TableHead>Target</TableHead>
-                        <TableHead>Realisasi</TableHead>
-                        <TableHead>Capaian</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {iku.targets.map(targetItem => {
-                        const achievementItem = iku.achievements.find(a => a.year === targetItem.year);
-                        const percentage = targetItem.value && achievementItem?.value ? (achievementItem.value / targetItem.value) * 100 : null;
                         return (
                             <TableRow key={targetItem.year}>
                                 <TableCell>{targetItem.year}</TableCell>
                                 <TableCell>{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
-                                <TableCell>{achievementItem?.value?.toLocaleString() ?? '-'}</TableCell>
-                                <TableCell>
-                                    {percentage !== null ? (
-                                        <Badge variant="outline" className={getPerformanceColor(percentage)}>
-                                            {percentage.toFixed(2)}%
-                                        </Badge>
-                                    ) : '-'}
-                                </TableCell>
                             </TableRow>
                         );
                     })}
