@@ -18,6 +18,7 @@ import { useAuth } from "@/context/auth-context";
 import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { CardDescription } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default function IndikatorPage() {
   const { user } = useAuth();
@@ -91,9 +92,16 @@ export default function IndikatorPage() {
       <Header isAdmin={isAdmin} addIku={addIku} />
       <main className="flex-1 space-y-6 p-4 md:p-8 pt-6 overflow-y-auto">
         {urusanList.map((urusan) => (
-          <Card key={urusan}>
+          <Card key={urusan} className={cn(
+                urusan === 'Pariwisata' && 'border-accent',
+                urusan === 'Kebudayaan' && 'border-chart-3'
+            )}>
             <CardHeader>
-              <CardTitle className="text-2xl font-headline">{`Urusan ${urusan}`}</CardTitle>
+              <CardTitle className={cn(
+                    "text-2xl font-headline",
+                    urusan === 'Pariwisata' && 'text-accent',
+                    urusan === 'Kebudayaan' && 'text-chart-3'
+                )}>{`Urusan ${urusan}`}</CardTitle>
             </CardHeader>
             <CardContent>
               <Accordion type="multiple" className="w-full space-y-4">

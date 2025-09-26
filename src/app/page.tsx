@@ -24,6 +24,7 @@ import { getSettings } from "@/lib/settings-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { RunningText } from "@/components/ui/running-text";
+import { cn } from "@/lib/utils";
 
 export default function PublicDashboardPage() {
   const [data, setData] = useState<IKUData[]>([]);
@@ -153,9 +154,16 @@ export default function PublicDashboardPage() {
         </Card>
 
         {filteredUrusanList.map((urusan) => (
-          <Card key={urusan}>
+          <Card key={urusan} className={cn(
+                urusan === 'Pariwisata' && 'border-accent',
+                urusan === 'Kebudayaan' && 'border-chart-3'
+            )}>
             <CardHeader>
-              <CardTitle className="text-2xl font-headline">{`Urusan ${urusan}`}</CardTitle>
+              <CardTitle className={cn(
+                    "text-2xl font-headline",
+                    urusan === 'Pariwisata' && 'text-accent',
+                    urusan === 'Kebudayaan' && 'text-chart-3'
+                )}>{`Urusan ${urusan}`}</CardTitle>
             </CardHeader>
             <CardContent>
               <Accordion type="multiple" className="w-full space-y-4" defaultValue={tujuanList.map(t => t.id)}>
@@ -259,5 +267,3 @@ export default function PublicDashboardPage() {
     </div>
   );
 }
-
-    

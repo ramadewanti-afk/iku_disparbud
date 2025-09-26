@@ -18,6 +18,7 @@ import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { CardDescription } from "@/components/ui/card";
 import { Edit, Save } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function ProgresPage() {
   const { user } = useAuth();
@@ -108,9 +109,16 @@ export default function ProgresPage() {
             </CardHeader>
         </Card>
         {urusanList.map((urusan) => (
-          <Card key={urusan}>
+          <Card key={urusan} className={cn(
+                urusan === 'Pariwisata' && 'border-accent',
+                urusan === 'Kebudayaan' && 'border-chart-3'
+            )}>
             <CardHeader>
-              <CardTitle className="text-2xl font-headline">{`Urusan ${urusan}`}</CardTitle>
+              <CardTitle className={cn(
+                    "text-2xl font-headline",
+                    urusan === 'Pariwisata' && 'text-accent',
+                    urusan === 'Kebudayaan' && 'text-chart-3'
+                )}>{`Urusan ${urusan}`}</CardTitle>
             </CardHeader>
             <CardContent>
               <Accordion type="multiple" className="w-full space-y-4">
