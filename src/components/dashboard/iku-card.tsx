@@ -406,7 +406,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                         <TableRow>
                             <TableHead rowSpan={2} className="text-center align-middle">Tahun</TableHead>
                             <TableHead rowSpan={2} className="text-center align-middle">Target</TableHead>
-                            <TableHead colSpan={2} className="text-center align-middle">Formulasi/Detail Perhitungan</TableHead>
+                            <TableHead colSpan={2} className="text-center align-middle border-b">Formulasi/Detail Perhitungan</TableHead>
                         </TableRow>
                         <TableRow>
                             <TableHead className="text-center">{iku.numeratorLabel || 'Pembilang'}</TableHead>
@@ -629,7 +629,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
                          <CardDescription>
                             <strong>Satuan:</strong> {iku.unit} | <strong>Penanggung Jawab:</strong> {iku.penanggungJawab} | <strong>Sumber Data:</strong> {iku.dataSource}
                          </CardDescription>
-                         <CardDescription>
+                          <CardDescription>
                             <strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}
                         </CardDescription>
                     </div>
