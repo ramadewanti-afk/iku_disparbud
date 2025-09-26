@@ -96,7 +96,7 @@ export default function IndikatorPage() {
                                   <div className="pl-4 pb-2">
                                      <h4 className="text-sm font-semibold text-muted-foreground mb-2">Indikator Kinerja Utama (IKU)</h4>
                                   </div>
-                                  <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                                  <div className="space-y-6">
                                     {ikusForSasaran.map((iku) => (
                                       <IkuCard
                                         key={iku.id}
