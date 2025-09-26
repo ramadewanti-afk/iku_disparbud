@@ -1,7 +1,7 @@
 
 "use client";
 import React, { useMemo, useState } from "react";
-import { Bar, BarChart, Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, ComposedChart, ReferenceLine } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, ComposedChart } from "recharts";
 import { Pencil, Trash2 } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import type { IKUData } from "@/lib/types";
-import { calculateLinearProjection, getPerformanceColor, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "../ui/dialog";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
@@ -345,61 +345,59 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         : 'border-blue-500/50';
 
     return (
-        <>
-            <Card className={cn("flex flex-col", cardColorClass)}>
-                <CardHeader>
-                    <div className="flex justify-between items-start gap-2">
-                        <div className="flex-1 space-y-1">
-                            <CardDescription>{parentDescription}</CardDescription>
-                            <CardDescription className="font-semibold text-muted-foreground">
-                                Indikator Kinerja Utama (IKU) {iku.level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
-                            </CardDescription>
-                            <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
-                        </div>
-                        {isAdmin && (
-                             <div className="flex flex-shrink-0">
-                                <EditIkuDialog iku={iku} onUpdate={onUpdate}>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                                        <Pencil className="h-4 w-4" />
+        <Card className={cn("flex flex-col", cardColorClass)}>
+            <CardHeader>
+                <div className="flex justify-between items-start gap-2">
+                    <div className="flex-1 space-y-1">
+                        <CardDescription>{parentDescription}</CardDescription>
+                        <CardDescription className="font-semibold text-muted-foreground">
+                            Indikator Kinerja Utama (IKU) {iku.level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
+                        </CardDescription>
+                        <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
+                    </div>
+                    {isAdmin && (
+                         <div className="flex flex-shrink-0">
+                            <EditIkuDialog iku={iku} onUpdate={onUpdate}>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <Pencil className="h-4 w-4" />
+                                </Button>
+                            </EditIkuDialog>
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                                        <Trash2 className="h-4 w-4" />
                                     </Button>
-                                </EditIkuDialog>
-                                <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                        <AlertDialogHeader>
-                                            <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
-                                            <AlertDialogDescription>
-                                                Tindakan ini tidak dapat dibatalkan. Ini akan menghapus IKU secara permanen.
-                                                <br /><br />
-                                                <strong>Indikator:</strong> {iku.indicator}
-                                            </AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                            <AlertDialogCancel>Batal</AlertDialogCancel>
-                                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
-                            </div>
-                        )}
-                    </div>
-                </CardHeader>
-                <CardContent className="flex-grow space-y-4">
-                    <IkuPerformanceChart iku={iku} />
-                    <div className="text-xs text-muted-foreground space-y-1">
-                        <p><strong>Satuan:</strong> {iku.unit}</p>
-                        <p><strong>Urusan:</strong> {iku.urusan}</p>
-                        <p><strong>Penanggung Jawab:</strong> {iku.penanggungJawab}</p>
-                        <p><strong>Asal Data Realisasi:</strong> {iku.dataSource}</p>
-                        <p><strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}</p>
-                    </div>
-                    <IkuDetailsTable iku={iku} />
-                </CardContent>
-            </Card>
-        </>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Tindakan ini tidak dapat dibatalkan. Ini akan menghapus IKU secara permanen.
+                                            <br /><br />
+                                            <strong>Indikator:</strong> {iku.indicator}
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
+                    )}
+                </div>
+            </CardHeader>
+            <CardContent className="flex-grow space-y-4">
+                <IkuPerformanceChart iku={iku} />
+                <div className="text-xs text-muted-foreground space-y-1">
+                    <p><strong>Satuan:</strong> {iku.unit}</p>
+                    <p><strong>Urusan:</strong> {iku.urusan}</p>
+                    <p><strong>Penanggung Jawab:</strong> {iku.penanggungJawab}</p>
+                    <p><strong>Asal Data Realisasi:</strong> {iku.dataSource}</p>
+                    <p><strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}</p>
+                </div>
+                <IkuDetailsTable iku={iku} />
+            </CardContent>
+        </Card>
     );
 }
