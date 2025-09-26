@@ -109,7 +109,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             });
             form.setValue('targets', newTargets);
         }
-    }, [startYear, planningPeriod, form.setValue]);
+    }, [startYear, planningPeriod, form]);
 
 
     const onSubmit = (values: IkuFormValues) => {
@@ -431,7 +431,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                                         <TableCell className="text-center">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
                                     </>
                                 ) : (
-                                    <TableCell>{iku.formula}</TableCell>
+                                    <TableCell className="text-center">{iku.formula}</TableCell>
                                 )}
                             </TableRow>
                         );
@@ -670,3 +670,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
