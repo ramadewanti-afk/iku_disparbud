@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -80,6 +82,11 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
+        <CardFooter className="flex justify-center">
+          <Link href="/" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+            Kembali ke Halaman Utama
+          </Link>
+        </CardFooter>
       </Card>
     </div>
   );
