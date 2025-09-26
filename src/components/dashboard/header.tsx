@@ -26,7 +26,7 @@ import { Label } from "@/components/ui/label";
 import { PlusCircle } from "lucide-react";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
-import { sasaranData } from "@/lib/data";
+import { getSasaranData } from "@/lib/sasaran-data";
 import { getUrusanList } from "@/lib/urusan-data";
 import { bidangList } from "@/lib/bidang-data";
 import { getTujuanData } from "@/lib/tujuan-data";
@@ -59,6 +59,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   const currentYear = new Date().getFullYear();
   const urusanList = getUrusanList();
   const tujuanData = getTujuanData();
+  const sasaranData = getSasaranData();
 
 
   const form = useForm<IkuFormValues>({
@@ -85,7 +86,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   const filteredSasaran = React.useMemo(() => {
     const tujuanIdsForUrusan = filteredTujuan.map(t => t.id);
     return sasaranData.filter(s => tujuanIdsForUrusan.includes(s.tujuanId));
-  }, [filteredTujuan]);
+  }, [filteredTujuan, sasaranData]);
 
   React.useEffect(() => {
     if (startYear && !isNaN(startYear)) {

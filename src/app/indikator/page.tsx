@@ -10,11 +10,12 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Header } from "@/components/dashboard/header";
 import { IkuCard } from "@/components/dashboard/iku-card";
-import { initialIkuDataList, sasaranData } from "@/lib/data";
-import type { IKUData, TujuanData } from "@/lib/types";
+import { initialIkuDataList } from "@/lib/data";
+import type { IKUData, SasaranData, TujuanData } from "@/lib/types";
 import { getUrusanList } from "@/lib/urusan-data";
 import { useAuth } from "@/context/auth-context";
 import { getTujuanData } from "@/lib/tujuan-data";
+import { getSasaranData } from "@/lib/sasaran-data";
 
 export default function IndikatorPage() {
   const { user } = useAuth();
@@ -22,6 +23,7 @@ export default function IndikatorPage() {
   const [isClient, setIsClient] = useState(false);
   const [urusanList, setUrusanList] = useState<string[]>([]);
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
+  const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
 
   useEffect(() => {
     setIsClient(true);
@@ -35,11 +37,13 @@ export default function IndikatorPage() {
       }
       setUrusanList(getUrusanList());
       setTujuanList(getTujuanData());
+      setSasaranList(getSasaranData());
     } catch (error) {
       console.error("Failed to read from localStorage", error);
       setData(initialIkuDataList);
       setUrusanList(getUrusanList());
       setTujuanList(getTujuanData());
+      setSasaranList(getSasaranData());
     }
   }, []);
   
@@ -92,7 +96,7 @@ export default function IndikatorPage() {
                   .filter((t) => t.urusan === urusan)
                   .map((tujuan) => {
                     const ikusForTujuan = data.filter(d => d.level === 'tujuan' && d.parentId === tujuan.id && d.urusan === urusan);
-                    const sasaranForTujuan = sasaranData.filter(s => s.tujuanId === tujuan.id);
+                    const sasaranForTujuan = sasaranList.filter(s => s.tujuanId === tujuan.id);
                     const ikusForAnySasaranInTujuan = data.some(d => d.level === 'sasaran' && d.urusan === urusan && sasaranForTujuan.some(s => s.id === d.parentId));
 
                     if (ikusForTujuan.length === 0 && !ikusForAnySasaranInTujuan) {

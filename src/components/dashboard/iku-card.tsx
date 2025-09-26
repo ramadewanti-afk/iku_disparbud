@@ -18,7 +18,7 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { sasaranData } from "@/lib/data";
+import { getSasaranData } from "@/lib/sasaran-data";
 import { getUrusanList } from "@/lib/urusan-data";
 import { bidangList } from "@/lib/bidang-data";
 import { getTujuanData } from "@/lib/tujuan-data";
@@ -51,6 +51,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
     const urusanList = getUrusanList();
     const tujuanData = getTujuanData();
+    const sasaranData = getSasaranData();
 
 
     const form = useForm<Omit<IkuFormValues, 'achievements'>>({
@@ -76,7 +77,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const filteredSasaran = React.useMemo(() => {
         const tujuanIdsForUrusan = filteredTujuan.map(t => t.id);
         return sasaranData.filter(s => tujuanIdsForUrusan.includes(s.tujuanId));
-    }, [filteredTujuan]);
+    }, [filteredTujuan, sasaranData]);
 
     React.useEffect(() => {
         form.setValue('parentId', '');

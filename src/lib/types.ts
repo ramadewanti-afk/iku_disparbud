@@ -16,7 +16,6 @@ export type IKUData = {
 export type TujuanData = {
     id: string;
     description: string;
-    indicators: string[];
     urusan: string;
 };
 
@@ -24,5 +23,4 @@ export type SasaranData = {
     id: string;
     tujuanId: string;
     description:string;
-    indicators: string[];
 }

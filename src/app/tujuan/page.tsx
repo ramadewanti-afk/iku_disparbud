@@ -49,7 +49,7 @@ import { getUrusanList } from "@/lib/urusan-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-type TujuanFormValues = Omit<TujuanData, 'id' | 'indicators'>;
+type TujuanFormValues = Omit<TujuanData, 'id'>;
 
 const TujuanDialog = ({
   tujuan,
@@ -197,11 +197,10 @@ export default function TujuanPage() {
 
     const isAdmin = user?.role === "admin";
 
-    const handleAddTujuan = (data: Omit<TujuanData, 'id' | 'indicators'>) => {
+    const handleAddTujuan = (data: Omit<TujuanData, 'id'>) => {
         const newTujuan: TujuanData = {
             ...data,
             id: `tujuan-${Date.now()}`,
-            indicators: [], // Default to empty indicators
         };
         setTujuanList([...tujuanList, newTujuan]);
         toast({
@@ -210,7 +209,7 @@ export default function TujuanPage() {
         });
     };
 
-    const handleUpdateTujuan = (id: string, data: Omit<TujuanData, 'id' | 'indicators'>) => {
+    const handleUpdateTujuan = (id: string, data: Omit<TujuanData, 'id'>) => {
         setTujuanList(
             tujuanList.map((tujuan) => (tujuan.id === id ? { ...tujuan, ...data } : tujuan))
         );
