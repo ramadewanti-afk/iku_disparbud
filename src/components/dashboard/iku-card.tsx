@@ -366,10 +366,10 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
             <Card className="flex flex-col">
                 <CardHeader>
                     <div className="flex justify-between items-start gap-2">
-                        <div className="flex-1">
+                        <div className="flex-1 space-y-1">
                             <CardDescription>{iku.strategicGoal}</CardDescription>
-                            <CardTitle className="text-xl font-headline">{iku.indicator}</CardTitle>
                             <CardDescription>Indikator Sasaran</CardDescription>
+                            <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                         </div>
                         {isAdmin && (
                              <div className="flex flex-shrink-0">
@@ -433,3 +433,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </>
     );
 }
+
+    
