@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useMemo, useState, useEffect } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -397,7 +398,7 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
 
 const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
     const hasNumeratorOrDenominator = iku.numeratorLabel || iku.denominatorLabel;
-    
+
     return (
         <Table>
             <TableHeader>
@@ -422,22 +423,20 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                 )}
             </TableHeader>
             <TableBody>
-                {iku.targets.map(targetItem => {
-                    return (
-                        <TableRow key={targetItem.year}>
-                            <TableCell className="text-center">{targetItem.year}</TableCell>
-                            <TableCell className="text-center">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
-                            {hasNumeratorOrDenominator ? (
-                                <>
-                                    <TableCell className="text-center">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
-                                    <TableCell className="text-center">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
-                                </>
-                            ) : (
-                                <TableCell className="text-center">{iku.formula}</TableCell>
-                            )}
-                        </TableRow>
-                    );
-                })}
+                {iku.targets.map(targetItem => (
+                    <TableRow key={targetItem.year}>
+                        <TableCell className="text-center">{targetItem.year}</TableCell>
+                        <TableCell className="text-center">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
+                        {hasNumeratorOrDenominator ? (
+                            <>
+                                <TableCell className="text-center">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell className="text-center">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
+                            </>
+                        ) : (
+                            <TableCell className="text-center">{iku.formula}</TableCell>
+                        )}
+                    </TableRow>
+                ))}
             </TableBody>
         </Table>
     );
@@ -674,3 +673,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
