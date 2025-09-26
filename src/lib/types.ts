@@ -5,6 +5,7 @@ export type IKUData = {
   unit: string;
   dataSource: string;
   formula: string;
+  urusan: 'Pariwisata' | 'Kebudayaan';
   targets: { year: number; value: number | null }[];
   achievements: { year: number; value: number | null }[];
 };

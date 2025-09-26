@@ -35,6 +35,7 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
+  urusan: z.enum(["Pariwisata", "Kebudayaan"], { required_error: "Urusan diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
@@ -62,6 +63,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
       unit: "",
       dataSource: "",
       formula: "",
+      urusan: "Pariwisata",
       startYear: currentYear,
       targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     },
@@ -82,6 +84,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
       unit: values.unit,
       dataSource: values.dataSource,
       formula: values.formula,
+      urusan: values.urusan,
       targets: values.targets,
       achievements: values.targets.map(t => ({ year: t.year, value: null })),
     };
@@ -92,6 +95,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
         unit: "",
         dataSource: "",
         formula: "",
+        urusan: "Pariwisata",
         startYear: currentYear,
         targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     });
@@ -102,7 +106,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
       <SidebarTrigger className="md:hidden"/>
       <div className="flex-1">
-        <h1 className="text-2xl font-bold font-headline">Dashboard Kinerja</h1>
+        <h1 className="text-2xl font-bold font-headline">Indikator Kinerja</h1>
         <p className="text-muted-foreground">
           Dinas Pariwisata dan Kebudayaan Kabupaten Kebumen
         </p>
@@ -156,6 +160,26 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                   <Input id="unit" {...form.register("unit")} className="col-span-3" />
                 </div>
                 {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
+
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="urusan" className="text-right">Urusan</Label>
+                  <Controller
+                    control={form.control}
+                    name="urusan"
+                    render={({ field }) => (
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Pilih Urusan" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Pariwisata">Pariwisata</SelectItem>
+                          <SelectItem value="Kebudayaan">Kebudayaan</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+                {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
                 
                 <div className="grid grid-cols-4 items-start gap-4">
                   <Label htmlFor="dataSource" className="text-right pt-2">Asal Data</Label>

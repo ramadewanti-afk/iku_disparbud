@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 const ikuSchema = z.object({
   strategicGoal: z.string().min(1, "Sasaran strategis diperlukan"),
@@ -27,6 +28,7 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
+  urusan: z.enum(["Pariwisata", "Kebudayaan"]),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
@@ -53,6 +55,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             unit: iku.unit,
             dataSource: iku.dataSource,
             formula: iku.formula,
+            urusan: iku.urusan,
             startYear: minYear,
             targets: iku.targets,
             achievements: iku.achievements
@@ -115,6 +118,26 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         <Input id="unit" {...form.register("unit")} className="col-span-3" />
                     </div>
                     {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
+
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="urusan" className="text-right">Urusan</Label>
+                          <Controller
+                            control={form.control}
+                            name="urusan"
+                            render={({ field }) => (
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger className="col-span-3">
+                                  <SelectValue placeholder="Pilih Urusan" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Pariwisata">Pariwisata</SelectItem>
+                                  <SelectItem value="Kebudayaan">Kebudayaan</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            )}
+                          />
+                    </div>
+                     {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
 
                     <div className="grid grid-cols-4 items-start gap-4">
                         <Label htmlFor="dataSource" className="text-right pt-2">Asal Data</Label>
@@ -384,6 +407,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                     <IkuPerformanceChart iku={iku} />
                     <div className="text-xs text-muted-foreground space-y-1">
                         <p><strong>Satuan:</strong> {iku.unit}</p>
+                        <p><strong>Urusan:</strong> {iku.urusan}</p>
                         <p><strong>Asal Data:</strong> {iku.dataSource}</p>
                         <p><strong>Formulasi:</strong> {iku.formula}</p>
                     </div>
