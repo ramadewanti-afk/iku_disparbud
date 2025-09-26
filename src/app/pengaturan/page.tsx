@@ -87,6 +87,17 @@ export default function PengaturanPage() {
                 <p className="text-xs text-muted-foreground">Kosongkan untuk menggunakan logo default. Pastikan URL dapat diakses publik.</p>
               </div>
 
+               <div className="space-y-2">
+                <Label htmlFor="publicPageTitle">Judul Halaman Utama</Label>
+                <Controller
+                  name="publicPageTitle"
+                  control={control}
+                  rules={{ required: "Judul halaman utama tidak boleh kosong" }}
+                  render={({ field }) => <Input id="publicPageTitle" {...field} />}
+                />
+                {errors.publicPageTitle && <p className="text-sm text-destructive">{errors.publicPageTitle.message}</p>}
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="dinasName">Nama Dinas/Instansi</Label>
                 <Controller

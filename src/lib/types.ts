@@ -31,6 +31,7 @@ export type SasaranData = {
 export interface AppSettings {
   appName: string;
   logoUrl?: string | null;
+  publicPageTitle: string;
   appDescription: string;
   dinasName: string;
   footerText: string;

@@ -121,7 +121,7 @@ export default function PublicDashboardPage() {
       <main className="flex-1 container space-y-6 p-4 md:p-8 pt-6">
         <Card className="bg-card/80">
             <CardHeader>
-                <CardTitle className="text-3xl font-headline">Dashboard Publik Kinerja Strategis</CardTitle>
+                <CardTitle className="text-3xl font-headline">{settings.publicPageTitle}</CardTitle>
                 <CardContent className="pt-4 px-0 pb-0">
                     <p className="text-muted-foreground">{settings.appDescription}</p>
                 </CardContent>

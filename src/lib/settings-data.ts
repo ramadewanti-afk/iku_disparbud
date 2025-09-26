@@ -3,7 +3,8 @@ import type { AppSettings } from './types';
 
 export const initialSettings: AppSettings = {
   appName: 'IKU Visioner',
-  logoUrl: '',
+  logoUrl: null,
+  publicPageTitle: 'Dashboard Publik Kinerja Strategis',
   appDescription: 'Selamat datang di dasbor publik IKU Visioner. Halaman ini menyajikan ringkasan transparan dari Indikator Kinerja Utama (IKU) dan progres capaiannya. Data yang ditampilkan di sini adalah data simulasi yang dikelola oleh administrator melalui dasbor internal.',
   dinasName: 'Dinas Pariwisata dan Kebudayaan Kabupaten Kebumen',
   footerText: 'Dibangun dengan Firebase Studio.',
