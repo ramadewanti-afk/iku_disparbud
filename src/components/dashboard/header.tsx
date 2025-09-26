@@ -372,11 +372,12 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                     ))}
                   </div>
                 </div>
-                <DialogFooter>
+                
+                <DialogFooter className="mt-4 sticky bottom-0 bg-background py-4">
                   <DialogClose asChild>
                     <Button type="button" variant="secondary">Batal</Button>
                   </DialogClose>
-                  <Button type="submit">Simpan</Button>
+                  <Button type="submit">Simpan IKU</Button>
                 </DialogFooter>
               </form>
             </DialogContent>
