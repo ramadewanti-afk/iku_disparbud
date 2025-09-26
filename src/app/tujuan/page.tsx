@@ -58,9 +58,12 @@ const TujuanDialog = ({
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
-  const [description, setDescription] = useState(tujuan?.description || "");
-  const [urusan, setUrusan] = useState(tujuan?.urusan || "");
   const urusanList = getUrusanList();
+  
+  // Initialize state based on props, but allow it to be updated by user input.
+  // The key ensures the component re-mounts with new initial state when a different 'tujuan' is selected.
+  const [description, setDescription] = useState(tujuan?.description || "");
+  const [urusan, setUrusan] = useState(tujuan?.urusan || (urusanList.length > 0 ? urusanList[0] : ""));
 
   useEffect(() => {
     if (open) {
@@ -68,6 +71,7 @@ const TujuanDialog = ({
       setUrusan(tujuan?.urusan || (urusanList.length > 0 ? urusanList[0] : ""));
     }
   }, [open, tujuan, urusanList]);
+
 
   const handleSave = () => {
     if (description.trim() && urusan) {
@@ -88,7 +92,7 @@ const TujuanDialog = ({
             <Label htmlFor="urusan" className="text-right">
               Urusan
             </Label>
-            <Select onValueChange={setUrusan} defaultValue={urusan}>
+            <Select onValueChange={setUrusan} value={urusan}>
               <SelectTrigger className="col-span-3">
                 <SelectValue placeholder="Pilih Urusan" />
               </SelectTrigger>
