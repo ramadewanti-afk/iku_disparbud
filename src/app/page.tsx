@@ -108,9 +108,7 @@ export default function PublicDashboardPage() {
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
          <div className="container flex h-16 items-center justify-between px-4 md:px-8">
             <div className="flex gap-4 items-center">
-                <div className="p-1.5 bg-primary rounded-lg">
-                    <DynamicAppLogo logoUrl={settings.logoUrl} className="h-6 w-6 text-primary-foreground" />
-                </div>
+                <DynamicAppLogo logoUrl={settings.logoUrl} className="h-8 w-8 text-primary" />
                 <h1 className="text-2xl font-bold font-headline text-foreground">
                     {settings.appName}
                 </h1>

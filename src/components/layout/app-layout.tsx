@@ -77,10 +77,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarProvider>
             <Sidebar>
                 <SidebarHeader>
-                    <div className="flex items-center gap-2 p-2">
-                        <div className="p-1.5 bg-sidebar-primary rounded-lg">
-                            <DynamicAppLogo logoUrl={settings.logoUrl} className="h-6 w-6 text-sidebar-primary-foreground" />
-                        </div>
+                    <div className="flex items-center gap-3 p-2">
+                        <DynamicAppLogo logoUrl={settings.logoUrl} className="h-8 w-8 text-sidebar-foreground" />
                         <h1 className="text-xl font-bold font-headline text-sidebar-foreground">
                             {settings.appName}
                         </h1>
