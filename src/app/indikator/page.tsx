@@ -102,7 +102,7 @@ export default function IndikatorPage() {
                     return (
                       <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
                         <AccordionTrigger className="text-lg font-semibold hover:no-underline">
-                          {tujuan.description}
+                          Indikator Tujuan
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
                           <div className="pb-4 space-y-4">
