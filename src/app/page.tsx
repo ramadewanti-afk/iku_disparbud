@@ -185,10 +185,10 @@ export default function PublicDashboardPage() {
                     
                     return (
                       <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
-                         <AccordionTrigger className="text-lg font-semibold hover:no-underline">
+                         <AccordionTrigger className="hover:no-underline">
                            <div className="flex flex-col text-left">
-                                <span>{tujuan.description}</span>
                                 <span className="text-sm font-normal text-muted-foreground">Indikator Kinerja Utama (IKU) Tujuan</span>
+                                <span className="text-lg font-semibold">{tujuan.description}</span>
                            </div>
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
