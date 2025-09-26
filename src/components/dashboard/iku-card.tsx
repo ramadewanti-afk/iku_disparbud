@@ -397,7 +397,7 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
 };
 
 const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
-    const hasNumeratorOrDenominator = iku.targets.some(t => t.numerator !== null || t.denominator !== null);
+    const hasNumeratorOrDenominator = iku.numeratorLabel || iku.denominatorLabel;
     
     return (
         <div className="space-y-2">
@@ -409,7 +409,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                         {hasNumeratorOrDenominator ? (
                             <TableHead colSpan={2} className="text-center align-middle">Formulasi</TableHead>
                         ) : (
-                            <TableHead rowSpan={2} className="align-middle text-center">Formulasi</TableHead>
+                            <TableHead rowSpan={2} className="align-middle text-center">Formulasi/Detail Perhitungan</TableHead>
                         )}
                     </TableRow>
                     {hasNumeratorOrDenominator && (
@@ -431,7 +431,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                                         <TableCell className="text-center">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
                                     </>
                                 ) : (
-                                    <TableCell className="text-center">{iku.formula}</TableCell>
+                                    <TableCell colSpan={2} className="text-center">{iku.formula}</TableCell>
                                 )}
                             </TableRow>
                         );
@@ -445,7 +445,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
 const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
     const [editingYear, setEditingYear] = useState<number | null>(null);
     const [editValues, setEditValues] = useState<{ value: string; numerator: string; denominator: string }>({ value: "", numerator: "", denominator: "" });
-    const hasNumeratorOrDenominator = iku.targets.some(t => t.numerator !== null || t.denominator !== null);
+    const hasNumeratorOrDenominator = iku.numeratorLabel || iku.denominatorLabel;
 
     const handleEdit = (year: number, achievement: IKUData['achievements'][0] | undefined) => {
         setEditingYear(year);
@@ -627,6 +627,9 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
                         <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                          <CardDescription>
                             <strong>Satuan:</strong> {iku.unit} | <strong>Urusan:</strong> {iku.urusan} | <strong>Penanggung Jawab:</strong> {iku.penanggungJawab} | <strong>Sumber Data:</strong> {iku.dataSource}
+                         </CardDescription>
+                         <CardDescription>
+                            <strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}
                         </CardDescription>
                     </div>
                     {isAdmin && pageType === 'indikator' && (
@@ -670,7 +673,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    
 
     
