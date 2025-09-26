@@ -399,12 +399,20 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Tahun</TableHead>
-                        <TableHead className="text-right">Target</TableHead>
-                         {hasNumeratorOrDenominator && <TableHead className="text-right">{iku.numeratorLabel || 'Pembilang'}</TableHead>}
-                         {hasNumeratorOrDenominator && <TableHead className="text-right">{iku.denominatorLabel || 'Penyebut'}</TableHead>}
-                        <TableHead>Formulasi</TableHead>
+                        <TableHead rowSpan={2} className="align-bottom">Tahun</TableHead>
+                        <TableHead rowSpan={2} className="text-right align-bottom">Target</TableHead>
+                        {hasNumeratorOrDenominator ? (
+                            <TableHead colSpan={2} className="text-center">Formulasi</TableHead>
+                        ) : (
+                            <TableHead rowSpan={2} className="align-bottom">Formulasi</TableHead>
+                        )}
                     </TableRow>
+                    {hasNumeratorOrDenominator && (
+                        <TableRow>
+                            <TableHead className="text-right">{iku.numeratorLabel || 'Pembilang'}</TableHead>
+                            <TableHead className="text-right">{iku.denominatorLabel || 'Penyebut'}</TableHead>
+                        </TableRow>
+                    )}
                 </TableHeader>
                 <TableBody>
                     {iku.targets.map(targetItem => {
@@ -412,9 +420,14 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                             <TableRow key={targetItem.year}>
                                 <TableCell>{targetItem.year}</TableCell>
                                 <TableCell className="text-right">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
-                                {hasNumeratorOrDenominator && <TableCell className="text-right">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>}
-                                {hasNumeratorOrDenominator && <TableCell className="text-right">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>}
-                                <TableCell>{iku.formula}</TableCell>
+                                {hasNumeratorOrDenominator ? (
+                                    <>
+                                        <TableCell className="text-right">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
+                                        <TableCell className="text-right">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
+                                    </>
+                                ) : (
+                                    <TableCell>{iku.formula}</TableCell>
+                                )}
                             </TableRow>
                         );
                     })}
