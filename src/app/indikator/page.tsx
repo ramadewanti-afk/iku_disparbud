@@ -134,7 +134,7 @@ export default function IndikatorPage() {
                                 return (
                                   <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
                                     <AccordionTrigger className="font-medium hover:no-underline">
-                                      {sasaran.description}
+                                      Indikator Sasaran
                                     </AccordionTrigger>
                                     <AccordionContent className="pt-4">
                                       <div className="pb-4">
