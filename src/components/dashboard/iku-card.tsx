@@ -29,7 +29,7 @@ const ikuSchema = z.object({
   parentId: z.string().min(1, "Induk (Tujuan/Sasaran) diperlukan"),
   indicator: z.string().min(1, "Indikator diperlukan"),
   unit: z.string().min(1, "Satuan diperlukan"),
-  dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
+  dataSource: z.string().min(1, "Sumber data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
   urusan: z.string({ required_error: "Urusan diperlukan" }),
   penanggungJawab: z.string({ required_error: "Penanggung Jawab diperlukan" }),
@@ -213,7 +213,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="dataSource">Asal Data Realisasi</Label>
+                        <Label htmlFor="dataSource">Sumber Data</Label>
                         <Input id="dataSource" {...form.register("dataSource")} />
                         {form.formState.errors.dataSource && <p className="text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
                     </div>
@@ -503,7 +503,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
                     <p><strong>Satuan:</strong> {iku.unit}</p>
                     <p><strong>Urusan:</strong> {iku.urusan}</p>
                     <p><strong>Penanggung Jawab:</strong> {iku.penanggungJawab}</p>
-                    <p><strong>Asal Data Realisasi:</strong> {iku.dataSource}</p>
+                    <p><strong>Sumber Data:</strong> {iku.dataSource}</p>
                     <p><strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}</p>
                 </div>
                 
@@ -513,6 +513,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-
-    

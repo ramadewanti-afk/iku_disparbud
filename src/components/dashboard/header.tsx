@@ -38,7 +38,7 @@ const ikuSchema = z.object({
   parentId: z.string().min(1, "Induk (Tujuan/Sasaran) diperlukan"),
   indicator: z.string().min(1, "Indikator diperlukan"),
   unit: z.string().min(1, "Satuan diperlukan"),
-  dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
+  dataSource: z.string().min(1, "Sumber data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
   urusan: z.string({ required_error: "Urusan diperlukan" }),
   penanggungJawab: z.string({ required_error: "Penanggung Jawab diperlukan" }),
@@ -261,7 +261,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                 {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
                 
                 <div className="grid grid-cols-4 items-start gap-4">
-                  <Label htmlFor="dataSource" className="text-right pt-2">Asal Data Realisasi</Label>
+                  <Label htmlFor="dataSource" className="text-right pt-2">Sumber Data</Label>
                   <Input id="dataSource" {...form.register("dataSource")} className="col-span-3" />
                 </div>
                 {form.formState.errors.dataSource && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
