@@ -34,6 +34,7 @@ const ikuSchema = z.object({
   urusan: z.string({ required_error: "Urusan diperlukan" }),
   penanggungJawab: z.string({ required_error: "Penanggung Jawab diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
+  planningPeriod: z.number().min(1, "Periode minimal 1 tahun").max(20, "Periode maksimal 20 tahun"),
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
@@ -64,6 +65,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             urusan: iku.urusan,
             penanggungJawab: iku.penanggungJawab,
             startYear: minYear,
+            planningPeriod: iku.targets.length,
             targets: iku.targets,
         },
     });
@@ -82,21 +84,29 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     }, [urusan, level, form]);
     
     const startYear = form.watch("startYear");
+    const planningPeriod = form.watch("planningPeriod");
     React.useEffect(() => {
+        const period = planningPeriod && planningPeriod > 0 ? planningPeriod : 5;
         if (startYear && !isNaN(startYear)) {
-            const newTargets = Array.from({ length: 5 }, (_, i) => {
+            const newTargets = Array.from({ length: period }, (_, i) => {
                 const year = startYear + i;
                 const existingTarget = form.getValues('targets').find(t => t.year === year);
                 return { year: year, value: existingTarget?.value ?? null };
             });
             form.setValue('targets', newTargets);
         }
-    }, [startYear, form]);
+    }, [startYear, planningPeriod, form]);
 
 
     const onSubmit = (values: IkuFormValues) => {
         const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
-        onUpdate({ ...iku, ...values, strategicGoal });
+        // When updating, we need to adjust the achievements array to match the new targets array length/years
+        const newAchievements = values.targets.map(target => {
+            const existingAchievement = iku.achievements.find(ach => ach.year === target.year);
+            return existingAchievement || { year: target.year, value: null };
+        });
+
+        onUpdate({ ...iku, ...values, achievements: newAchievements, strategicGoal });
         toast({
             title: "IKU Diperbarui",
             description: `Indikator "${values.indicator}" telah berhasil diperbarui.`,
@@ -224,22 +234,41 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         {form.formState.errors.formula && <p className="text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     </div>
                     
-                     <div className="space-y-2">
-                        <Label htmlFor="startYear">Tahun Awal</Label>
-                        <Controller
-                            control={form.control}
-                            name="startYear"
-                            render={({ field }) => (
-                                <Input
-                                    id="startYear"
-                                    type="number"
-                                    placeholder="e.g. 2025"
-                                    {...field}
-                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear())}
-                                />
-                            )}
-                        />
-                        {form.formState.errors.startYear && <p className="text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
+                     <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="startYear">Tahun Awal</Label>
+                            <Controller
+                                control={form.control}
+                                name="startYear"
+                                render={({ field }) => (
+                                    <Input
+                                        id="startYear"
+                                        type="number"
+                                        placeholder="cth: 2025"
+                                        {...field}
+                                        onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear())}
+                                    />
+                                )}
+                            />
+                            {form.formState.errors.startYear && <p className="text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
+                        </div>
+                        <div className="space-y-2">
+                             <Label htmlFor="planningPeriod">Periode (Tahun)</Label>
+                             <Controller
+                                control={form.control}
+                                name="planningPeriod"
+                                render={({ field }) => (
+                                    <Input
+                                        id="planningPeriod"
+                                        type="number"
+                                        placeholder="cth: 5"
+                                        {...field}
+                                        onChange={e => field.onChange(parseInt(e.target.value, 10) || 5)}
+                                    />
+                                )}
+                            />
+                            {form.formState.errors.planningPeriod && <p className="text-sm text-destructive">{form.formState.errors.planningPeriod.message}</p>}
+                        </div>
                     </div>
 
                     <div className="col-span-4 mt-4">
@@ -388,7 +417,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         const isCurrentlyEditing = editingYear === targetItem.year;
 
                         let percentage: number | null = null;
-                        if (achValue !== null && targetValue !== null && targetValue > 0) {
+                        if (achValue !== null && achValue !== undefined && targetValue !== null && targetValue !== undefined && targetValue > 0) {
                             percentage = (achValue / targetValue) * 100;
                         }
 
@@ -513,3 +542,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    

@@ -43,10 +43,11 @@ const ikuSchema = z.object({
   urusan: z.string({ required_error: "Urusan diperlukan" }),
   penanggungJawab: z.string({ required_error: "Penanggung Jawab diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
+  planningPeriod: z.number().min(1, "Periode minimal 1 tahun").max(20, "Periode maksimal 20 tahun"),
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
-  })).min(5),
+  })).min(1),
 });
 
 type IkuFormValues = z.infer<typeof ikuSchema>;
@@ -77,11 +78,13 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       urusan: urusanList.length > 0 ? urusanList[0] : "",
       penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
       startYear: currentYear,
+      planningPeriod: 5,
       targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     },
   });
 
   const startYear = form.watch("startYear");
+  const planningPeriod = form.watch("planningPeriod");
   const level = form.watch("level");
   const urusan = form.watch("urusan");
 
@@ -92,10 +95,11 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   }, [filteredTujuan, sasaranData]);
 
   React.useEffect(() => {
+    const period = planningPeriod && planningPeriod > 0 ? planningPeriod : 5;
     if (startYear && !isNaN(startYear)) {
-      form.setValue('targets', Array.from({ length: 5 }, (_, i) => ({ year: startYear + i, value: null })));
+      form.setValue('targets', Array.from({ length: period }, (_, i) => ({ year: startYear + i, value: null })));
     }
-  }, [startYear, form]);
+  }, [startYear, planningPeriod, form]);
 
   // Reset parentId if urusan or level changes and the current parentId is no longer valid
   React.useEffect(() => {
@@ -132,6 +136,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         urusan: urusanList.length > 0 ? urusanList[0] : "",
         penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
         startYear: currentYear,
+        planningPeriod: 5,
         targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     });
     setOpen(false);
@@ -273,23 +278,45 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                 {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
 
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>
-                    <Controller
-                        control={form.control}
-                        name="startYear"
-                        render={({ field }) => (
-                            <Input
-                                id="startYear"
-                                type="number"
-                                placeholder="e.g. 2025"
-                                {...field}
-                                onChange={e => field.onChange(parseInt(e.target.value, 10) || currentYear)}
-                                className="col-span-1"
+                    <Label className="text-right">Periode</Label>
+                    <div className="col-span-3 grid grid-cols-3 gap-2">
+                        <div className="space-y-1 col-span-2">
+                             <Label htmlFor="startYear" className="text-xs">Tahun Awal</Label>
+                            <Controller
+                                control={form.control}
+                                name="startYear"
+                                render={({ field }) => (
+                                    <Input
+                                        id="startYear"
+                                        type="number"
+                                        placeholder="cth: 2025"
+                                        {...field}
+                                        onChange={e => field.onChange(parseInt(e.target.value, 10) || currentYear)}
+                                        className="col-span-1"
+                                    />
+                                )}
                             />
-                        )}
-                    />
+                        </div>
+                         <div className="space-y-1 col-span-1">
+                             <Label htmlFor="planningPeriod" className="text-xs">Periode (Tahun)</Label>
+                             <Controller
+                                control={form.control}
+                                name="planningPeriod"
+                                render={({ field }) => (
+                                    <Input
+                                        id="planningPeriod"
+                                        type="number"
+                                        placeholder="cth: 5"
+                                        {...field}
+                                        onChange={e => field.onChange(parseInt(e.target.value, 10) || 5)}
+                                    />
+                                )}
+                            />
+                        </div>
+                    </div>
                 </div>
                 {form.formState.errors.startYear && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
+                {form.formState.errors.planningPeriod && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.planningPeriod.message}</p>}
 
 
                 <div className="col-span-4 mt-4">
@@ -329,3 +356,5 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
+
+    
