@@ -58,6 +58,7 @@ export const initialIkuDataList: IKUData[] = [
     dataSource: 'Kemenparekraf RI',
     formula: 'Komposit dari 5 pilar (Pengembangan Destinasi, Pemasaran, Industri, Kelembagaan, dan Keberlanjutan)',
     urusan: 'Pariwisata',
+    penanggungJawab: 'Bidang Destinasi Pariwisata',
     targets: [
       { year: 2025, value: 4.5 },
       { year: 2026, value: 4.6 },
@@ -83,6 +84,7 @@ export const initialIkuDataList: IKUData[] = [
     dataSource: 'Dinas Pariwisata',
     formula: 'Jumlah wisatawan domestik + Jumlah wisatawan mancanegara',
     urusan: 'Pariwisata',
+    penanggungJawab: 'Bidang Pemasaran Pariwisata',
     targets: [
       { year: 2025, value: 1000000 },
       { year: 2026, value: 1100000 },
@@ -108,6 +110,7 @@ export const initialIkuDataList: IKUData[] = [
     dataSource: 'Survei Wisatawan',
     formula: 'Total lama tinggal / Jumlah wisatawan',
     urusan: 'Pariwisata',
+    penanggungJawab: 'Bidang Pemasaran Pariwisata',
     targets: [
       { year: 2025, value: 1.8 },
       { year: 2026, value: 2.0 },
@@ -133,6 +136,7 @@ export const initialIkuDataList: IKUData[] = [
     dataSource: 'BPKAD',
     formula: '(PAD tahun N - PAD tahun N-1) / PAD tahun N-1 * 100',
     urusan: 'Pariwisata',
+    penanggungJawab: 'Sekretariat',
     targets: [
       { year: 2025, value: 5 },
       { year: 2026, value: 6 },
@@ -158,6 +162,7 @@ export const initialIkuDataList: IKUData[] = [
     dataSource: 'Dinas Pariwisata',
     formula: 'Jumlah destinasi baru yang memenuhi standar',
     urusan: 'Kebudayaan',
+    penanggungJawab: 'Bidang Kebudayaan',
     targets: [
       { year: 2025, value: 2 },
       { year: 2026, value: 2 },

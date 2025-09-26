@@ -16,7 +16,7 @@ import type { IKUData } from "@/lib/types";
 import { urusanList } from "@/lib/urusan-data";
 
 export default function IndikatorPage() {
-  const [role, setRole] = useState<"admin" | "user">("user");
+  const [role, setRole] = useState<"admin" | "user">("admin");
   const [data, setData] = useState<IKUData[]>(initialIkuDataList);
 
   const addIku = (newIku: IKUData) => {

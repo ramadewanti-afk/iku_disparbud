@@ -39,6 +39,7 @@ const ikuSchema = z.object({
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
   urusan: z.string({ required_error: "Urusan diperlukan" }),
+  penanggungJawab: z.string().min(1, "Penanggung Jawab diperlukan"),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
@@ -68,6 +69,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
       dataSource: "",
       formula: "",
       urusan: urusanList[0],
+      penanggungJawab: "",
       startYear: currentYear,
       targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     },
@@ -94,6 +96,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
       dataSource: values.dataSource,
       formula: values.formula,
       urusan: values.urusan,
+      penanggungJawab: values.penanggungJawab,
       targets: values.targets,
       achievements: values.targets.map(t => ({ year: t.year, value: null })),
     };
@@ -106,6 +109,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
         dataSource: "",
         formula: "",
         urusan: urusanList[0],
+        penanggungJawab: "",
         startYear: currentYear,
         targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     });
@@ -122,7 +126,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
         </p>
       </div>
       <div className="flex items-center gap-4">
-        <Select value={role} onValueChange={(value: "admin" | "user") => setRole(value)}>
+        {/* <Select value={role} onValueChange={(value: "admin" | "user") => setRole(value)}>
           <SelectTrigger className="w-[140px]">
             <SelectValue placeholder="Pilih Peran" />
           </SelectTrigger>
@@ -130,7 +134,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
             <SelectItem value="user"><div className="flex items-center gap-2"><User/> User</div></SelectItem>
             <SelectItem value="admin"><div className="flex items-center gap-2"><Shield/> Admin</div></SelectItem>
           </SelectContent>
-        </Select>
+        </Select> */}
 
         <Button variant="outline" disabled>
           <FileDown />
@@ -208,6 +212,12 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                   <Input id="unit" {...form.register("unit")} className="col-span-3" />
                 </div>
                 {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
+                
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="penanggungJawab" className="text-right">Penanggung Jawab</Label>
+                  <Input id="penanggungJawab" {...form.register("penanggungJawab")} className="col-span-3" />
+                </div>
+                {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
 
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="urusan" className="text-right">Urusan</Label>

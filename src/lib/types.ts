@@ -8,6 +8,7 @@ export type IKUData = {
   dataSource: string;
   formula: string;
   urusan: string;
+  penanggungJawab: string;
   targets: { year: number; value: number | null }[];
   achievements: { year: number; value: number | null }[];
 };
