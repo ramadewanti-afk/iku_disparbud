@@ -29,10 +29,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
     const menuItems = [
         { href: "/dashboard", icon: <LayoutDashboard />, label: "Dashboard" },
-        { href: "/indikator", icon: <ListChecks />, label: "Indikator" },
+        { href: "/urusan", icon: <Briefcase />, label: "Urusan" },
         { href: "/tujuan", icon: <Goal />, label: "Tujuan" },
         { href: "/sasaran", icon: <Crosshair />, label: "Sasaran" },
-        { href: "/urusan", icon: <Briefcase />, label: "Urusan" },
+        { href: "/indikator", icon: <ListChecks />, label: "Indikator" },
     ];
 
     if (!user) {
