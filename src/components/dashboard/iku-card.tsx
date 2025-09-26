@@ -571,9 +571,9 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         });
     }
 
-    const cardColorClass = iku.urusan === 'Pariwisata' 
-        ? 'border-green-500/50' 
-        : 'border-blue-500/50';
+    const cardColorClass = iku.level === 'tujuan'
+        ? 'border-blue-500/50'
+        : 'border-green-500/50';
 
     return (
         <Card className={cn("flex flex-col", cardColorClass)}>
@@ -636,3 +636,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
