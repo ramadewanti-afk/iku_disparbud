@@ -245,13 +245,13 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                 {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
                 
                 <div className="grid grid-cols-4 items-start gap-4">
-                  <Label htmlFor="dataSource" className="text-right pt-2">Asal Data</Label>
+                  <Label htmlFor="dataSource" className="text-right pt-2">Asal Data Realisasi</Label>
                   <Input id="dataSource" {...form.register("dataSource")} className="col-span-3" />
                 </div>
                 {form.formState.errors.dataSource && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
 
                 <div className="grid grid-cols-4 items-start gap-4">
-                  <Label htmlFor="formula" className="text-right pt-2">Formulasi</Label>
+                  <Label htmlFor="formula" className="text-right pt-2">Formulasi/Detail Perhitungan</Label>
                   <Textarea id="formula" {...form.register("formula")} className="col-span-3" />
                 </div>
                 {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}

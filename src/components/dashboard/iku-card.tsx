@@ -39,10 +39,6 @@ const ikuSchema = z.object({
     year: z.number(),
     value: z.number().nullable(),
   })).min(1),
-  achievements: z.array(z.object({
-    year: z.number(),
-    value: z.number().nullable(),
-  })).min(1),
 });
 
 type IkuFormValues = z.infer<typeof ikuSchema>;
@@ -53,7 +49,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
 
     const form = useForm<IkuFormValues>({
-        resolver: zodResolver(ikuSchema),
+        resolver: zodResolver(ikuSchema.omit({ achievements: true })),
         defaultValues: {
             level: iku.level,
             parentId: iku.parentId,
@@ -65,7 +61,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             penanggungJawab: iku.penanggungJawab,
             startYear: minYear,
             targets: iku.targets,
-            achievements: iku.achievements
         },
     });
 
@@ -78,13 +73,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                 const existingTarget = form.getValues('targets').find(t => t.year === year);
                 return { year: year, value: existingTarget?.value ?? null };
             });
-            const newAchievements = Array.from({ length: 5 }, (_, i) => {
-                 const year = startYear + i;
-                const existingAchievement = form.getValues('achievements').find(a => a.year === year);
-                return { year: year, value: existingAchievement?.value ?? null };
-            });
             form.setValue('targets', newTargets);
-            form.setValue('achievements', newAchievements);
         }
     }, [startYear, form]);
 
@@ -209,13 +198,13 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                      {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
 
                     <div className="grid grid-cols-4 items-start gap-4">
-                        <Label htmlFor="dataSource" className="text-right pt-2">Asal Data</Label>
+                        <Label htmlFor="dataSource" className="text-right pt-2">Asal Data Realisasi</Label>
                         <Input id="dataSource" {...form.register("dataSource")} className="col-span-3" />
                     </div>
                     {form.formState.errors.dataSource && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
 
                     <div className="grid grid-cols-4 items-start gap-4">
-                        <Label htmlFor="formula" className="text-right pt-2">Formulasi</Label>
+                        <Label htmlFor="formula" className="text-right pt-2">Formulasi/Detail Perhitungan</Label>
                         <Textarea id="formula" {...form.register("formula")} className="col-span-3" />
                     </div>
                     {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
@@ -405,8 +394,8 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                         <p><strong>Satuan:</strong> {iku.unit}</p>
                         <p><strong>Urusan:</strong> {iku.urusan}</p>
                         <p><strong>Penanggung Jawab:</strong> {iku.penanggungJawab}</p>
-                        <p><strong>Asal Data:</strong> {iku.dataSource}</p>
-                        <p><strong>Formulasi:</strong> {iku.formula}</p>
+                        <p><strong>Asal Data Realisasi:</strong> {iku.dataSource}</p>
+                        <p><strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}</p>
                     </div>
                     <IkuDetailsTable iku={iku} />
                 </CardContent>
