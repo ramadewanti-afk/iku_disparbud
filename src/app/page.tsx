@@ -1,5 +1,213 @@
-import { redirect } from 'next/navigation'
 
-export default function Home() {
-  redirect('/login')
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { IkuCard } from "@/components/dashboard/iku-card";
+import { initialIkuDataList } from "@/lib/data";
+import type { IKUData, SasaranData, TujuanData } from "@/lib/types";
+import { getUrusanList } from "@/lib/urusan-data";
+import { getTujuanData } from "@/lib/tujuan-data";
+import { getSasaranData } from "@/lib/sasaran-data";
+import { Button } from "@/components/ui/button";
+import { AppLogo } from "@/components/icons";
+
+export default function PublicDashboardPage() {
+  const [data, setData] = useState<IKUData[]>([]);
+  const [isClient, setIsClient] = useState(false);
+  const [urusanList, setUrusanList] = useState<string[]>([]);
+  const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
+  const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
+
+  useEffect(() => {
+    setIsClient(true);
+    try {
+      const storedIku = localStorage.getItem('ikuData');
+      setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
+      
+      const storedUrusan = getUrusanList();
+      const storedTujuan = getTujuanData();
+      const storedSasaran = getSasaranData();
+      
+      setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
+      setUrusanList(storedUrusan);
+      setTujuanList(storedTujuan);
+      setSasaranList(storedSasaran);
+
+    } catch (error) {
+      console.error("Failed to read from localStorage", error);
+      setData(initialIkuDataList);
+      setUrusanList(getUrusanList());
+      setTujuanList(getTujuanData());
+      setSasaranList(getSasaranData());
+    }
+  }, []);
+
+  if (!isClient) {
+    // Render a skeleton or loading state on the server
+    return (
+        <div className="flex flex-col min-h-screen">
+            <header className="sticky top-0 z-40 w-full border-b bg-background">
+                 <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
+                    <div className="flex gap-4 items-center">
+                        <AppLogo className="h-7 w-7 text-primary" />
+                        <h1 className="text-xl font-bold font-headline">IKU Visioner</h1>
+                    </div>
+                 </div>
+            </header>
+            <main className="flex-1 p-4 md:p-8">
+                <div className="space-y-4">
+                    <div className="h-24 w-full rounded-lg bg-muted animate-pulse" />
+                    <div className="h-64 w-full rounded-lg bg-muted animate-pulse" />
+                    <div className="h-64 w-full rounded-lg bg-muted animate-pulse" />
+                </div>
+            </main>
+        </div>
+    );
+  }
+
+  // Dummy update/delete functions as this is a read-only page
+  const handleUpdate = () => {};
+  const handleDelete = () => {};
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
+         <div className="container flex h-16 items-center justify-between px-4 md:px-8">
+            <div className="flex gap-4 items-center">
+                <div className="p-1.5 bg-primary rounded-lg">
+                    <AppLogo className="h-6 w-6 text-primary-foreground" />
+                </div>
+                <h1 className="text-2xl font-bold font-headline text-foreground">
+                    IKU Visioner
+                </h1>
+            </div>
+            <Link href="/login" passHref>
+                <Button>Masuk</Button>
+            </Link>
+         </div>
+      </header>
+      <main className="flex-1 container space-y-6 p-4 md:p-8 pt-6">
+        <Card className="bg-card/80">
+            <CardHeader>
+                <CardTitle className="text-3xl font-headline">Dashboard Publik Kinerja Strategis</CardTitle>
+                <CardContent className="pt-4 px-0 pb-0">
+                    <p className="text-muted-foreground">Selamat datang di dasbor publik IKU Visioner. Halaman ini menyajikan ringkasan transparan dari Indikator Kinerja Utama (IKU) dan progres capaiannya. Data yang ditampilkan di sini adalah data simulasi yang dikelola oleh administrator melalui dasbor internal.</p>
+                </CardContent>
+            </CardHeader>
+        </Card>
+
+        {urusanList.map((urusan) => (
+          <Card key={urusan}>
+            <CardHeader>
+              <CardTitle className="text-2xl font-headline">{`Urusan ${urusan}`}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="multiple" className="w-full space-y-4" defaultValue={tujuanList.map(t => t.id)}>
+                {tujuanList
+                  .filter((t) => t.urusan === urusan)
+                  .map((tujuan) => {
+                    const ikusForTujuan = data.filter(d => d.level === 'tujuan' && d.parentId === tujuan.id && d.urusan === urusan);
+                    const sasaranForTujuan = sasaranList.filter(s => s.tujuanId === tujuan.id);
+                    
+                    const ikusForAnySasaranInTujuan = data.some(d => 
+                        d.level === 'sasaran' && 
+                        d.urusan === urusan && 
+                        sasaranForTujuan.some(s => s.id === d.parentId)
+                    );
+
+                    if (ikusForTujuan.length === 0 && !ikusForAnySasaranInTujuan) {
+                      return null;
+                    }
+                    
+                    return (
+                      <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
+                         <AccordionTrigger className="text-lg font-semibold hover:no-underline">
+                           <div className="flex flex-col text-left">
+                                <span>{tujuan.description}</span>
+                                <span className="text-sm font-normal text-muted-foreground">Progres Indikator Kinerja Utama (IKU) Tujuan</span>
+                           </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="pt-2">
+                          {ikusForTujuan.length > 0 && (
+                            <div className="space-y-6 pb-4">
+                                {ikusForTujuan.map((iku) => (
+                                  <IkuCard
+                                    key={iku.id}
+                                    iku={iku}
+                                    isAdmin={false} // Read-only
+                                    onUpdate={handleUpdate}
+                                    onDelete={handleDelete}
+                                    pageType="progres"
+                                  />
+                                ))}
+                            </div>
+                          )}
+                          
+                          <Accordion type="multiple" className="w-full space-y-2" defaultValue={sasaranForTujuan.map(s => s.id)}>
+                            {sasaranForTujuan
+                              .map((sasaran) => {
+                                const ikusForSasaran = data.filter(
+                                  (d) => d.level === 'sasaran' && d.parentId === sasaran.id && d.urusan === urusan
+                                );
+                                if (ikusForSasaran.length === 0) return null;
+                                return (
+                                  <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
+                                    <AccordionTrigger className="font-medium hover:no-underline">
+                                      Progres Indikator Kinerja Utama (IKU) Sasaran
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pt-4 space-y-6">
+                                      <div className="font-semibold text-foreground mb-4">
+                                        {sasaran.description}
+                                      </div>
+                                      {ikusForSasaran.map((iku) => (
+                                        <IkuCard
+                                          key={iku.id}
+                                          iku={iku}
+                                          isAdmin={false} // Read-only
+                                          onUpdate={handleUpdate}
+                                          onDelete={handleDelete}
+                                          pageType="progres"
+                                        />
+                                      ))}
+                                    </AccordionContent>
+                                  </AccordionItem>
+                                );
+                              })}
+                          </Accordion>
+                        </AccordionContent>
+                      </AccordionItem>
+                    )
+                  })}
+              </Accordion>
+            </CardContent>
+          </Card>
+        ))}
+         {data.length === 0 && (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Belum Ada Data</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">Belum ada data Indikator Kinerja Utama yang bisa ditampilkan.</p>
+                </CardContent>
+            </Card>
+        )}
+      </main>
+       <footer className="py-6 md:px-8 md:py-0 bg-background/80 border-t">
+            <div className="container flex flex-col items-center justify-center gap-4 md:h-24 md:flex-row">
+                <p className="text-balance text-center text-sm leading-loose text-muted-foreground">
+                    Dibangun dengan Firebase Studio.
+                </p>
+            </div>
+        </footer>
+    </div>
+  );
 }

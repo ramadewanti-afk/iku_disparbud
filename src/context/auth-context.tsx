@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -23,6 +24,16 @@ const DUMMY_USERS: Record<string, { password: string; role: Role }> = {
   user: { password: 'user', role: 'user' },
 };
 
+const protectedRoutes = [
+    "/dashboard",
+    "/bidang",
+    "/urusan",
+    "/tujuan",
+    "/sasaran",
+    "/indikator",
+    "/progres",
+];
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loading) return; 
 
-    if (!user && pathname !== '/login') {
+    const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
+
+    if (!user && isProtectedRoute) {
       router.push('/login');
     } else if (user && pathname === '/login') {
       router.push('/dashboard');
@@ -78,9 +91,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const value = { user, login, logout };
+  
+  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
-  if (loading) {
-    return null; // Atau tampilkan loading spinner
+  if (loading && isProtectedRoute) {
+    return null; // Or a loading spinner for protected routes
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

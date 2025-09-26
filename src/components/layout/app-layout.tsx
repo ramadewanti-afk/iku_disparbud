@@ -23,6 +23,16 @@ import { useAuth } from "@/context/auth-context";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 
+const protectedRoutes = [
+    "/dashboard",
+    "/bidang",
+    "/urusan",
+    "/tujuan",
+    "/sasaran",
+    "/indikator",
+    "/progres",
+];
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const { user, logout } = useAuth();
@@ -37,8 +47,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/progres", icon: <TrendingUp />, label: "Progres IKU" },
     ];
 
-    if (!user) {
+    const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
+
+    if (!isProtectedRoute) {
         return <>{children}</>;
+    }
+
+    if (!user) {
+        // This case should be handled by the AuthProvider redirect,
+        // but as a fallback, we render nothing.
+        return null;
     }
 
     return (
