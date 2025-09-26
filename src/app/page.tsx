@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LayoutDashboard } from "lucide-react";
+import { Crosshair, Goal, LayoutDashboard } from "lucide-react";
 
 import { Header } from "@/components/dashboard/header";
 import { IkuCard } from "@/components/dashboard/iku-card";
@@ -55,6 +55,18 @@ export default function DashboardPage() {
               <SidebarMenuButton isActive>
                 <LayoutDashboard />
                 Dashboard
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Goal />
+                Tujuan
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Crosshair />
+                Sasaran
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
