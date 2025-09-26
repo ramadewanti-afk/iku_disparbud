@@ -6,3 +6,16 @@ export type IKUData = {
   targets: { year: number; value: number | null }[];
   achievements: { year: number; value: number | null }[];
 };
+
+export type TujuanData = {
+    id: string;
+    description: string;
+    indicators: string[];
+};
+
+export type SasaranData = {
+    id: string;
+    tujuanId: string;
+    description: string;
+    indicators: string[];
+}

@@ -1,3 +1,7 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { tujuanData } from "@/lib/data";
+
 export default function TujuanPage() {
     return (
         <div className="flex flex-col h-full">
@@ -5,9 +9,35 @@ export default function TujuanPage() {
                 <h1 className="text-2xl font-bold font-headline">Tujuan</h1>
             </header>
             <main className="flex-1 p-4 md:p-8">
-                <div className="flex items-center justify-center h-full border-2 border-dashed rounded-lg">
-                    <p className="text-muted-foreground">Konten halaman tujuan akan datang.</p>
-                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Tujuan Strategis Dinas Pariwisata dan Kebudayaan</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-1/2">Tujuan</TableHead>
+                                    <TableHead>Indikator Tujuan</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {tujuanData.map((tujuan) => (
+                                    <TableRow key={tujuan.id}>
+                                        <TableCell className="font-medium align-top">{tujuan.description}</TableCell>
+                                        <TableCell className="align-top">
+                                            <ul className="list-disc pl-5 space-y-1">
+                                                {tujuan.indicators.map((indicator, index) => (
+                                                    <li key={index}>{indicator}</li>
+                                                ))}
+                                            </ul>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
             </main>
         </div>
     );

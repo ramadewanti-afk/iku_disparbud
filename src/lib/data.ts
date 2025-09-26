@@ -1,4 +1,52 @@
-import type { IKUData } from './types';
+import type { IKUData, SasaranData, TujuanData } from './types';
+
+export const tujuanData: TujuanData[] = [
+  {
+    id: 'tujuan-01',
+    description: 'Meningkatnya kualitas dan daya saing pariwisata',
+    indicators: [
+      'Indeks Pembangunan Kepariwisataan Nasional (IPKN)',
+      'Kontribusi PDRB Sektor Pariwisata',
+      'Nilai investasi pariwisata'
+    ]
+  },
+  {
+    id: 'tujuan-02',
+    description: 'Meningkatnya pelestarian dan pemajuan kebudayaan',
+    indicators: [
+      'Indeks Pembangunan Kebudayaan (IPK)',
+      'Capaian Pelestarian Cagar Budaya dan Objek Diduga Cagar Budaya (ODCB) peringkat Kabupaten/Kota',
+    ]
+  }
+];
+
+export const sasaranData: SasaranData[] = [
+    {
+        id: 'sasaran-01',
+        tujuanId: 'tujuan-01',
+        description: 'Meningkatnya Kunjungan Wisatawan',
+        indicators: ['Jumlah wisatawan']
+    },
+    {
+        id: 'sasaran-02',
+        tujuanId: 'tujuan-01',
+        description: 'Meningkatnya kualitas tata kelola destinasi pariwisata',
+        indicators: ['Jumlah destinasi wisata yang dikelola sesuai standar']
+    },
+    {
+        id: 'sasaran-03',
+        tujuanId: 'tujuan-01',
+        description: 'Meningkatnya kualitas dan kuantitas ekonomi kreatif',
+        indicators: ['Jumlah pelaku ekonomi kreatif yang difasilitasi', 'Peningkatan nilai tambah subsektor ekonomi kreatif unggulan']
+    },
+     {
+        id: 'sasaran-04',
+        tujuanId: 'tujuan-02',
+        description: 'Menguatnya Pelestarian dan Kesejahteraan Pelaku Budaya',
+        indicators: ['Jumlah upaya pelindungan, pengembangan, pemanfaatan, dan pembinaan Objek Pemajuan Kebudayaan (OPK)', 'Jumlah pelaku budaya yang difasilitasi']
+    },
+];
+
 
 export const initialIkuDataList: IKUData[] = [
   {
