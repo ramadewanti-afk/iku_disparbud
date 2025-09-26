@@ -299,6 +299,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                         <div className="flex-1">
                             <CardDescription>{iku.strategicGoal}</CardDescription>
                             <CardTitle className="text-xl font-headline">{iku.indicator}</CardTitle>
+                            <CardDescription>Indikator Sasaran</CardDescription>
                         </div>
                         {isAdmin && (
                              <div className="flex flex-shrink-0">
