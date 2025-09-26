@@ -15,6 +15,7 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarSeparator,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { AppLogo } from "@/components/icons";
 import { useAuth } from "@/context/auth-context";
@@ -82,6 +83,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
+                 <div className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:hidden">
+                    <SidebarTrigger />
+                    <h1 className="text-xl font-bold font-headline text-foreground">IKU Visioner</h1>
+                </div>
                 {children}
             </SidebarInset>
         </SidebarProvider>

@@ -26,7 +26,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FileDown, PlusCircle } from "lucide-react";
-import { SidebarTrigger } from "../ui/sidebar";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { sasaranData, tujuanData } from "@/lib/data";
@@ -118,7 +117,6 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
-      <SidebarTrigger className="md:hidden"/>
       <div className="flex-1">
         <h1 className="text-2xl font-bold font-headline">Indikator Kinerja</h1>
         <p className="text-muted-foreground">
