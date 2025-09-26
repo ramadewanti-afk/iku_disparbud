@@ -25,25 +25,25 @@ export const tujuanData: TujuanData[] = [
 export const sasaranData: SasaranData[] = [
     {
         id: 'sasaran-01',
-        tujuanId: 'tujuan-01',
+        tujuanId: 'tujuan-01', // Pariwisata
         description: 'Meningkatnya Kunjungan Wisatawan',
         indicators: ['Jumlah wisatawan']
     },
     {
         id: 'sasaran-02',
-        tujuanId: 'tujuan-01',
+        tujuanId: 'tujuan-01', // Pariwisata
         description: 'Meningkatnya kualitas tata kelola destinasi pariwisata',
         indicators: ['Jumlah destinasi wisata yang dikelola sesuai standar']
     },
     {
         id: 'sasaran-03',
-        tujuanId: 'tujuan-01',
+        tujuanId: 'tujuan-01', // Pariwisata
         description: 'Meningkatnya kualitas dan kuantitas ekonomi kreatif',
         indicators: ['Jumlah pelaku ekonomi kreatif yang difasilitasi', 'Peningkatan nilai tambah subsektor ekonomi kreatif unggulan']
     },
      {
         id: 'sasaran-04',
-        tujuanId: 'tujuan-02',
+        tujuanId: 'tujuan-02', // Kebudayaan
         description: 'Menguatnya Pelestarian dan Kesejahteraan Pelaku Budaya',
         indicators: ['Jumlah upaya pelindungan, pengembangan, pemanfaatan, dan pembinaan Objek Pemajuan Kebudayaan (OPK)', 'Jumlah pelaku budaya yang difasilitasi']
     },
