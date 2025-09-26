@@ -404,12 +404,12 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead rowSpan={2} className="align-middle">Tahun</TableHead>
+                        <TableHead rowSpan={2} className="text-center align-middle">Tahun</TableHead>
                         <TableHead rowSpan={2} className="text-center align-middle">Target</TableHead>
                         {hasNumeratorOrDenominator ? (
                             <TableHead colSpan={2} className="text-center align-middle">Formulasi</TableHead>
                         ) : (
-                            <TableHead rowSpan={2} className="align-middle text-center">Formulasi/Detail Perhitungan</TableHead>
+                            <TableHead rowSpan={2} className="text-center align-middle">Formulasi/Detail Perhitungan</TableHead>
                         )}
                     </TableRow>
                     {hasNumeratorOrDenominator && (
@@ -423,7 +423,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                     {iku.targets.map(targetItem => {
                         return (
                             <TableRow key={targetItem.year}>
-                                <TableCell>{targetItem.year}</TableCell>
+                                <TableCell className="text-center">{targetItem.year}</TableCell>
                                 <TableCell className="text-center">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
                                 {hasNumeratorOrDenominator ? (
                                     <>
@@ -673,3 +673,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
