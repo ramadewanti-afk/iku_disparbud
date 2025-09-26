@@ -28,7 +28,6 @@ export default function IndikatorPage() {
       if (storedData) {
         setData(JSON.parse(storedData));
       } else {
-        // If no data in local storage, use initial data and save it.
         localStorage.setItem('ikuData', JSON.stringify(initialIkuDataList));
         setData(initialIkuDataList);
       }
@@ -39,7 +38,6 @@ export default function IndikatorPage() {
   }, []);
   
   useEffect(() => {
-    // Only save to localStorage if it's not the initial empty array
     if (isClient && data.length > 0) {
       try {
         localStorage.setItem('ikuData', JSON.stringify(data));
@@ -70,7 +68,6 @@ export default function IndikatorPage() {
   const isAdmin = user?.role === "admin";
 
   if (!isClient) {
-    // You can render a loading skeleton or null here to avoid hydration mismatch
     return null; 
   }
 
@@ -86,18 +83,15 @@ export default function IndikatorPage() {
             <CardContent>
               <Accordion type="multiple" className="w-full space-y-4">
                 {tujuanData
-                  .filter((t) => {
-                    const ikuForTujuan = data.filter(
-                      (d) =>
-                        d.urusan === urusan && (
-                          d.parentId === t.id || 
-                          sasaranData.find(s => s.id === d.parentId)?.tujuanId === t.id
-                        )
-                    );
-                    return ikuForTujuan.length > 0;
-                  })
+                  .filter((t) => t.urusan === urusan)
                   .map((tujuan) => {
                     const ikusForTujuan = data.filter(d => d.level === 'tujuan' && d.parentId === tujuan.id && d.urusan === urusan);
+                    const sasaranForTujuan = sasaranData.filter(s => s.tujuanId === tujuan.id);
+                    const ikusForAnySasaranInTujuan = data.some(d => d.level === 'sasaran' && d.urusan === urusan && sasaranForTujuan.some(s => s.id === d.parentId));
+
+                    if (ikusForTujuan.length === 0 && !ikusForAnySasaranInTujuan) {
+                      return null;
+                    }
                     
                     return (
                       <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
@@ -105,27 +99,25 @@ export default function IndikatorPage() {
                           Indikator Tujuan
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
-                          <div className="pb-4 space-y-4">
-                            <h4 className="text-md font-semibold text-foreground">Indikator Kinerja Utama (IKU) Tujuan</h4>
-                            {ikusForTujuan.length > 0 ? (
-                                <div className="space-y-6">
-                                  {ikusForTujuan.map((iku) => (
-                                    <IkuCard
-                                      key={iku.id}
-                                      iku={iku}
-                                      isAdmin={isAdmin}
-                                      onUpdate={updateIku}
-                                      onDelete={deleteIku}
-                                    />
-                                  ))}
-                                </div>
-                            ) : (
-                              <p className="text-sm text-muted-foreground">Tidak ada IKU untuk tujuan ini.</p>
-                            )}
-                          </div>
+                          {ikusForTujuan.length > 0 && (
+                            <div className="pb-4 space-y-4">
+                              <h4 className="text-md font-semibold text-foreground">Indikator Kinerja Utama (IKU) Tujuan</h4>
+                              <div className="space-y-6">
+                                {ikusForTujuan.map((iku) => (
+                                  <IkuCard
+                                    key={iku.id}
+                                    iku={iku}
+                                    isAdmin={isAdmin}
+                                    onUpdate={updateIku}
+                                    onDelete={deleteIku}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          
                           <Accordion type="multiple" className="w-full space-y-2">
-                            {sasaranData
-                              .filter((s) => s.tujuanId === tujuan.id)
+                            {sasaranForTujuan
                               .map((sasaran) => {
                                 const ikusForSasaran = data.filter(
                                   (d) => d.level === 'sasaran' && d.parentId === sasaran.id && d.urusan === urusan
@@ -137,14 +129,6 @@ export default function IndikatorPage() {
                                       Indikator Sasaran
                                     </AccordionTrigger>
                                     <AccordionContent className="pt-4">
-                                      <div className="pb-4">
-                                        <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Sasaran (IKS)</h4>
-                                        <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-                                          {sasaran.indicators.map((indicator, index) => (
-                                            <li key={index}>{indicator}</li>
-                                          ))}
-                                        </ul>
-                                      </div>
                                       <div className="pb-2">
                                         <h4 className="text-md font-semibold text-foreground mb-2">Indikator Kinerja Utama (IKU) Sasaran</h4>
                                       </div>

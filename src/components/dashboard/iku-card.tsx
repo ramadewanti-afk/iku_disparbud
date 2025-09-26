@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useMemo, useState } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -66,8 +67,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     });
 
     const startYear = form.watch("startYear");
-    const level = form.watch('level');
-    const urusan = form.watch('urusan');
+    const urusan = form.watch("urusan");
+    const level = form.watch("level");
 
     const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan]);
     const filteredSasaran = React.useMemo(() => {
@@ -86,22 +87,9 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
         }
     }, [startYear, form]);
 
-    // Reset parentId if urusan or level changes and the current parentId is no longer valid
     React.useEffect(() => {
-        const currentParentId = form.getValues('parentId');
-        if (!currentParentId) return;
-
-        let isValid = false;
-        if (level === 'tujuan') {
-            isValid = filteredTujuan.some(t => t.id === currentParentId);
-        } else {
-            isValid = filteredSasaran.some(s => s.id === currentParentId);
-        }
-
-        if (!isValid) {
-            form.setValue('parentId', '');
-        }
-    }, [urusan, level, form, filteredTujuan, filteredSasaran]);
+        form.setValue('parentId', '');
+    }, [urusan, level, form]);
 
 
     const onSubmit = (values: Omit<IkuFormValues, 'achievements'>) => {
@@ -132,13 +120,13 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="urusan"
                             render={({ field }) => (
-                              <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
+                              <Select onValueChange={(value) => { field.onChange(value); }} defaultValue={field.value}>
                                 <SelectTrigger className="col-span-3">
                                   <SelectValue placeholder="Pilih Urusan" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {urusanList.map(urusan => (
-                                    <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                                  {urusanList.map(u => (
+                                    <SelectItem key={u} value={u}>{u}</SelectItem>
                                   ))}
                                 </SelectContent>
                               </Select>
@@ -153,7 +141,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="level"
                             render={({ field }) => (
-                                <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
+                                <Select onValueChange={(value) => { field.onChange(value); }} defaultValue={field.value}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder="Pilih Level" />
                                 </SelectTrigger>
