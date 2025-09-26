@@ -25,22 +25,43 @@ const DUMMY_USERS: Record<string, { password: string; role: Role }> = {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    // Redirect logic on initial load and route changes
+    try {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch (error) {
+      console.error("Failed to parse user from localStorage", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (loading) return; 
+
     if (!user && pathname !== '/login') {
       router.push('/login');
     } else if (user && pathname === '/login') {
       router.push('/dashboard');
     }
-  }, [user, pathname, router]);
+  }, [user, pathname, router, loading]);
 
   const login = (username: string, password: string): boolean => {
     const foundUser = DUMMY_USERS[username];
     if (foundUser && foundUser.password === password) {
-      setUser({ username, role: foundUser.role });
+      const userToStore = { username, role: foundUser.role };
+      setUser(userToStore);
+      try {
+        localStorage.setItem('user', JSON.stringify(userToStore));
+      } catch (error) {
+        console.error("Failed to save user to localStorage", error);
+      }
       return true;
     }
     return false;
@@ -48,10 +69,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setUser(null);
+     try {
+      localStorage.removeItem('user');
+    } catch (error) {
+        console.error("Failed to remove user from localStorage", error);
+    }
     router.push('/login');
   };
 
   const value = { user, login, logout };
+
+  if (loading) {
+    return null; // Atau tampilkan loading spinner
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
