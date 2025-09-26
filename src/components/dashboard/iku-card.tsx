@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import type { IKUData } from "@/lib/types";
+import type { IKUData, SasaranData, TujuanData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "../ui/dialog";
 import { Label } from "../ui/label";
@@ -92,12 +92,14 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     
     const startYear = form.watch("startYear");
     const planningPeriod = form.watch("planningPeriod");
+    
     React.useEffect(() => {
         const period = planningPeriod && planningPeriod > 0 ? planningPeriod : 5;
         if (startYear && !isNaN(startYear)) {
+            const currentTargets = form.getValues('targets') || [];
             const newTargets = Array.from({ length: period }, (_, i) => {
                 const year = startYear + i;
-                const existingTarget = form.getValues('targets').find(t => t.year === year);
+                const existingTarget = currentTargets.find(t => t.year === year);
                 return { 
                     year: year, 
                     value: existingTarget?.value ?? null,
@@ -107,18 +109,21 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             });
             form.setValue('targets', newTargets);
         }
-    }, [startYear, planningPeriod, form]);
+    }, [startYear, planningPeriod, form.setValue]);
 
 
     const onSubmit = (values: IkuFormValues) => {
-        const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
+        const parentDescription = values.level === 'sasaran' 
+            ? sasaranData.find(s => s.id === values.parentId)?.description 
+            : tujuanData.find(t => t.id === values.parentId)?.description;
+
         // When updating, we need to adjust the achievements array to match the new targets array length/years
         const newAchievements = values.targets.map(target => {
             const existingAchievement = iku.achievements.find(ach => ach.year === target.year);
             return existingAchievement || { year: target.year, value: null, numerator: null, denominator: null };
         });
 
-        onUpdate({ ...iku, ...values, achievements: newAchievements, strategicGoal });
+        onUpdate({ ...iku, ...values, achievements: newAchievements, strategicGoal: parentDescription });
         toast({
             title: "IKU Diperbarui",
             description: `Indikator "${values.indicator}" telah berhasil diperbarui.`,
@@ -581,6 +586,21 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
 
 export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikator" }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; pageType?: "indikator" | "progres" }) {
     const { toast } = useToast();
+    const [allTujuan, setAllTujuan] = useState<TujuanData[]>([]);
+    const [allSasaran, setAllSasaran] = useState<SasaranData[]>([]);
+
+    useEffect(() => {
+        setAllTujuan(getTujuanData());
+        setAllSasaran(getSasaranData());
+    }, []);
+
+    const parentDescription = useMemo(() => {
+        if (iku.level === 'tujuan') {
+            return allTujuan.find(t => t.id === iku.parentId)?.description;
+        }
+        return allSasaran.find(s => s.id === iku.parentId)?.description;
+    }, [iku, allTujuan, allSasaran]);
+
 
     const handleDelete = () => {
         onDelete(iku.id);
@@ -599,9 +619,9 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
             <CardHeader>
                 <div className="flex justify-between items-start gap-2">
                     <div className="flex-1 space-y-1">
-                         {pageType === 'indikator' && iku.level === 'sasaran' && iku.strategicGoal && (
+                         {pageType === 'indikator' && parentDescription && (
                             <CardDescription className="font-semibold text-muted-foreground">
-                                {iku.strategicGoal}
+                                {parentDescription}
                             </CardDescription>
                          )}
                         <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
@@ -650,5 +670,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    
