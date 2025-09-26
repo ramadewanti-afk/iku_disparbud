@@ -16,7 +16,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { useToast } from "@/hooks/use-toast";
 import { getExecutiveSummaryAction, getRecommendationsAction } from "@/app/actions";
 import type { IKUData } from "@/lib/types";
-import { calculateLinearProjection, getPerformanceColor } from "@/lib/utils";
+import { calculateLinearProjection, getPerformanceColor, cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "../ui/dialog";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
@@ -411,10 +411,13 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         return iku.strategicGoal;
     }, [iku]);
 
+    const cardColorClass = iku.urusan === 'Pariwisata' 
+        ? 'border-green-500/50' 
+        : 'border-blue-500/50';
 
     return (
         <>
-            <Card className="flex flex-col">
+            <Card className={cn("flex flex-col", cardColorClass)}>
                 <CardHeader>
                     <div className="flex justify-between items-start gap-2">
                         <div className="flex-1 space-y-1">
@@ -486,3 +489,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </>
     );
 }
+
+    
