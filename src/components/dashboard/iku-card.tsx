@@ -407,7 +407,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                         <TableHead rowSpan={2} className="text-center align-middle">Tahun</TableHead>
                         <TableHead rowSpan={2} className="text-center align-middle">Target</TableHead>
                         {hasNumeratorOrDenominator ? (
-                            <TableHead colSpan={2} className="text-center align-middle">Formulasi</TableHead>
+                            <TableHead colSpan={2} className="text-center">Formulasi</TableHead>
                         ) : (
                             <TableHead rowSpan={2} className="text-center align-middle">Formulasi/Detail Perhitungan</TableHead>
                         )}
