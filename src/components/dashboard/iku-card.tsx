@@ -27,14 +27,15 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
+  startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
-  })).min(5),
+  })).min(1),
   achievements: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
-  })).min(5),
+  })).min(1),
 });
 
 type IkuFormValues = z.infer<typeof ikuSchema>;
@@ -42,6 +43,7 @@ type IkuFormValues = z.infer<typeof ikuSchema>;
 const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (data: IKUData) => void; children: React.ReactNode }) => {
     const [open, setOpen] = React.useState(false);
     const { toast } = useToast();
+    const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
 
     const form = useForm<IkuFormValues>({
         resolver: zodResolver(ikuSchema),
@@ -51,10 +53,30 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             unit: iku.unit,
             dataSource: iku.dataSource,
             formula: iku.formula,
+            startYear: minYear,
             targets: iku.targets,
             achievements: iku.achievements
         },
     });
+
+    const startYear = form.watch("startYear");
+
+    React.useEffect(() => {
+        if (startYear && !isNaN(startYear)) {
+            const newTargets = Array.from({ length: 5 }, (_, i) => {
+                const year = startYear + i;
+                const existingTarget = form.getValues('targets').find(t => t.year === year);
+                return { year: year, value: existingTarget?.value ?? null };
+            });
+            const newAchievements = Array.from({ length: 5 }, (_, i) => {
+                 const year = startYear + i;
+                const existingAchievement = form.getValues('achievements').find(a => a.year === year);
+                return { year: year, value: existingAchievement?.value ?? null };
+            });
+            form.setValue('targets', newTargets);
+            form.setValue('achievements', newAchievements);
+        }
+    }, [startYear, form]);
 
     const onSubmit = (values: IkuFormValues) => {
         onUpdate({ ...iku, ...values });
@@ -106,18 +128,37 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     </div>
                     {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>
+                        <Controller
+                            control={form.control}
+                            name="startYear"
+                            render={({ field }) => (
+                                <Input
+                                    id="startYear"
+                                    type="number"
+                                    placeholder="e.g. 2025"
+                                    {...field}
+                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear())}
+                                    className="col-span-1"
+                                />
+                            )}
+                        />
+                    </div>
+                    {form.formState.errors.startYear && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
+
                     <div className="col-span-4 mt-4">
                         <Label>Target Tahunan</Label>
                         <div className="grid grid-cols-5 gap-2 mt-2">
-                            {form.getValues('targets').map((_, index) => (
+                            {form.getValues('targets').map((target, index) => (
                                 <div key={index}>
-                                    <Label htmlFor={`target-${2025+index}`}>{2025 + index}</Label>
+                                    <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
                                      <Controller
                                         control={form.control}
                                         name={`targets.${index}.value`}
                                         render={({ field }) => (
                                             <Input
-                                                id={`target-${2025+index}`}
+                                                id={`target-${target.year}`}
                                                 type="number"
                                                 placeholder="0"
                                                 value={field.value === null ? '' : field.value}
@@ -133,15 +174,15 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                      <div className="col-span-4 mt-4">
                         <Label>Realisasi Tahunan</Label>
                         <div className="grid grid-cols-5 gap-2 mt-2">
-                            {form.getValues('achievements').map((_, index) => (
+                            {form.getValues('achievements').map((achievement, index) => (
                                 <div key={index}>
-                                    <Label htmlFor={`achievement-${2025+index}`}>{2025 + index}</Label>
+                                    <Label htmlFor={`achievement-${achievement.year}`}>{achievement.year}</Label>
                                      <Controller
                                         control={form.control}
                                         name={`achievements.${index}.value`}
                                         render={({ field }) => (
                                             <Input
-                                                id={`achievement-${2025+index}`}
+                                                id={`achievement-${achievement.year}`}
                                                 type="number"
                                                 placeholder="0"
                                                 value={field.value === null ? '' : field.value}
@@ -186,14 +227,21 @@ const AiResultDialog = ({ open, setOpen, title, content }: { open: boolean, setO
 const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     const chartData = useMemo(() => {
         const projection = calculateLinearProjection(iku.achievements);
+        const lastYear = iku.targets.length > 0 ? Math.max(...iku.targets.map(t => t.year)) : new Date().getFullYear();
+
         return iku.targets.map(target => {
             const achievement = iku.achievements.find(a => a.year === target.year);
-            const proj = projection.find(p => p.year === target.year);
+            const projValue = projection.find(p => p.year === target.year)?.value;
+            
+            // Only show projection for future years relative to last achievement
+            const lastAchievementYear = Math.max(...iku.achievements.filter(a => a.value !== null).map(a => a.year));
+            const showProjection = target.year > lastAchievementYear;
+
             return {
                 year: target.year.toString(),
                 target: target.value,
                 realisasi: achievement?.value,
-                proyeksi: proj?.value,
+                proyeksi: showProjection ? projValue : undefined,
             };
         });
     }, [iku]);
@@ -213,9 +261,8 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
                     />
                     <Legend wrapperStyle={{fontSize: "12px"}}/>
                     <Bar dataKey="target" fill="hsl(var(--chart-1))" name="Target" radius={[4, 4, 0, 0]} />
-                    <Line type="monotone" dataKey="realisasi" stroke="hsl(var(--chart-2))" strokeWidth={2} name="Realisasi" />
-                    <Line type="monotone" dataKey="proyeksi" stroke="hsl(var(--chart-3))" strokeWidth={2} strokeDasharray="5 5" name="Proyeksi" />
-                    <ReferenceLine y={100} label={{ value: "100%", position: 'right', fill: 'hsl(var(--accent))' }} stroke="hsl(var(--accent))" strokeDasharray="3 3" isFront={true} />
+                    <Line type="monotone" dataKey="realisasi" stroke="hsl(var(--chart-2))" strokeWidth={2} name="Realisasi" connectNulls={false} />
+                    <Line type="monotone" dataKey="proyeksi" stroke="hsl(var(--chart-3))" strokeWidth={2} strokeDasharray="5 5" name="Proyeksi" connectNulls={false} />
                 </ComposedChart>
             </ResponsiveContainer>
         </div>

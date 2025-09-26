@@ -35,6 +35,7 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
+  startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
@@ -51,6 +52,7 @@ interface HeaderProps {
 
 export function Header({ role, setRole, addIku }: HeaderProps) {
   const [open, setOpen] = React.useState(false);
+  const currentYear = new Date().getFullYear();
 
   const form = useForm<IkuFormValues>({
     resolver: zodResolver(ikuSchema),
@@ -60,29 +62,39 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
       unit: "",
       dataSource: "",
       formula: "",
-      targets: [
-        { year: 2025, value: null },
-        { year: 2026, value: null },
-        { year: 2027, value: null },
-        { year: 2028, value: null },
-        { year: 2029, value: null },
-      ],
+      startYear: currentYear,
+      targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     },
   });
 
+  const startYear = form.watch("startYear");
+
+  React.useEffect(() => {
+    if (startYear && !isNaN(startYear)) {
+      form.setValue('targets', Array.from({ length: 5 }, (_, i) => ({ year: startYear + i, value: null })));
+    }
+  }, [startYear, form]);
+
   const onSubmit = (values: IkuFormValues) => {
     const newIku: Omit<IKUData, "id"> = {
-      ...values,
-      achievements: [
-        { year: 2025, value: null },
-        { year: 2026, value: null },
-        { year: 2027, value: null },
-        { year: 2028, value: null },
-        { year: 2029, value: null },
-      ],
+      strategicGoal: values.strategicGoal,
+      indicator: values.indicator,
+      unit: values.unit,
+      dataSource: values.dataSource,
+      formula: values.formula,
+      targets: values.targets,
+      achievements: values.targets.map(t => ({ year: t.year, value: null })),
     };
     addIku(newIku as IKUData);
-    form.reset();
+    form.reset({
+        strategicGoal: "",
+        indicator: "",
+        unit: "",
+        dataSource: "",
+        formula: "",
+        startYear: currentYear,
+        targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
+    });
     setOpen(false);
   };
 
@@ -123,7 +135,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
               <DialogHeader>
                 <DialogTitle>Tambah Indikator Kinerja Utama</DialogTitle>
                 <DialogDescription>
-                  Isi detail IKU dan target tahunan dari 2025 hingga 2029.
+                  Isi detail IKU, tahun awal, dan target tahunan.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
@@ -157,18 +169,38 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                 </div>
                 {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
 
+                <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>
+                    <Controller
+                        control={form.control}
+                        name="startYear"
+                        render={({ field }) => (
+                            <Input
+                                id="startYear"
+                                type="number"
+                                placeholder="e.g. 2025"
+                                {...field}
+                                onChange={e => field.onChange(parseInt(e.target.value, 10) || currentYear)}
+                                className="col-span-1"
+                            />
+                        )}
+                    />
+                </div>
+                {form.formState.errors.startYear && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
+
+
                 <div className="col-span-4 mt-4">
                   <Label>Target Tahunan</Label>
                   <div className="grid grid-cols-5 gap-2 mt-2">
-                    {form.getValues('targets').map((_, index) => (
+                    {form.getValues('targets').map((target, index) => (
                       <div key={index}>
-                        <Label htmlFor={`target-${2025+index}`}>{2025 + index}</Label>
+                        <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
                         <Controller
                             control={form.control}
                             name={`targets.${index}.value`}
                             render={({ field }) => (
                                 <Input
-                                    id={`target-${2025+index}`}
+                                    id={`target-${target.year}`}
                                     type="number"
                                     placeholder="0"
                                     value={field.value === null ? '' : field.value}

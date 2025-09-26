@@ -26,9 +26,10 @@ export function calculateLinearProjection(data: { year: number; value: number | 
   if (isNaN(slope) || isNaN(intercept)) return [];
 
   const projections: { year: number; value: number }[] = [];
-  const lastYear = validData.length > 0 ? Math.max(...validData.map(d => d.year)) : new Date().getFullYear();
+  const allYears = data.map(d => d.year);
+  const maxYear = allYears.length > 0 ? Math.max(...allYears) : new Date().getFullYear();
 
-  for (let year = lastYear + 1; year <= 2029; year++) {
+  for (let year = Math.min(...allYears); year <= maxYear; year++) {
     projections.push({
       year,
       value: Math.max(0, slope * year + intercept),
