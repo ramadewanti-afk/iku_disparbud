@@ -2,7 +2,7 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { Edit, Pencil, Trash2 } from "lucide-react";
+import { Edit, Pencil, Save, Trash2, X } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -38,6 +38,8 @@ const ikuSchema = z.object({
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
+    numerator: z.number().nullable(),
+    denominator: z.number().nullable(),
   })).min(1),
 });
 
@@ -91,7 +93,12 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             const newTargets = Array.from({ length: period }, (_, i) => {
                 const year = startYear + i;
                 const existingTarget = form.getValues('targets').find(t => t.year === year);
-                return { year: year, value: existingTarget?.value ?? null };
+                return { 
+                    year: year, 
+                    value: existingTarget?.value ?? null,
+                    numerator: existingTarget?.numerator ?? null,
+                    denominator: existingTarget?.denominator ?? null,
+                };
             });
             form.setValue('targets', newTargets);
         }
@@ -103,7 +110,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
         // When updating, we need to adjust the achievements array to match the new targets array length/years
         const newAchievements = values.targets.map(target => {
             const existingAchievement = iku.achievements.find(ach => ach.year === target.year);
-            return existingAchievement || { year: target.year, value: null };
+            return existingAchievement || { year: target.year, value: null, numerator: null, denominator: null };
         });
 
         onUpdate({ ...iku, ...values, achievements: newAchievements, strategicGoal });
@@ -117,7 +124,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-[800px]">
                 <DialogHeader>
                     <DialogTitle>Edit Indikator Kinerja Utama</DialogTitle>
                     <DialogDescription>
@@ -273,23 +280,51 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
                     <div className="col-span-4 mt-4">
                         <Label>Target Tahunan</Label>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 mt-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
                             {form.getValues('targets').map((target, index) => (
-                                <div key={index} className="space-y-1">
+                                <div key={index} className="p-3 border rounded-md space-y-2">
                                     <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
                                      <Controller
                                         control={form.control}
                                         name={`targets.${index}.value`}
                                         render={({ field }) => (
                                             <Input
-                                                id={`target-${target.year}`}
+                                                id={`target-value-${target.year}`}
                                                 type="number"
-                                                placeholder="0"
+                                                placeholder="Target"
                                                 value={field.value === null ? '' : String(field.value)}
                                                 onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
                                             />
                                         )}
                                     />
+                                    <div className="flex gap-2">
+                                        <Controller
+                                            control={form.control}
+                                            name={`targets.${index}.numerator`}
+                                            render={({ field }) => (
+                                                <Input
+                                                    id={`target-numerator-${target.year}`}
+                                                    type="number"
+                                                    placeholder="Pembilang"
+                                                    value={field.value === null ? '' : String(field.value)}
+                                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                />
+                                            )}
+                                        />
+                                        <Controller
+                                            control={form.control}
+                                            name={`targets.${index}.denominator`}
+                                            render={({ field }) => (
+                                                <Input
+                                                    id={`target-denominator-${target.year}`}
+                                                    type="number"
+                                                    placeholder="Penyebut"
+                                                    value={field.value === null ? '' : String(field.value)}
+                                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                />
+                                            )}
+                                        />
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -350,6 +385,8 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                     <TableRow>
                         <TableHead>Tahun</TableHead>
                         <TableHead className="text-right">Target</TableHead>
+                        <TableHead className="text-right">Pembilang</TableHead>
+                        <TableHead className="text-right">Penyebut</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -358,6 +395,8 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                             <TableRow key={targetItem.year}>
                                 <TableCell>{targetItem.year}</TableCell>
                                 <TableCell className="text-right">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell className="text-right">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell className="text-right">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
                             </TableRow>
                         );
                     })}
@@ -369,25 +408,38 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
 
 const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
     const [editingYear, setEditingYear] = useState<number | null>(null);
-    const [editValue, setEditValue] = useState<string>("");
+    const [editValues, setEditValues] = useState<{ value: string; numerator: string; denominator: string }>({ value: "", numerator: "", denominator: "" });
 
-    const handleEdit = (year: number, value: number | null) => {
+    const handleEdit = (year: number, achievement: IKUData['achievements'][0] | undefined) => {
         setEditingYear(year);
-        setEditValue(value === null ? "" : String(value));
+        setEditValues({
+            value: achievement?.value === null || achievement?.value === undefined ? "" : String(achievement.value),
+            numerator: achievement?.numerator === null || achievement?.numerator === undefined ? "" : String(achievement.numerator),
+            denominator: achievement?.denominator === null || achievement?.denominator === undefined ? "" : String(achievement.denominator),
+        });
     };
 
     const handleCancel = () => {
         setEditingYear(null);
-        setEditValue("");
+        setEditValues({ value: "", numerator: "", denominator: "" });
     };
 
     const handleSave = (yearToSave: number) => {
         if (editingYear === null) return;
         const newAchievements = iku.achievements.map(ach => 
-            ach.year === yearToSave ? { ...ach, value: editValue === "" ? null : Number(editValue) } : ach
+            ach.year === yearToSave ? { 
+                ...ach, 
+                value: editValues.value === "" ? null : Number(editValues.value),
+                numerator: editValues.numerator === "" ? null : Number(editValues.numerator),
+                denominator: editValues.denominator === "" ? null : Number(editValues.denominator),
+            } : ach
         );
         onUpdate({ ...iku, achievements: newAchievements });
-        setEditingYear(null);
+        handleCancel();
+    };
+    
+     const handleInputChange = (field: 'value' | 'numerator' | 'denominator', inputValue: string) => {
+        setEditValues(prev => ({ ...prev, [field]: inputValue }));
     };
 
     const getPerformanceColorClass = (percentage: number | null) => {
@@ -405,8 +457,10 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         <TableHead>Tahun</TableHead>
                         <TableHead>Target</TableHead>
                         <TableHead>Realisasi</TableHead>
+                        <TableHead>Pembilang</TableHead>
+                        <TableHead>Penyebut</TableHead>
                         <TableHead>Capaian</TableHead>
-                        {isAdmin && <TableHead className="text-right">Aksi</TableHead>}
+                        {isAdmin && <TableHead className="text-right w-[100px]">Aksi</TableHead>}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -422,37 +476,58 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         }
 
                         return (
-                            <TableRow key={targetItem.year} className={cn(getPerformanceColorClass(percentage))}>
+                            <TableRow key={targetItem.year} className={cn("align-top", getPerformanceColorClass(percentage))}>
                                 <TableCell>{targetItem.year}</TableCell>
                                 <TableCell>{targetValue?.toLocaleString() ?? '-'}</TableCell>
-                                <TableCell>
-                                    {isCurrentlyEditing ? (
-                                        <Input
-                                            type="number"
-                                            value={editValue}
-                                            onChange={(e) => setEditValue(e.target.value)}
-                                            onBlur={() => handleSave(targetItem.year)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter') handleSave(targetItem.year);
-                                                if (e.key === 'Escape') handleCancel();
-                                            }}
-                                            className="h-8"
-                                            autoFocus
-                                        />
-                                    ) : (
-                                        achValue?.toLocaleString() ?? '-'
-                                    )}
-                                </TableCell>
+                                {isCurrentlyEditing ? (
+                                    <>
+                                        <TableCell>
+                                            <Input
+                                                type="number"
+                                                value={editValues.value}
+                                                onChange={(e) => handleInputChange('value', e.target.value)}
+                                                className="h-8"
+                                                placeholder="Realisasi"
+                                                autoFocus
+                                            />
+                                        </TableCell>
+                                         <TableCell>
+                                            <Input
+                                                type="number"
+                                                value={editValues.numerator}
+                                                onChange={(e) => handleInputChange('numerator', e.target.value)}
+                                                className="h-8"
+                                                placeholder="Pembilang"
+                                            />
+                                        </TableCell>
+                                         <TableCell>
+                                            <Input
+                                                type="number"
+                                                value={editValues.denominator}
+                                                onChange={(e) => handleInputChange('denominator', e.target.value)}
+                                                className="h-8"
+                                                placeholder="Penyebut"
+                                            />
+                                        </TableCell>
+                                    </>
+                                ) : (
+                                     <>
+                                        <TableCell>{achValue?.toLocaleString() ?? '-'}</TableCell>
+                                        <TableCell>{achievement?.numerator?.toLocaleString() ?? '-'}</TableCell>
+                                        <TableCell>{achievement?.denominator?.toLocaleString() ?? '-'}</TableCell>
+                                    </>
+                                )}
+                               
                                 <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
                                 {isAdmin && (
                                     <TableCell className="text-right">
                                         {isCurrentlyEditing ? (
-                                            <div className="flex gap-2 justify-end">
-                                                <Button size="sm" onClick={() => handleSave(targetItem.year)}>Simpan</Button>
-                                                <Button size="sm" variant="ghost" onClick={handleCancel}>Batal</Button>
+                                            <div className="flex gap-1 justify-end">
+                                                <Button size="icon" className="h-8 w-8" onClick={() => handleSave(targetItem.year)}><Save className="h-4 w-4" /></Button>
+                                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancel}><X className="h-4 w-4" /></Button>
                                             </div>
                                         ) : (
-                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(targetItem.year, achValue ?? null)}>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(targetItem.year, achievement)}>
                                                 <Edit className="h-4 w-4" />
                                             </Button>
                                         )}
@@ -542,5 +617,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    

@@ -9,8 +9,8 @@ export type IKUData = {
   formula: string;
   urusan: string;
   penanggungJawab: string;
-  targets: { year: number; value: number | null }[];
-  achievements: { year: number; value: number | null }[];
+  targets: { year: number; value: number | null, numerator: number | null, denominator: number | null }[];
+  achievements: { year: number; value: number | null, numerator: number | null, denominator: number | null }[];
 };
 
 export type TujuanData = {

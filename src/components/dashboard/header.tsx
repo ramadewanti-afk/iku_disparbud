@@ -47,6 +47,8 @@ const ikuSchema = z.object({
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
+    numerator: z.number().nullable(),
+    denominator: z.number().nullable(),
   })).min(1),
 });
 
@@ -79,7 +81,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
       startYear: currentYear,
       planningPeriod: 5,
-      targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
+      targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null })),
     },
   });
 
@@ -97,7 +99,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   React.useEffect(() => {
     const period = planningPeriod && planningPeriod > 0 ? planningPeriod : 5;
     if (startYear && !isNaN(startYear)) {
-      form.setValue('targets', Array.from({ length: period }, (_, i) => ({ year: startYear + i, value: null })));
+      form.setValue('targets', Array.from({ length: period }, (_, i) => ({ year: startYear + i, value: null, numerator: null, denominator: null })));
     }
   }, [startYear, planningPeriod, form]);
 
@@ -123,7 +125,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       urusan: values.urusan,
       penanggungJawab: values.penanggungJawab,
       targets: values.targets,
-      achievements: values.targets.map(t => ({ year: t.year, value: null })),
+      achievements: values.targets.map(t => ({ year: t.year, value: null, numerator: null, denominator: null })),
     };
     addIku(newIku);
     form.reset({
@@ -137,7 +139,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
         startYear: currentYear,
         planningPeriod: 5,
-        targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
+        targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null })),
     });
     setOpen(false);
   };
@@ -321,23 +323,51 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
 
                 <div className="col-span-4 mt-4">
                   <Label>Target Tahunan</Label>
-                  <div className="grid grid-cols-5 gap-2 mt-2">
+                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
                     {form.getValues('targets').map((target, index) => (
-                      <div key={index}>
+                      <div key={index} className="p-3 border rounded-md space-y-2">
                         <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
                         <Controller
                             control={form.control}
                             name={`targets.${index}.value`}
                             render={({ field }) => (
                                 <Input
-                                    id={`target-${target.year}`}
+                                    id={`target-value-${target.year}`}
                                     type="number"
-                                    placeholder="0"
+                                    placeholder="Target"
                                     value={field.value === null ? '' : field.value}
                                     onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
                                 />
                             )}
                         />
+                        <div className="flex gap-2">
+                             <Controller
+                                control={form.control}
+                                name={`targets.${index}.numerator`}
+                                render={({ field }) => (
+                                    <Input
+                                        id={`target-numerator-${target.year}`}
+                                        type="number"
+                                        placeholder="Pembilang"
+                                        value={field.value === null ? '' : field.value}
+                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                    />
+                                )}
+                            />
+                             <Controller
+                                control={form.control}
+                                name={`targets.${index}.denominator`}
+                                render={({ field }) => (
+                                    <Input
+                                        id={`target-denominator-${target.year}`}
+                                        type="number"
+                                        placeholder="Penyebut"
+                                        value={field.value === null ? '' : field.value}
+                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                    />
+                                )}
+                            />
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -356,5 +386,3 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
-
-    
