@@ -22,6 +22,7 @@ export type TujuanData = {
 export type SasaranData = {
     id: string;
     tujuanId: string;
-    description: string;
+    description:string;
     indicators: string[];
 }
+

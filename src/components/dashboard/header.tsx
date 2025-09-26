@@ -30,6 +30,7 @@ import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { sasaranData, tujuanData } from "@/lib/data";
 import { urusanList } from "@/lib/urusan-data";
+import { bidangList } from "@/lib/bidang-data";
 
 const ikuSchema = z.object({
   level: z.enum(["tujuan", "sasaran"], { required_error: "Level diperlukan" }),
@@ -39,7 +40,7 @@ const ikuSchema = z.object({
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
   urusan: z.string({ required_error: "Urusan diperlukan" }),
-  penanggungJawab: z.string().min(1, "Penanggung Jawab diperlukan"),
+  penanggungJawab: z.string({ required_error: "Penanggung Jawab diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
@@ -68,7 +69,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       dataSource: "",
       formula: "",
       urusan: urusanList[0],
-      penanggungJawab: "",
+      penanggungJawab: bidangList[0],
       startYear: currentYear,
       targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     },
@@ -108,7 +109,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         dataSource: "",
         formula: "",
         urusan: urusanList[0],
-        penanggungJawab: "",
+        penanggungJawab: bidangList[0],
         startYear: currentYear,
         targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     });
@@ -203,7 +204,22 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                 
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="penanggungJawab" className="text-right">Penanggung Jawab</Label>
-                  <Input id="penanggungJawab" {...form.register("penanggungJawab")} className="col-span-3" />
+                   <Controller
+                    control={form.control}
+                    name="penanggungJawab"
+                    render={({ field }) => (
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Pilih Penanggung Jawab" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {bidangList.map(bidang => (
+                            <SelectItem key={bidang} value={bidang}>{bidang}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </div>
                 {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
 
