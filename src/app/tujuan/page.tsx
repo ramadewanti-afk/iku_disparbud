@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
 import {
   Card,
   CardContent,
@@ -27,7 +28,6 @@ import {
   DialogClose,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
@@ -49,31 +49,46 @@ import { getUrusanList } from "@/lib/urusan-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
+type TujuanFormValues = Omit<TujuanData, 'id' | 'indicators'>;
+
 const TujuanDialog = ({
   tujuan,
   onSave,
   children,
 }: {
   tujuan?: TujuanData;
-  onSave: (data: Omit<TujuanData, 'id' | 'indicators'>) => void;
+  onSave: (data: TujuanFormValues) => void;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
   const urusanList = getUrusanList();
   
-  const [description, setDescription] = useState(tujuan?.description || "");
-  const [urusan, setUrusan] = useState(tujuan?.urusan || "");
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<TujuanFormValues>({
+    defaultValues: {
+      description: "",
+      urusan: urusanList.length > 0 ? urusanList[0] : "",
+    },
+  });
 
   useEffect(() => {
     if (open) {
-      setDescription(tujuan?.description || "");
-      setUrusan(tujuan?.urusan || (urusanList.length > 0 ? urusanList[0] : ""));
+      if (tujuan) {
+        reset({
+          description: tujuan.description,
+          urusan: tujuan.urusan,
+        });
+      } else {
+        reset({
+          description: "",
+          urusan: urusanList.length > 0 ? urusanList[0] : "",
+        });
+      }
     }
-  }, [open, tujuan, urusanList]);
+  }, [open, tujuan, reset, urusanList]);
 
-  const handleSave = () => {
-    if (description.trim() && urusan) {
-      onSave({ description: description.trim(), urusan });
+  const handleSave = (data: TujuanFormValues) => {
+    if (data.description.trim() && data.urusan) {
+      onSave(data);
       setOpen(false);
     }
   };
@@ -82,48 +97,65 @@ const TujuanDialog = ({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>{tujuan ? "Edit Tujuan" : "Tambah Tujuan Baru"}</DialogTitle>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="urusan" className="text-right">
-              Urusan
-            </Label>
-            <Select onValueChange={setUrusan} value={urusan}>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Pilih Urusan" />
-              </SelectTrigger>
-              <SelectContent>
-                {urusanList.map(item => (
-                  <SelectItem key={item} value={item}>{item}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <form onSubmit={handleSubmit(handleSave)}>
+          <DialogHeader>
+            <DialogTitle>{tujuan ? "Edit Tujuan" : "Tambah Tujuan Baru"}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="urusan" className="text-right">
+                Urusan
+              </Label>
+              <Controller
+                name="urusan"
+                control={control}
+                rules={{ required: "Urusan harus dipilih" }}
+                render={({ field }) => (
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger className="col-span-3" id="urusan">
+                      <SelectValue placeholder="Pilih Urusan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {urusanList.map(item => (
+                        <SelectItem key={item} value={item}>{item}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+               {errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{errors.urusan.message}</p>}
+            </div>
+            <div className="grid grid-cols-4 items-start gap-4">
+              <Label htmlFor="description" className="text-right pt-2">
+                Tujuan
+              </Label>
+              <Controller
+                name="description"
+                control={control}
+                rules={{ required: "Deskripsi tujuan tidak boleh kosong" }}
+                render={({ field }) => (
+                  <Textarea
+                    id="description"
+                    {...field}
+                    className="col-span-3"
+                    placeholder="cth: Meningkatnya kualitas pariwisata"
+                  />
+                )}
+              />
+              {errors.description && <p className="col-start-2 col-span-3 text-sm text-destructive">{errors.description.message}</p>}
+            </div>
           </div>
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label htmlFor="description" className="text-right pt-2">
-              Tujuan
-            </Label>
-            <Textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="col-span-3"
-              placeholder="cth: Meningkatnya kualitas pariwisata"
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="secondary">
-              Batal
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="secondary">
+                Batal
+              </Button>
+            </DialogClose>
+            <Button type="submit">
+              Simpan
             </Button>
-          </DialogClose>
-          <Button type="button" onClick={handleSave}>
-            Simpan
-          </Button>
-        </DialogFooter>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -281,3 +313,5 @@ export default function TujuanPage() {
         </div>
     );
 }
+
+    
