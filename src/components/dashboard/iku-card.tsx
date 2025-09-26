@@ -393,7 +393,6 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
 
 const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
     const hasNumeratorOrDenominator = iku.targets.some(t => t.numerator !== null || t.denominator !== null);
-    if (!hasNumeratorOrDenominator) return null;
     
     return (
         <div className="space-y-2">
@@ -402,8 +401,9 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                     <TableRow>
                         <TableHead>Tahun</TableHead>
                         <TableHead className="text-right">Target</TableHead>
-                        <TableHead className="text-right">{iku.numeratorLabel || 'Pembilang'}</TableHead>
-                        <TableHead className="text-right">{iku.denominatorLabel || 'Penyebut'}</TableHead>
+                         {hasNumeratorOrDenominator && <TableHead className="text-right">{iku.numeratorLabel || 'Pembilang'}</TableHead>}
+                         {hasNumeratorOrDenominator && <TableHead className="text-right">{iku.denominatorLabel || 'Penyebut'}</TableHead>}
+                        <TableHead>Formulasi</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -412,8 +412,9 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                             <TableRow key={targetItem.year}>
                                 <TableCell>{targetItem.year}</TableCell>
                                 <TableCell className="text-right">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
-                                <TableCell className="text-right">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
-                                <TableCell className="text-right">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
+                                {hasNumeratorOrDenominator && <TableCell className="text-right">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>}
+                                {hasNumeratorOrDenominator && <TableCell className="text-right">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>}
+                                <TableCell>{iku.formula}</TableCell>
                             </TableRow>
                         );
                     })}
@@ -477,6 +478,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         <TableHead>Realisasi</TableHead>
                         {hasNumeratorOrDenominator && <TableHead>{iku.numeratorLabel || 'Pembilang'}</TableHead>}
                         {hasNumeratorOrDenominator && <TableHead>{iku.denominatorLabel || 'Penyebut'}</TableHead>}
+                        <TableHead>Formulasi</TableHead>
                         <TableHead>Capaian</TableHead>
                         {isAdmin && <TableHead className="text-right w-[100px]">Aksi</TableHead>}
                     </TableRow>
@@ -527,12 +529,14 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                                 placeholder={iku.denominatorLabel || "Penyebut"}
                                             />
                                         </TableCell>}
+                                        <TableCell>{iku.formula}</TableCell>
                                     </>
                                 ) : (
                                      <>
                                         <TableCell>{achValue?.toLocaleString() ?? '-'}</TableCell>
                                         {hasNumeratorOrDenominator && <TableCell>{achievement?.numerator?.toLocaleString() ?? '-'}</TableCell>}
                                         {hasNumeratorOrDenominator && <TableCell>{achievement?.denominator?.toLocaleString() ?? '-'}</TableCell>}
+                                        <TableCell>{iku.formula}</TableCell>
                                     </>
                                 )}
                                
@@ -588,6 +592,9 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
                             </CardDescription>
                          )}
                         <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
+                         <CardDescription>
+                            <strong>Satuan:</strong> {iku.unit} | <strong>Urusan:</strong> {iku.urusan} | <strong>Penanggung Jawab:</strong> {iku.penanggungJawab} | <strong>Sumber Data:</strong> {iku.dataSource}
+                        </CardDescription>
                     </div>
                     {isAdmin && pageType === 'indikator' && (
                          <div className="flex flex-shrink-0">
@@ -623,14 +630,6 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
             </CardHeader>
             <CardContent className="flex-grow space-y-6">
                 {pageType === 'progres' && <IkuPerformanceChart iku={iku} />}
-
-                <div className="text-xs text-muted-foreground space-y-1">
-                    <p><strong>Satuan:</strong> {iku.unit}</p>
-                    <p><strong>Urusan:</strong> {iku.urusan}</p>
-                    <p><strong>Penanggung Jawab:</strong> {iku.penanggungJawab}</p>
-                    <p><strong>Sumber Data:</strong> {iku.dataSource}</p>
-                    <p><strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}</p>
-                </div>
                 
                 {pageType === 'indikator' && <IkuDetailsTable iku={iku} />}
                 {pageType === 'progres' && <IkuRealisasiTable iku={iku} onUpdate={onUpdate} isAdmin={isAdmin}/>}
@@ -638,3 +637,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
