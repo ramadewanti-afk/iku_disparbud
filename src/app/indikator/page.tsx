@@ -109,7 +109,7 @@ export default function IndikatorPage() {
                         sasaranForTujuan.some(s => s.id === d.parentId)
                     );
 
-                    if (ikusForTujuan.length === 0 && sasaranForTujuan.length === 0) {
+                    if (ikusForTujuan.length === 0 && !ikusForAnySasaranInTujuan) {
                       return null;
                     }
                     
