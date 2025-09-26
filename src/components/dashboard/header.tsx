@@ -77,12 +77,25 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
 
   const startYear = form.watch("startYear");
   const level = form.watch("level");
+  const urusan = form.watch("urusan");
+
+  const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan]);
+  const filteredSasaran = React.useMemo(() => {
+    const tujuanIdsForUrusan = tujuanData.filter(t => t.urusan === urusan).map(t => t.id);
+    return sasaranData.filter(s => tujuanIdsForUrusan.includes(s.tujuanId));
+  }, [urusan]);
+
 
   React.useEffect(() => {
     if (startYear && !isNaN(startYear)) {
       form.setValue('targets', Array.from({ length: 5 }, (_, i) => ({ year: startYear + i, value: null })));
     }
   }, [startYear, form]);
+
+  // Reset parentId if urusan or level changes and the current parentId is no longer valid
+  React.useEffect(() => {
+    form.setValue('parentId', '');
+  }, [urusan, level, form]);
 
   const onSubmit = (values: IkuFormValues) => {
     const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
@@ -143,6 +156,27 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
               <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                 
                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="urusan" className="text-right">Urusan</Label>
+                  <Controller
+                    control={form.control}
+                    name="urusan"
+                    render={({ field }) => (
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Pilih Urusan" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {urusanList.map(urusan => (
+                            <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+                {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
+
+                <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="level" className="text-right">Level</Label>
                   <Controller
                     control={form.control}
@@ -175,7 +209,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                           <SelectValue placeholder={`Pilih ${level === 'tujuan' ? 'Tujuan' : 'Sasaran'}`} />
                         </SelectTrigger>
                         <SelectContent>
-                          {(level === 'tujuan' ? tujuanData : sasaranData).map(item => (
+                          {(level === 'tujuan' ? filteredTujuan : filteredSasaran).map(item => (
                             <SelectItem key={item.id} value={item.id}>{item.description}</SelectItem>
                           ))}
                         </SelectContent>
@@ -217,27 +251,6 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                   />
                 </div>
                 {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
-
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="urusan" className="text-right">Urusan</Label>
-                  <Controller
-                    control={form.control}
-                    name="urusan"
-                    render={({ field }) => (
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <SelectTrigger className="col-span-3">
-                          <SelectValue placeholder="Pilih Urusan" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {urusanList.map(urusan => (
-                            <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-                {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
                 
                 <div className="grid grid-cols-4 items-start gap-4">
                   <Label htmlFor="dataSource" className="text-right pt-2">Asal Data Realisasi</Label>

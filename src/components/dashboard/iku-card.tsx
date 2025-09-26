@@ -67,6 +67,14 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
     const startYear = form.watch("startYear");
     const level = form.watch('level');
+    const urusan = form.watch('urusan');
+
+    const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan]);
+    const filteredSasaran = React.useMemo(() => {
+        const tujuanIdsForUrusan = tujuanData.filter(t => t.urusan === urusan).map(t => t.id);
+        return sasaranData.filter(s => tujuanIdsForUrusan.includes(s.tujuanId));
+    }, [urusan]);
+
 
     React.useEffect(() => {
         if (startYear && !isNaN(startYear)) {
@@ -78,6 +86,20 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             form.setValue('targets', newTargets);
         }
     }, [startYear, form]);
+
+    React.useEffect(() => {
+        // Reset parentId if urusan or level changes and the current parentId is no longer valid
+        const currentParentId = form.getValues('parentId');
+        if (level === 'tujuan') {
+            if (!filteredTujuan.some(t => t.id === currentParentId)) {
+                form.setValue('parentId', '');
+            }
+        } else {
+             if (!filteredSasaran.some(s => s.id === currentParentId)) {
+                form.setValue('parentId', '');
+            }
+        }
+    }, [urusan, level, filteredTujuan, filteredSasaran, form]);
 
     const onSubmit = (values: Omit<IkuFormValues, 'achievements'>) => {
         const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
@@ -101,6 +123,27 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                 </DialogHeader>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                     
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="urusan" className="text-right">Urusan</Label>
+                          <Controller
+                            control={form.control}
+                            name="urusan"
+                            render={({ field }) => (
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger className="col-span-3">
+                                  <SelectValue placeholder="Pilih Urusan" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {urusanList.map(urusan => (
+                                    <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                          />
+                    </div>
+                     {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
+
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="level" className="text-right">Level</Label>
                         <Controller
@@ -128,12 +171,12 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="parentId"
                             render={({ field }) => (
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder={`Pilih ${level === 'tujuan' ? 'Tujuan' : 'Sasaran'}`} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {(level === 'tujuan' ? tujuanData : sasaranData).map(item => (
+                                    {(level === 'tujuan' ? filteredTujuan : filteredSasaran).map(item => (
                                         <SelectItem key={item.id} value={item.id}>{item.description}</SelectItem>
                                     ))}
                                 </SelectContent>
@@ -174,27 +217,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         />
                     </div>
                     {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
-
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="urusan" className="text-right">Urusan</Label>
-                          <Controller
-                            control={form.control}
-                            name="urusan"
-                            render={({ field }) => (
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <SelectTrigger className="col-span-3">
-                                  <SelectValue placeholder="Pilih Urusan" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {urusanList.map(urusan => (
-                                    <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            )}
-                          />
-                    </div>
-                     {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
 
                     <div className="grid grid-cols-4 items-start gap-4">
                         <Label htmlFor="dataSource" className="text-right pt-2">Asal Data Realisasi</Label>

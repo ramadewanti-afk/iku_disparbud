@@ -4,6 +4,7 @@ export const tujuanData: TujuanData[] = [
   {
     id: 'tujuan-01',
     description: 'Meningkatnya kualitas dan daya saing pariwisata',
+    urusan: 'Pariwisata',
     indicators: [
       'Indeks Pembangunan Kepariwisataan Nasional (IPKN)',
       'Kontribusi PDRB Sektor Pariwisata',
@@ -13,6 +14,7 @@ export const tujuanData: TujuanData[] = [
   {
     id: 'tujuan-02',
     description: 'Meningkatnya pelestarian dan pemajuan kebudayaan',
+    urusan: 'Kebudayaan',
     indicators: [
       'Indeks Pembangunan Kebudayaan (IPK)',
       'Capaian Pelestarian Cagar Budaya dan Objek Diduga Cagar Budaya (ODCB) peringkat Kabupaten/Kota',
