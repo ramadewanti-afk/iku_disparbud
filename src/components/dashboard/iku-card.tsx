@@ -1,8 +1,8 @@
 
 "use client";
-import React, { useMemo, useState, useTransition } from "react";
+import React, { useMemo, useState } from "react";
 import { Bar, BarChart, Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, ComposedChart, ReferenceLine } from "recharts";
-import { BrainCircuit, FileText, Loader, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -14,7 +14,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { getExecutiveSummaryAction, getRecommendationsAction } from "@/app/actions";
 import type { IKUData } from "@/lib/types";
 import { calculateLinearProjection, getPerformanceColor, cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "../ui/dialog";
@@ -274,22 +273,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 };
 
 
-const AiResultDialog = ({ open, setOpen, title, content }: { open: boolean, setOpen: (open: boolean) => void, title: string, content: string | null }) => (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent>
-            <AlertDialogHeader>
-                <AlertDialogTitle>{title}</AlertDialogTitle>
-                <AlertDialogDescription className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap">
-                    {content || "Generating insights..."}
-                </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-                <AlertDialogAction>Tutup</AlertDialogAction>
-            </AlertDialogFooter>
-        </AlertDialogContent>
-    </AlertDialog>
-);
-
 const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     const chartData = useMemo(() => {
         const projection = calculateLinearProjection(iku.achievements);
@@ -411,30 +394,6 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
 
 export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; }) {
     const { toast } = useToast();
-    const [isPending, startTransition] = useTransition();
-    const [aiResult, setAiResult] = useState<string | null>(null);
-    const [aiDialog, setAiDialog] = useState<{ open: boolean, title: string }>({ open: false, title: '' });
-
-    const handleAiAction = (action: 'summary' | 'recommendations') => {
-        setAiDialog({ open: true, title: action === 'summary' ? "Ringkasan Eksekutif" : "Rekomendasi Kinerja" });
-        setAiResult(null);
-
-        startTransition(async () => {
-            try {
-                const result = action === 'summary'
-                    ? await getExecutiveSummaryAction(iku)
-                    : await getRecommendationsAction(iku);
-                setAiResult(result);
-            } catch (error) {
-                setAiResult("Gagal menghasilkan insight. Silakan coba lagi.");
-                toast({
-                    title: "Terjadi Kesalahan",
-                    description: "Tidak dapat terhubung ke layanan AI.",
-                    variant: "destructive",
-                });
-            }
-        });
-    };
 
     const handleDelete = () => {
         onDelete(iku.id);
@@ -509,23 +468,9 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                     </div>
                     <IkuDetailsTable iku={iku} />
                 </CardContent>
-                <CardFooter className="gap-2">
-                    <Button variant="outline" className="w-full" onClick={() => handleAiAction('summary')} disabled={isPending}>
-                        {isPending && aiDialog.title.includes("Ringkasan") ? <Loader className="animate-spin" /> : <FileText />}
-                        Ringkasan
-                    </Button>
-                    <Button variant="outline" className="w-full" onClick={() => handleAiAction('recommendations')} disabled={isPending}>
-                        {isPending && aiDialog.title.includes("Rekomendasi") ? <Loader className="animate-spin" /> : <BrainCircuit />}
-                        Rekomendasi
-                    </Button>
-                </CardFooter>
             </Card>
-            <AiResultDialog
-                open={aiDialog.open}
-                setOpen={(open) => setAiDialog(prev => ({ ...prev, open }))}
-                title={aiDialog.title}
-                content={isPending ? "Menganalisis data, mohon tunggu..." : aiResult}
-            />
         </>
     );
 }
+
+    
