@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useMemo, useState } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -20,7 +21,7 @@ import { Textarea } from "../ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { getUrusanList } from "@/lib/urusan-data";
-import { bidangList } from "@/lib/bidang-data";
+import { getBidangList } from "@/lib/bidang-data";
 import { getTujuanData } from "@/lib/tujuan-data";
 
 const ikuSchema = z.object({
@@ -52,6 +53,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const urusanList = getUrusanList();
     const tujuanData = getTujuanData();
     const sasaranData = getSasaranData();
+    const bidangList = getBidangList();
 
 
     const form = useForm<Omit<IkuFormValues, 'achievements'>>({

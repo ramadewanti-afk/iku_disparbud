@@ -1,3 +1,4 @@
+
 "use client";
 import React from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -29,7 +30,7 @@ import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { getUrusanList } from "@/lib/urusan-data";
-import { bidangList } from "@/lib/bidang-data";
+import { getBidangList } from "@/lib/bidang-data";
 import { getTujuanData } from "@/lib/tujuan-data";
 
 const ikuSchema = z.object({
@@ -61,6 +62,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   const urusanList = getUrusanList();
   const tujuanData = getTujuanData();
   const sasaranData = getSasaranData();
+  const bidangList = getBidangList();
 
 
   const form = useForm<IkuFormValues>({
