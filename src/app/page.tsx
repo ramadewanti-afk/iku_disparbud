@@ -161,7 +161,7 @@ export default function PublicDashboardPage() {
                                     isAdmin={false} // Read-only
                                     onUpdate={handleUpdate}
                                     onDelete={handleDelete}
-                                    pageType="progres"
+                                    pageType="indikator"
                                   />
                                 ))}
                             </div>
@@ -177,7 +177,7 @@ export default function PublicDashboardPage() {
                                 return (
                                   <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
                                     <AccordionTrigger className="font-medium hover:no-underline">
-                                      Progres Indikator Kinerja Utama (IKU) Sasaran
+                                      Indikator Kinerja Utama (IKU) Sasaran
                                     </AccordionTrigger>
                                     <AccordionContent className="pt-4 space-y-6">
                                       <div className="font-semibold text-foreground mb-4">
@@ -190,7 +190,7 @@ export default function PublicDashboardPage() {
                                           isAdmin={false} // Read-only
                                           onUpdate={handleUpdate}
                                           onDelete={handleDelete}
-                                          pageType="progres"
+                                          pageType="indikator"
                                         />
                                       ))}
                                     </AccordionContent>
