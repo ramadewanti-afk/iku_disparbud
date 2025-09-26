@@ -405,13 +405,13 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                 {hasNumeratorOrDenominator ? (
                     <>
                         <TableRow>
-                            <TableHead rowSpan={2} className="text-center align-middle">Tahun</TableHead>
-                            <TableHead rowSpan={2} className="text-center align-middle">Target</TableHead>
-                            <TableHead colSpan={2} className="text-center align-middle">Formulasi/Detail Perhitungan</TableHead>
+                            <TableHead rowSpan={2} className="text-center align-middle border-b">Tahun</TableHead>
+                            <TableHead rowSpan={2} className="text-center align-middle border-b">Target</TableHead>
+                            <TableHead colSpan={2} className="text-center align-middle border-b">Formulasi/Detail Perhitungan</TableHead>
                         </TableRow>
                         <TableRow>
-                            <TableHead className="text-center align-middle">{iku.numeratorLabel || 'Pembilang'}</TableHead>
-                            <TableHead className="text-center align-middle">{iku.denominatorLabel || 'Penyebut'}</TableHead>
+                             <TableHead className="text-center align-middle">{iku.numeratorLabel || 'Pembilang'}</TableHead>
+                             <TableHead className="text-center align-middle">{iku.denominatorLabel || 'Penyebut'}</TableHead>
                         </TableRow>
                     </>
                 ) : (
@@ -673,3 +673,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
