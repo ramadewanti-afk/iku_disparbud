@@ -441,7 +441,6 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
 
 export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikator" }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; pageType?: "indikator" | "progres" }) {
     const { toast } = useToast();
-    const tujuanData = getTujuanData();
 
     const handleDelete = () => {
         onDelete(iku.id);
@@ -450,13 +449,6 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
             description: `Indikator "${iku.indicator}" telah berhasil dihapus.`,
         });
     }
-    
-    const parentDescription = useMemo(() => {
-        if (iku.level === 'tujuan') {
-            return tujuanData.find(t => t.id === iku.parentId)?.description;
-        }
-        return iku.strategicGoal;
-    }, [iku.level, iku.parentId, iku.strategicGoal, tujuanData]);
 
     const cardColorClass = iku.urusan === 'Pariwisata' 
         ? 'border-green-500/50' 
@@ -467,7 +459,6 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
             <CardHeader>
                 <div className="flex justify-between items-start gap-2">
                     <div className="flex-1 space-y-1">
-                        <CardDescription>{parentDescription}</CardDescription>
                         <CardDescription className="font-semibold text-muted-foreground">
                             Indikator Kinerja Utama (IKU) {iku.level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
                         </CardDescription>
@@ -523,3 +514,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
     );
 }
 
+
+    
