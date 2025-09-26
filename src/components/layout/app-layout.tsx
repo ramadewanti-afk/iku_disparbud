@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crosshair, Goal, LayoutDashboard } from "lucide-react";
+import { Crosshair, Goal, LayoutDashboard, ListChecks } from "lucide-react";
 
 import {
   SidebarProvider,
@@ -21,6 +21,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
     const menuItems = [
         { href: "/dashboard", icon: <LayoutDashboard />, label: "Dashboard" },
+        { href: "/indikator", icon: <ListChecks />, label: "Indikator" },
         { href: "/tujuan", icon: <Goal />, label: "Tujuan" },
         { href: "/sasaran", icon: <Crosshair />, label: "Sasaran" },
     ];
