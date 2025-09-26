@@ -48,7 +48,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
 
     const form = useForm<IkuFormValues>({
-        resolver: zodResolver(ikuSchema.omit({ achievements: true })),
+        resolver: zodResolver(ikuSchema),
         defaultValues: {
             level: iku.level,
             parentId: iku.parentId,
@@ -398,3 +398,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </Card>
     );
 }
+
+    
