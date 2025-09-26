@@ -24,6 +24,10 @@ export default function DashboardPage() {
     );
   };
 
+  const deleteIku = (id: string) => {
+    setData((prev) => prev.filter((iku) => iku.id !== id));
+  };
+
   return (
     <div className="flex flex-col h-full">
       <Header role={role} setRole={setRole} addIku={addIku} />
@@ -35,6 +39,7 @@ export default function DashboardPage() {
               iku={iku}
               isAdmin={role === "admin"}
               onUpdate={updateIku}
+              onDelete={deleteIku}
             />
           ))}
         </div>

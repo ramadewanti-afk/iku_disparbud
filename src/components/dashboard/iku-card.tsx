@@ -1,13 +1,17 @@
 "use client";
 import React, { useMemo, useState, useTransition } from "react";
 import { Bar, BarChart, Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, ComposedChart, ReferenceLine } from "recharts";
-import { BrainCircuit, FileText, Loader, Pencil } from "lucide-react";
+import { BrainCircuit, FileText, Loader, Pencil, Trash2 } from "lucide-react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { getExecutiveSummaryAction, getRecommendationsAction } from "@/app/actions";
 import type { IKUData } from "@/lib/types";
@@ -16,51 +20,125 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 
-const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (data: IKUData) => void; children: React.ReactNode }) => {
-    const [open, setOpen] = useState(false);
-    const [achievements, setAchievements] = useState(iku.achievements);
+const ikuSchema = z.object({
+  strategicGoal: z.string().min(1, "Sasaran strategis diperlukan"),
+  indicator: z.string().min(1, "Indikator diperlukan"),
+  unit: z.string().min(1, "Satuan diperlukan"),
+  targets: z.array(z.object({
+    year: z.number(),
+    value: z.number().nullable(),
+  })).min(5),
+  achievements: z.array(z.object({
+    year: z.number(),
+    value: z.number().nullable(),
+  })).min(5),
+});
 
-    const handleUpdate = () => {
-        onUpdate({ ...iku, achievements });
+type IkuFormValues = z.infer<typeof ikuSchema>;
+
+const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (data: IKUData) => void; children: React.ReactNode }) => {
+    const [open, setOpen] = React.useState(false);
+
+    const form = useForm<IkuFormValues>({
+        resolver: zodResolver(ikuSchema),
+        defaultValues: {
+            strategicGoal: iku.strategicGoal,
+            indicator: iku.indicator,
+            unit: iku.unit,
+            targets: iku.targets,
+            achievements: iku.achievements
+        },
+    });
+
+    const onSubmit = (values: IkuFormValues) => {
+        onUpdate({ ...iku, ...values });
         setOpen(false);
-    }
-    
+    };
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent>
+            <DialogContent className="sm:max-w-[625px]">
                 <DialogHeader>
-                    <DialogTitle>Edit Realisasi IKU</DialogTitle>
-                    <DialogDescription>{iku.indicator}</DialogDescription>
+                    <DialogTitle>Edit Indikator Kinerja Utama</DialogTitle>
+                    <DialogDescription>
+                        Perbarui detail IKU, target, dan realisasi.
+                    </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <Label>Realisasi Tahunan</Label>
-                    <div className="grid grid-cols-5 gap-2 mt-2">
-                        {achievements.map((item, index) => (
-                            <div key={item.year}>
-                                <Label htmlFor={`achievement-${item.year}`}>{item.year}</Label>
-                                <Input
-                                    id={`achievement-${item.year}`}
-                                    type="number"
-                                    placeholder="0"
-                                    value={item.value === null ? '' : item.value}
-                                    onChange={e => {
-                                        const newValue = e.target.value === '' ? null : Number(e.target.value);
-                                        const newAchievements = [...achievements];
-                                        newAchievements[index].value = newValue;
-                                        setAchievements(newAchievements);
-                                    }}
-                                />
-                            </div>
-                        ))}
+                <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="strategicGoal" className="text-right">Sasaran</Label>
+                        <Input id="strategicGoal" {...form.register("strategicGoal")} className="col-span-3" />
                     </div>
-                </div>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="secondary">Batal</Button>
-                    </DialogClose>
-                    <Button onClick={handleUpdate}>Simpan Perubahan</Button>
-                </DialogFooter>
+                    {form.formState.errors.strategicGoal && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.strategicGoal.message}</p>}
+                    
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="indicator" className="text-right">Indikator</Label>
+                        <Input id="indicator" {...form.register("indicator")} className="col-span-3" />
+                    </div>
+                    {form.formState.errors.indicator && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.indicator.message}</p>}
+
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="unit" className="text-right">Satuan</Label>
+                        <Input id="unit" {...form.register("unit")} className="col-span-3" />
+                    </div>
+                    {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
+                    
+                    <div className="col-span-4 mt-4">
+                        <Label>Target Tahunan</Label>
+                        <div className="grid grid-cols-5 gap-2 mt-2">
+                            {form.getValues('targets').map((_, index) => (
+                                <div key={index}>
+                                    <Label htmlFor={`target-${2025+index}`}>{2025 + index}</Label>
+                                     <Controller
+                                        control={form.control}
+                                        name={`targets.${index}.value`}
+                                        render={({ field }) => (
+                                            <Input
+                                                id={`target-${2025+index}`}
+                                                type="number"
+                                                placeholder="0"
+                                                value={field.value === null ? '' : field.value}
+                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                     <div className="col-span-4 mt-4">
+                        <Label>Realisasi Tahunan</Label>
+                        <div className="grid grid-cols-5 gap-2 mt-2">
+                            {form.getValues('achievements').map((_, index) => (
+                                <div key={index}>
+                                    <Label htmlFor={`achievement-${2025+index}`}>{2025 + index}</Label>
+                                     <Controller
+                                        control={form.control}
+                                        name={`achievements.${index}.value`}
+                                        render={({ field }) => (
+                                            <Input
+                                                id={`achievement-${2025+index}`}
+                                                type="number"
+                                                placeholder="0"
+                                                value={field.value === null ? '' : field.value}
+                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <DialogFooter className="mt-4 sticky bottom-0 bg-background py-4">
+                        <DialogClose asChild>
+                            <Button type="button" variant="secondary">Batal</Button>
+                        </DialogClose>
+                        <Button type="submit">Simpan Perubahan</Button>
+                    </DialogFooter>
+                </form>
             </DialogContent>
         </Dialog>
     );
@@ -156,7 +234,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => (
 );
 
 
-export function IkuCard({ iku, isAdmin, onUpdate }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void }) {
+export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; }) {
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
     const [aiResult, setAiResult] = useState<string | null>(null);
@@ -183,21 +261,52 @@ export function IkuCard({ iku, isAdmin, onUpdate }: { iku: IKUData; isAdmin: boo
         });
     };
 
+    const handleDelete = () => {
+        onDelete(iku.id);
+        toast({
+            title: "IKU Dihapus",
+            description: `Indikator "${iku.indicator}" telah berhasil dihapus.`,
+        });
+    }
+
     return (
         <>
             <Card className="flex flex-col">
                 <CardHeader>
-                    <div className="flex justify-between items-start">
-                        <div>
+                    <div className="flex justify-between items-start gap-2">
+                        <div className="flex-1">
                             <CardDescription>{iku.strategicGoal}</CardDescription>
                             <CardTitle className="text-xl font-headline">{iku.indicator}</CardTitle>
                         </div>
                         {isAdmin && (
-                            <EditIkuDialog iku={iku} onUpdate={onUpdate}>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
-                                    <Pencil className="h-4 w-4" />
-                                </Button>
-                            </EditIkuDialog>
+                             <div className="flex flex-shrink-0">
+                                <EditIkuDialog iku={iku} onUpdate={onUpdate}>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                                        <Pencil className="h-4 w-4" />
+                                    </Button>
+                                </EditIkuDialog>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                Tindakan ini tidak dapat dibatalkan. Ini akan menghapus IKU secara permanen.
+                                                <br /><br />
+                                                <strong>Indikator:</strong> {iku.indicator}
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Batal</AlertDialogCancel>
+                                            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </div>
                         )}
                     </div>
                 </CardHeader>
