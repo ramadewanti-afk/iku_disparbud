@@ -17,7 +17,7 @@ export type TujuanData = {
     id: string;
     description: string;
     indicators: string[];
-    urusan: 'Pariwisata' | 'Kebudayaan';
+    urusan: string;
 };
 
 export type SasaranData = {
@@ -26,5 +26,3 @@ export type SasaranData = {
     description:string;
     indicators: string[];
 }
-
-    

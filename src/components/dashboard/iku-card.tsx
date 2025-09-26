@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useMemo, useState } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -19,9 +18,10 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { sasaranData, tujuanData } from "@/lib/data";
+import { sasaranData } from "@/lib/data";
 import { getUrusanList } from "@/lib/urusan-data";
 import { bidangList } from "@/lib/bidang-data";
+import { getTujuanData } from "@/lib/tujuan-data";
 
 const ikuSchema = z.object({
   level: z.enum(["tujuan", "sasaran"], { required_error: "Level diperlukan" }),
@@ -50,6 +50,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const { toast } = useToast();
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
     const urusanList = getUrusanList();
+    const tujuanData = getTujuanData();
 
 
     const form = useForm<Omit<IkuFormValues, 'achievements'>>({
@@ -71,7 +72,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const urusan = form.watch("urusan");
     const level = form.watch("level");
 
-    const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan]);
+    const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan, tujuanData]);
     const filteredSasaran = React.useMemo(() => {
         const tujuanIdsForUrusan = filteredTujuan.map(t => t.id);
         return sasaranData.filter(s => tujuanIdsForUrusan.includes(s.tujuanId));
@@ -415,6 +416,7 @@ const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (
 
 export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; }) {
     const { toast } = useToast();
+    const tujuanData = getTujuanData();
 
     const handleDelete = () => {
         onDelete(iku.id);
@@ -429,7 +431,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
             return tujuanData.find(t => t.id === iku.parentId)?.description;
         }
         return iku.strategicGoal;
-    }, [iku.level, iku.parentId, iku.strategicGoal]);
+    }, [iku.level, iku.parentId, iku.strategicGoal, tujuanData]);
 
     const cardColorClass = iku.urusan === 'Pariwisata' 
         ? 'border-green-500/50' 

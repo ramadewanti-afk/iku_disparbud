@@ -1,4 +1,3 @@
-
 "use client";
 import React from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -27,9 +26,10 @@ import { Label } from "@/components/ui/label";
 import { PlusCircle } from "lucide-react";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
-import { sasaranData, tujuanData } from "@/lib/data";
+import { sasaranData } from "@/lib/data";
 import { getUrusanList } from "@/lib/urusan-data";
 import { bidangList } from "@/lib/bidang-data";
+import { getTujuanData } from "@/lib/tujuan-data";
 
 const ikuSchema = z.object({
   level: z.enum(["tujuan", "sasaran"], { required_error: "Level diperlukan" }),
@@ -58,6 +58,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   const [open, setOpen] = React.useState(false);
   const currentYear = new Date().getFullYear();
   const urusanList = getUrusanList();
+  const tujuanData = getTujuanData();
 
 
   const form = useForm<IkuFormValues>({
@@ -80,7 +81,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   const level = form.watch("level");
   const urusan = form.watch("urusan");
 
-  const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan]);
+  const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan, tujuanData]);
   const filteredSasaran = React.useMemo(() => {
     const tujuanIdsForUrusan = filteredTujuan.map(t => t.id);
     return sasaranData.filter(s => tujuanIdsForUrusan.includes(s.tujuanId));

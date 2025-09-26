@@ -1,13 +1,30 @@
+"use client";
+
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { sasaranData, tujuanData } from "@/lib/data";
-
-const getTujuanDescription = (tujuanId: string) => {
-    const tujuan = tujuanData.find(t => t.id === tujuanId);
-    return tujuan ? tujuan.description : "Tujuan tidak ditemukan";
-}
+import { sasaranData } from "@/lib/data";
+import { getTujuanData } from '@/lib/tujuan-data';
+import type { TujuanData } from '@/lib/types';
 
 export default function SasaranPage() {
+    const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+        setTujuanList(getTujuanData());
+    }, []);
+
+    const getTujuanDescription = (tujuanId: string) => {
+        const tujuan = tujuanList.find(t => t.id === tujuanId);
+        return tujuan ? tujuan.description : "Tujuan tidak ditemukan";
+    }
+
+    if (!isClient) {
+        return null; // Or a loading indicator
+    }
+
     return (
         <div className="flex flex-col h-full">
             <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">

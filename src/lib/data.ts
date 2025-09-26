@@ -1,6 +1,6 @@
 import type { IKUData, SasaranData, TujuanData } from './types';
 
-export const tujuanData: TujuanData[] = [
+export const initialTujuanData: TujuanData[] = [
   {
     id: 'tujuan-01',
     description: 'Meningkatnya kualitas dan daya saing pariwisata',

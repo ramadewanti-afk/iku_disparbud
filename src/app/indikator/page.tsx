@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -11,16 +10,18 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Header } from "@/components/dashboard/header";
 import { IkuCard } from "@/components/dashboard/iku-card";
-import { initialIkuDataList, sasaranData, tujuanData } from "@/lib/data";
-import type { IKUData } from "@/lib/types";
+import { initialIkuDataList, sasaranData } from "@/lib/data";
+import type { IKUData, TujuanData } from "@/lib/types";
 import { getUrusanList } from "@/lib/urusan-data";
 import { useAuth } from "@/context/auth-context";
+import { getTujuanData } from "@/lib/tujuan-data";
 
 export default function IndikatorPage() {
   const { user } = useAuth();
   const [data, setData] = useState<IKUData[]>([]);
   const [isClient, setIsClient] = useState(false);
   const [urusanList, setUrusanList] = useState<string[]>([]);
+  const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
 
   useEffect(() => {
     setIsClient(true);
@@ -33,10 +34,12 @@ export default function IndikatorPage() {
         setData(initialIkuDataList);
       }
       setUrusanList(getUrusanList());
+      setTujuanList(getTujuanData());
     } catch (error) {
       console.error("Failed to read from localStorage", error);
       setData(initialIkuDataList);
       setUrusanList(getUrusanList());
+      setTujuanList(getTujuanData());
     }
   }, []);
   
@@ -85,7 +88,7 @@ export default function IndikatorPage() {
             </CardHeader>
             <CardContent>
               <Accordion type="multiple" className="w-full space-y-4">
-                {tujuanData
+                {tujuanList
                   .filter((t) => t.urusan === urusan)
                   .map((tujuan) => {
                     const ikusForTujuan = data.filter(d => d.level === 'tujuan' && d.parentId === tujuan.id && d.urusan === urusan);
@@ -99,7 +102,7 @@ export default function IndikatorPage() {
                     return (
                       <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
                         <AccordionTrigger className="text-lg font-semibold hover:no-underline">
-                          Indikator Tujuan
+                          {tujuan.description}
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
                           {ikusForTujuan.length > 0 && (
@@ -129,7 +132,7 @@ export default function IndikatorPage() {
                                 return (
                                   <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
                                     <AccordionTrigger className="font-medium hover:no-underline">
-                                      Indikator Sasaran
+                                      {sasaran.description}
                                     </AccordionTrigger>
                                     <AccordionContent className="pt-4">
                                       <div className="pb-2">
