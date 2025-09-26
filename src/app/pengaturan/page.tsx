@@ -120,6 +120,16 @@ export default function PengaturanPage() {
                 {errors.appDescription && <p className="text-sm text-destructive">{errors.appDescription.message}</p>}
               </div>
 
+               <div className="space-y-2">
+                <Label htmlFor="runningText">Teks Berjalan (Opsional)</Label>
+                <Controller
+                  name="runningText"
+                  control={control}
+                  render={({ field }) => <Input id="runningText" {...field} placeholder="Info terbaru: Selamat datang di aplikasi kami!" />}
+                />
+                <p className="text-xs text-muted-foreground">Teks ini akan ditampilkan berjalan di halaman utama jika diisi.</p>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="footerText">Teks Footer</Label>
                 <Controller
@@ -141,3 +151,5 @@ export default function PengaturanPage() {
     </div>
   );
 }
+
+    

@@ -34,5 +34,8 @@ export interface AppSettings {
   publicPageTitle: string;
   appDescription: string;
   dinasName: string;
+  runningText?: string;
   footerText: string;
 }
+
+    

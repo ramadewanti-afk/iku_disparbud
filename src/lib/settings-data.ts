@@ -7,6 +7,7 @@ export const initialSettings: AppSettings = {
   publicPageTitle: 'Dashboard Publik Kinerja Strategis',
   appDescription: 'Selamat datang di dasbor publik IKU Visioner. Halaman ini menyajikan ringkasan transparan dari Indikator Kinerja Utama (IKU) dan progres capaiannya. Data yang ditampilkan di sini adalah data simulasi yang dikelola oleh administrator melalui dasbor internal.',
   dinasName: 'Dinas Pariwisata dan Kebudayaan Kabupaten Kebumen',
+  runningText: 'Selamat datang di Dasbor Publik Kinerja Strategis! Data yang ditampilkan adalah hasil simulasi dan dapat diubah melalui panel admin.',
   footerText: 'Dibangun dengan Firebase Studio.',
 };
 
@@ -43,3 +44,5 @@ export const saveSettings = (settings: AppSettings) => {
         }
     }
 };
+
+    

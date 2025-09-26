@@ -23,6 +23,7 @@ import { useAuth } from "@/context/auth-context";
 import { getSettings } from "@/lib/settings-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { RunningText } from "@/components/ui/running-text";
 
 export default function PublicDashboardPage() {
   const [data, setData] = useState<IKUData[]>([]);
@@ -108,7 +109,7 @@ export default function PublicDashboardPage() {
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
          <div className="container flex h-16 items-center justify-between px-4 md:px-8">
             <div className="flex gap-4 items-center">
-                <DynamicAppLogo logoUrl={settings.logoUrl} className="h-8 w-8 text-primary" />
+                <DynamicAppLogo logoUrl={settings.logoUrl} className="h-8 w-8" />
                 <h1 className="text-2xl font-bold font-headline text-foreground">
                     {settings.appName}
                 </h1>
@@ -127,19 +128,26 @@ export default function PublicDashboardPage() {
                 </CardContent>
             </CardHeader>
             <CardContent>
-                <div className="w-full max-w-xs space-y-2">
-                    <Label htmlFor="urusan-filter">Filter Berdasarkan Urusan</Label>
-                    <Select value={selectedUrusan} onValueChange={setSelectedUrusan}>
-                        <SelectTrigger id="urusan-filter">
-                            <SelectValue placeholder="Pilih Urusan" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Semua Urusan</SelectItem>
-                            {urusanList.map(urusan => (
-                                <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+               <div className="flex flex-col md:flex-row gap-4 items-start md:items-end">
+                    <div className="w-full max-w-xs space-y-2">
+                        <Label htmlFor="urusan-filter">Filter Berdasarkan Urusan</Label>
+                        <Select value={selectedUrusan} onValueChange={setSelectedUrusan}>
+                            <SelectTrigger id="urusan-filter">
+                                <SelectValue placeholder="Pilih Urusan" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Semua Urusan</SelectItem>
+                                {urusanList.map(urusan => (
+                                    <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    {settings.runningText && (
+                        <div className="flex-1 w-full md:w-auto">
+                             <RunningText text={settings.runningText} />
+                        </div>
+                    )}
                 </div>
             </CardContent>
         </Card>
@@ -251,3 +259,5 @@ export default function PublicDashboardPage() {
     </div>
   );
 }
+
+    
