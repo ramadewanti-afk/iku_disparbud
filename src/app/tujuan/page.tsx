@@ -61,11 +61,9 @@ const TujuanDialog = ({
   const [open, setOpen] = useState(false);
   const urusanList = getUrusanList();
   
-  const [description, setDescription] = useState(tujuan?.description || "");
-  const [urusan, setUrusan] = useState(tujuan?.urusan || "");
+  const [description, setDescription] = useState("");
+  const [urusan, setUrusan] = useState("");
 
-  // This effect will run when the dialog opens, to reset the state based on the props.
-  // It's important for the "Edit" case. For "Add", 'tujuan' is undefined.
   useEffect(() => {
     if (open) {
       setDescription(tujuan?.description || "");
