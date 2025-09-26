@@ -22,6 +22,7 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { sasaranData, tujuanData } from "@/lib/data";
+import { urusanList } from "@/lib/urusan-data";
 
 const ikuSchema = z.object({
   level: z.enum(["tujuan", "sasaran"]),
@@ -30,7 +31,7 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
-  urusan: z.enum(["Pariwisata", "Kebudayaan"]),
+  urusan: z.string({ required_error: "Urusan diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
@@ -172,8 +173,9 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                   <SelectValue placeholder="Pilih Urusan" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="Pariwisata">Pariwisata</SelectItem>
-                                  <SelectItem value="Kebudayaan">Kebudayaan</SelectItem>
+                                  {urusanList.map(urusan => (
+                                    <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                                  ))}
                                 </SelectContent>
                               </Select>
                             )}

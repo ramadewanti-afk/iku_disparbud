@@ -29,6 +29,7 @@ import { SidebarTrigger } from "../ui/sidebar";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { sasaranData, tujuanData } from "@/lib/data";
+import { urusanList } from "@/lib/urusan-data";
 
 const ikuSchema = z.object({
   level: z.enum(["tujuan", "sasaran"], { required_error: "Level diperlukan" }),
@@ -37,7 +38,7 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
-  urusan: z.enum(["Pariwisata", "Kebudayaan"], { required_error: "Urusan diperlukan" }),
+  urusan: z.string({ required_error: "Urusan diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
   targets: z.array(z.object({
     year: z.number(),
@@ -66,7 +67,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
       unit: "",
       dataSource: "",
       formula: "",
-      urusan: "Pariwisata",
+      urusan: urusanList[0],
       startYear: currentYear,
       targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     },
@@ -104,7 +105,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
         unit: "",
         dataSource: "",
         formula: "",
-        urusan: "Pariwisata",
+        urusan: urusanList[0],
         startYear: currentYear,
         targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     });
@@ -219,8 +220,9 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                           <SelectValue placeholder="Pilih Urusan" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Pariwisata">Pariwisata</SelectItem>
-                          <SelectItem value="Kebudayaan">Kebudayaan</SelectItem>
+                          {urusanList.map(urusan => (
+                            <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     )}

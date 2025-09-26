@@ -13,6 +13,7 @@ import { Header } from "@/components/dashboard/header";
 import { IkuCard } from "@/components/dashboard/iku-card";
 import { initialIkuDataList, sasaranData, tujuanData } from "@/lib/data";
 import type { IKUData } from "@/lib/types";
+import { urusanList } from "@/lib/urusan-data";
 
 export default function IndikatorPage() {
   const [role, setRole] = useState<"admin" | "user">("user");
@@ -34,8 +35,6 @@ export default function IndikatorPage() {
   const deleteIku = (id: string) => {
     setData((prev) => prev.filter((iku) => iku.id !== id));
   };
-
-  const urusanList = ["Pariwisata", "Kebudayaan"];
 
   return (
     <div className="flex flex-col h-full">

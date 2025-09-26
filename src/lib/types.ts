@@ -7,7 +7,7 @@ export type IKUData = {
   unit: string;
   dataSource: string;
   formula: string;
-  urusan: 'Pariwisata' | 'Kebudayaan';
+  urusan: string;
   targets: { year: number; value: number | null }[];
   achievements: { year: number; value: number | null }[];
 };
