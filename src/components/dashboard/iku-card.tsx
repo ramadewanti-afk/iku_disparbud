@@ -220,7 +220,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                     type="number"
                                     placeholder="e.g. 2025"
                                     {...field}
-                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear())}
+                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear()))}
                                     className="col-span-1"
                                 />
                             )}
@@ -403,5 +403,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </>
     );
 }
-
-    
