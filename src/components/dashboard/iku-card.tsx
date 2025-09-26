@@ -1,3 +1,4 @@
+
 "use client";
 import React, { useMemo, useState, useTransition } from "react";
 import { Bar, BarChart, Line, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, ComposedChart, ReferenceLine } from "recharts";
@@ -368,7 +369,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                     <div className="flex justify-between items-start gap-2">
                         <div className="flex-1 space-y-1">
                             <CardDescription>{iku.strategicGoal}</CardDescription>
-                            <CardDescription>Indikator Sasaran</CardDescription>
+                            <CardDescription>Indikator Kinerja Utama (IKU)</CardDescription>
                             <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                         </div>
                         {isAdmin && (

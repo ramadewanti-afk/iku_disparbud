@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -62,12 +63,20 @@ export default function IndikatorPage() {
                       {tujuan.description}
                     </AccordionTrigger>
                     <AccordionContent className="pt-2">
+                      <div className="pl-4 pb-4">
+                        <h4 className="text-sm font-semibold text-muted-foreground mb-2">Indikator Tujuan</h4>
+                        <ul className="list-disc pl-5 space-y-1 text-sm">
+                          {tujuan.indicators.map((indicator, index) => (
+                            <li key={index}>{indicator}</li>
+                          ))}
+                        </ul>
+                      </div>
                       <Accordion type="multiple" className="w-full space-y-2">
                         {sasaranData
                           .filter((s) => s.tujuanId === tujuan.id)
                           .map((sasaran) => {
                             const ikusForSasaran = data.filter(
-                              (d) => d.strategicGoal === sasaran.description
+                              (d) => d.strategicGoal === sasaran.description && d.urusan === urusan
                             );
                             if (ikusForSasaran.length === 0) return null;
                             return (
@@ -76,6 +85,17 @@ export default function IndikatorPage() {
                                   {sasaran.description}
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-4">
+                                   <div className="pl-4 pb-4">
+                                    <h4 className="text-sm font-semibold text-muted-foreground mb-2">Indikator Kinerja Sasaran (IKS)</h4>
+                                    <ul className="list-disc pl-5 space-y-1 text-sm">
+                                      {sasaran.indicators.map((indicator, index) => (
+                                        <li key={index}>{indicator}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                  <div className="pl-4 pb-2">
+                                     <h4 className="text-sm font-semibold text-muted-foreground mb-2">Indikator Kinerja Utama (IKU)</h4>
+                                  </div>
                                   <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                                     {ikusForSasaran.map((iku) => (
                                       <IkuCard
@@ -103,3 +123,4 @@ export default function IndikatorPage() {
     </div>
   );
 }
+
