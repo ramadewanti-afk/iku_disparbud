@@ -151,9 +151,12 @@ export default function IndikatorPage() {
                                 return (
                                   <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
                                     <AccordionTrigger className="font-medium hover:no-underline">
-                                      {sasaran.description}
+                                      Indikator Kinerja Utama (IKU) Sasaran
                                     </AccordionTrigger>
                                     <AccordionContent className="pt-4 space-y-6">
+                                      <div className="font-semibold text-foreground mb-4">
+                                        {sasaran.description}
+                                      </div>
                                       {ikusForSasaran.map((iku) => (
                                         <IkuCard
                                           key={iku.id}
