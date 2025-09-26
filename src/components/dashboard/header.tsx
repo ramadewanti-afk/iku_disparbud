@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FileDown, PlusCircle, User, Shield } from "lucide-react";
+import { FileDown, PlusCircle } from "lucide-react";
 import { SidebarTrigger } from "../ui/sidebar";
 import type { IKUData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
@@ -50,12 +50,11 @@ const ikuSchema = z.object({
 type IkuFormValues = z.infer<typeof ikuSchema>;
 
 interface HeaderProps {
-  role: "admin" | "user";
-  setRole: (role: "admin" | "user") => void;
+  isAdmin: boolean;
   addIku: (newIku: IKUData) => void;
 }
 
-export function Header({ role, setRole, addIku }: HeaderProps) {
+export function Header({ isAdmin, addIku }: HeaderProps) {
   const [open, setOpen] = React.useState(false);
   const currentYear = new Date().getFullYear();
 
@@ -126,22 +125,12 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
         </p>
       </div>
       <div className="flex items-center gap-4">
-        {/* <Select value={role} onValueChange={(value: "admin" | "user") => setRole(value)}>
-          <SelectTrigger className="w-[140px]">
-            <SelectValue placeholder="Pilih Peran" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="user"><div className="flex items-center gap-2"><User/> User</div></SelectItem>
-            <SelectItem value="admin"><div className="flex items-center gap-2"><Shield/> Admin</div></SelectItem>
-          </SelectContent>
-        </Select> */}
-
         <Button variant="outline" disabled>
           <FileDown />
           Export
         </Button>
 
-        {role === "admin" && (
+        {isAdmin && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button>

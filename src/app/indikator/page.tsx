@@ -14,9 +14,10 @@ import { IkuCard } from "@/components/dashboard/iku-card";
 import { initialIkuDataList, sasaranData, tujuanData } from "@/lib/data";
 import type { IKUData } from "@/lib/types";
 import { urusanList } from "@/lib/urusan-data";
+import { useAuth } from "@/context/auth-context";
 
 export default function IndikatorPage() {
-  const [role, setRole] = useState<"admin" | "user">("admin");
+  const { user } = useAuth();
   const [data, setData] = useState<IKUData[]>(initialIkuDataList);
 
   const addIku = (newIku: IKUData) => {
@@ -35,10 +36,12 @@ export default function IndikatorPage() {
   const deleteIku = (id: string) => {
     setData((prev) => prev.filter((iku) => iku.id !== id));
   };
+  
+  const isAdmin = user?.role === "admin";
 
   return (
     <div className="flex flex-col h-full">
-      <Header role={role} setRole={setRole} addIku={addIku} />
+      <Header isAdmin={isAdmin} addIku={addIku} />
       <main className="flex-1 space-y-6 p-4 md:p-8 pt-6 overflow-y-auto">
         {urusanList.map((urusan) => (
           <Card key={urusan}>
@@ -75,7 +78,7 @@ export default function IndikatorPage() {
                                     <IkuCard
                                       key={iku.id}
                                       iku={iku}
-                                      isAdmin={role === "admin"}
+                                      isAdmin={isAdmin}
                                       onUpdate={updateIku}
                                       onDelete={deleteIku}
                                     />
@@ -115,7 +118,7 @@ export default function IndikatorPage() {
                                           <IkuCard
                                             key={iku.id}
                                             iku={iku}
-                                            isAdmin={role === "admin"}
+                                            isAdmin={isAdmin}
                                             onUpdate={updateIku}
                                             onDelete={deleteIku}
                                           />

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crosshair, Goal, LayoutDashboard, ListChecks } from "lucide-react";
+import { Crosshair, Goal, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
 
 import {
   SidebarProvider,
@@ -13,11 +13,17 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarFooter,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { AppLogo } from "@/components/icons";
+import { useAuth } from "@/context/auth-context";
+import { Button } from "../ui/button";
+import { Avatar, AvatarFallback } from "../ui/avatar";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
+    const { user, logout } = useAuth();
 
     const menuItems = [
         { href: "/dashboard", icon: <LayoutDashboard />, label: "Dashboard" },
@@ -25,6 +31,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/tujuan", icon: <Goal />, label: "Tujuan" },
         { href: "/sasaran", icon: <Crosshair />, label: "Sasaran" },
     ];
+
+    if (!user) {
+        return <>{children}</>;
+    }
 
     return (
         <SidebarProvider>
@@ -53,6 +63,23 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         ))}
                     </SidebarMenu>
                 </SidebarContent>
+                <SidebarFooter className="p-2">
+                    <SidebarSeparator />
+                    <div className="flex items-center gap-3 p-2">
+                        <Avatar className="h-9 w-9">
+                            <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">
+                                {user.username.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                            <span className="text-sm font-medium text-sidebar-foreground">{user.username}</span>
+                            <span className="text-xs text-muted-foreground">{user.role}</span>
+                        </div>
+                        <Button variant="ghost" size="icon" className="ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent" onClick={logout}>
+                            <LogOut className="h-5 w-5" />
+                        </Button>
+                    </div>
+                </SidebarFooter>
             </Sidebar>
             <SidebarInset>
                 {children}
