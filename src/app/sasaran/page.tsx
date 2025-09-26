@@ -1,13 +1,13 @@
+
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useForm, Controller } from "react-hook-form";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription
 } from "@/components/ui/card";
 import {
   Table,
@@ -48,6 +48,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { SasaranData, TujuanData } from "@/lib/types";
 import { getSasaranData, initialSasaranData } from '@/lib/sasaran-data';
 import { getTujuanData } from '@/lib/tujuan-data';
+import { getUrusanList } from '@/lib/urusan-data';
 
 type SasaranFormValues = Omit<SasaranData, 'id'>;
 
@@ -55,20 +56,17 @@ const SasaranDialog = ({
   sasaran,
   onSave,
   children,
-  tujuanList,
+  filteredTujuanList,
+  defaultTujuanId,
 }: {
   sasaran?: SasaranData;
   onSave: (data: SasaranFormValues) => void;
   children: React.ReactNode;
-  tujuanList: TujuanData[];
+  filteredTujuanList: TujuanData[];
+  defaultTujuanId?: string;
 }) => {
   const [open, setOpen] = useState(false);
-  const { control, handleSubmit, reset, formState: { errors } } = useForm<SasaranFormValues>({
-    defaultValues: {
-      tujuanId: "",
-      description: "",
-    },
-  });
+  const { control, handleSubmit, reset, formState: { errors } } = useForm<SasaranFormValues>();
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
@@ -80,7 +78,7 @@ const SasaranDialog = ({
         });
       } else {
         reset({
-          tujuanId: tujuanList.length > 0 ? tujuanList[0].id : "",
+          tujuanId: defaultTujuanId || (filteredTujuanList.length > 0 ? filteredTujuanList[0].id : ""),
           description: "",
         });
       }
@@ -115,7 +113,7 @@ const SasaranDialog = ({
                       <SelectValue placeholder="Pilih Tujuan" />
                     </SelectTrigger>
                     <SelectContent>
-                      {tujuanList.map(tujuan => (
+                      {filteredTujuanList.map(tujuan => (
                         <SelectItem key={tujuan.id} value={tujuan.id}>{tujuan.description}</SelectItem>
                       ))}
                     </SelectContent>
@@ -161,6 +159,7 @@ export default function SasaranPage() {
     const { toast } = useToast();
     const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
     const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
+    const [urusanList, setUrusanList] = useState<string[]>([]);
     const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
@@ -169,10 +168,12 @@ export default function SasaranPage() {
             const storedSasaran = localStorage.getItem('sasaranData');
             setSasaranList(storedSasaran ? JSON.parse(storedSasaran) : initialSasaranData);
             setTujuanList(getTujuanData());
+            setUrusanList(getUrusanList());
         } catch (error) {
             console.error("Failed to access localStorage", error);
             setSasaranList(initialSasaranData);
             setTujuanList(getTujuanData());
+            setUrusanList(getUrusanList());
         }
     }, []);
 
@@ -226,6 +227,20 @@ export default function SasaranPage() {
         });
     };
 
+    const groupedSasaran = useMemo(() => {
+        return urusanList.map(urusan => {
+            const tujuanInUrusan = tujuanList.filter(t => t.urusan === urusan);
+            const tujuanIds = tujuanInUrusan.map(t => t.id);
+            const sasaranInUrusan = sasaranList.filter(s => tujuanIds.includes(s.tujuanId));
+            return {
+                urusan,
+                tujuanList: tujuanInUrusan,
+                sasaranList: sasaranInUrusan,
+                hasContent: sasaranInUrusan.length > 0
+            };
+        }).filter(group => group.hasContent || isAdmin);
+    }, [urusanList, tujuanList, sasaranList, isAdmin]);
+
     if (!isClient) {
         return null;
     }
@@ -234,78 +249,98 @@ export default function SasaranPage() {
         <div className="flex flex-col h-full">
             <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
                 <div className="flex-1">
-                    <h1 className="text-2xl font-bold font-headline">Sasaran</h1>
+                    <h1 className="text-2xl font-bold font-headline">Sasaran Strategis</h1>
                 </div>
-                 {isAdmin && (
-                    <SasaranDialog onSave={handleAddSasaran} tujuanList={tujuanList}>
-                        <Button>
-                            <PlusCircle />
-                            Tambah Sasaran
-                        </Button>
-                    </SasaranDialog>
-                )}
             </header>
-            <main className="flex-1 p-4 md:p-8">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Sasaran Strategis</CardTitle>
-                         <CardDescription>
-                            Berikut adalah daftar sasaran strategis. Anda dapat menambah, mengubah, atau menghapus data.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-1/3">Tujuan</TableHead>
-                                    <TableHead className="w-2/3">Sasaran</TableHead>
-                                    {isAdmin && <TableHead className="text-right w-[150px]">Aksi</TableHead>}
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {sasaranList.map((sasaran) => (
-                                    <TableRow key={sasaran.id}>
-                                        <TableCell className="font-medium align-top">{getTujuanDescription(sasaran.tujuanId)}</TableCell>
-                                        <TableCell className="align-top">{sasaran.description}</TableCell>
-                                         {isAdmin && (
-                                            <TableCell className="text-right">
-                                                <div className="flex justify-end gap-2">
-                                                    <SasaranDialog sasaran={sasaran} onSave={(data) => handleUpdateSasaran(sasaran.id, data)} tujuanList={tujuanList}>
-                                                        <Button variant="ghost" size="icon">
-                                                            <Edit className="h-4 w-4" />
-                                                        </Button>
-                                                    </SasaranDialog>
-                                                    <AlertDialog>
-                                                        <AlertDialogTrigger asChild>
-                                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
-                                                        </AlertDialogTrigger>
-                                                        <AlertDialogContent>
-                                                            <AlertDialogHeader>
-                                                                <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
-                                                                <AlertDialogDescription>
-                                                                    Tindakan ini tidak dapat dibatalkan. Ini akan menghapus sasaran secara permanen.
-                                                                    <br /><br />
-                                                                    <strong>Sasaran:</strong> {sasaran.description}
-                                                                </AlertDialogDescription>
-                                                            </AlertDialogHeader>
-                                                            <AlertDialogFooter>
-                                                                <AlertDialogCancel>Batal</AlertDialogCancel>
-                                                                <AlertDialogAction onClick={() => handleDeleteSasaran(sasaran.id)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
-                                                            </AlertDialogFooter>
-                                                        </AlertDialogContent>
-                                                    </AlertDialog>
-                                                </div>
-                                            </TableCell>
-                                        )}
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
+            <main className="flex-1 p-4 md:p-8 space-y-6">
+                {groupedSasaran.map(group => (
+                    <Card key={group.urusan}>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <div className="space-y-1">
+                                <CardTitle>{`Urusan ${group.urusan}`}</CardTitle>
+                            </div>
+                            {isAdmin && (
+                                <SasaranDialog 
+                                    onSave={handleAddSasaran} 
+                                    filteredTujuanList={group.tujuanList}
+                                    defaultTujuanId={group.tujuanList[0]?.id}
+                                >
+                                    <Button size="sm">
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Tambah Sasaran
+                                    </Button>
+                                </SasaranDialog>
+                            )}
+                        </CardHeader>
+                        <CardContent>
+                             {group.sasaranList.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">Belum ada sasaran untuk urusan ini.</p>
+                             ) : (
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead className="w-1/3">Tujuan</TableHead>
+                                            <TableHead className="w-2/3">Sasaran</TableHead>
+                                            {isAdmin && <TableHead className="text-right w-[150px]">Aksi</TableHead>}
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {group.sasaranList.map((sasaran) => (
+                                            <TableRow key={sasaran.id}>
+                                                <TableCell className="font-medium align-top">{getTujuanDescription(sasaran.tujuanId)}</TableCell>
+                                                <TableCell className="align-top">{sasaran.description}</TableCell>
+                                                {isAdmin && (
+                                                    <TableCell className="text-right">
+                                                        <div className="flex justify-end gap-2">
+                                                            <SasaranDialog sasaran={sasaran} onSave={(data) => handleUpdateSasaran(sasaran.id, data)} filteredTujuanList={group.tujuanList}>
+                                                                <Button variant="ghost" size="icon">
+                                                                    <Edit className="h-4 w-4" />
+                                                                </Button>
+                                                            </SasaranDialog>
+                                                            <AlertDialog>
+                                                                <AlertDialogTrigger asChild>
+                                                                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                                        <Trash2 className="h-4 w-4" />
+                                                                    </Button>
+                                                                </AlertDialogTrigger>
+                                                                <AlertDialogContent>
+                                                                    <AlertDialogHeader>
+                                                                        <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
+                                                                        <AlertDialogDescription>
+                                                                            Tindakan ini tidak dapat dibatalkan. Ini akan menghapus sasaran secara permanen.
+                                                                            <br /><br />
+                                                                            <strong>Sasaran:</strong> {sasaran.description}
+                                                                        </AlertDialogDescription>
+                                                                    </AlertDialogHeader>
+                                                                    <AlertDialogFooter>
+                                                                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                                                                        <AlertDialogAction onClick={() => handleDeleteSasaran(sasaran.id)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
+                                                                    </AlertDialogFooter>
+                                                                </AlertDialogContent>
+                                                            </AlertDialog>
+                                                        </div>
+                                                    </TableCell>
+                                                )}
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                             )}
+                        </CardContent>
+                    </Card>
+                ))}
+                {groupedSasaran.length === 0 && (
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Belum Ada Data</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground">Silakan tambahkan 'Urusan' dan 'Tujuan' terlebih dahulu sebelum menambahkan sasaran.</p>
+                        </CardContent>
+                    </Card>
+                )}
             </main>
         </div>
     );
 }
+
