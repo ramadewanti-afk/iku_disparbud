@@ -619,7 +619,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
             <CardHeader>
                 <div className="flex justify-between items-start gap-2">
                     <div className="flex-1 space-y-1">
-                         {pageType === 'indikator' && parentDescription && (
+                         {parentDescription && (
                             <CardDescription className="font-semibold text-muted-foreground">
                                 {parentDescription}
                             </CardDescription>
@@ -670,5 +670,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
 
     
