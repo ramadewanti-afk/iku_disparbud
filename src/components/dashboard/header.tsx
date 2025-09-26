@@ -1,0 +1,179 @@
+"use client";
+import React from "react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FileDown, PlusCircle, User, Shield } from "lucide-react";
+import { SidebarTrigger } from "../ui/sidebar";
+import type { IKUData } from "@/lib/types";
+
+const ikuSchema = z.object({
+  strategicGoal: z.string().min(1, "Sasaran strategis diperlukan"),
+  indicator: z.string().min(1, "Indikator diperlukan"),
+  unit: z.string().min(1, "Satuan diperlukan"),
+  targets: z.array(z.object({
+    year: z.number(),
+    value: z.number().nullable(),
+  })).min(5),
+});
+
+type IkuFormValues = z.infer<typeof ikuSchema>;
+
+interface HeaderProps {
+  role: "admin" | "user";
+  setRole: (role: "admin" | "user") => void;
+  addIku: (newIku: IKUData) => void;
+}
+
+export function Header({ role, setRole, addIku }: HeaderProps) {
+  const [open, setOpen] = React.useState(false);
+
+  const form = useForm<IkuFormValues>({
+    resolver: zodResolver(ikuSchema),
+    defaultValues: {
+      strategicGoal: "",
+      indicator: "",
+      unit: "",
+      targets: [
+        { year: 2025, value: null },
+        { year: 2026, value: null },
+        { year: 2027, value: null },
+        { year: 2028, value: null },
+        { year: 2029, value: null },
+      ],
+    },
+  });
+
+  const onSubmit = (values: IkuFormValues) => {
+    const newIku: Omit<IKUData, "id"> = {
+      ...values,
+      achievements: [
+        { year: 2025, value: null },
+        { year: 2026, value: null },
+        { year: 2027, value: null },
+        { year: 2028, value: null },
+        { year: 2029, value: null },
+      ],
+    };
+    addIku(newIku as IKUData);
+    form.reset();
+    setOpen(false);
+  };
+
+  return (
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
+      <SidebarTrigger className="md:hidden"/>
+      <div className="flex-1">
+        <h1 className="text-2xl font-bold font-headline">Dashboard Kinerja</h1>
+        <p className="text-muted-foreground">
+          Dinas Pariwisata dan Kebudayaan Kabupaten Kebumen
+        </p>
+      </div>
+      <div className="flex items-center gap-4">
+        <Select value={role} onValueChange={(value: "admin" | "user") => setRole(value)}>
+          <SelectTrigger className="w-[140px]">
+            <SelectValue placeholder="Pilih Peran" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="user"><div className="flex items-center gap-2"><User/> User</div></SelectItem>
+            <SelectItem value="admin"><div className="flex items-center gap-2"><Shield/> Admin</div></SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Button variant="outline" disabled>
+          <FileDown />
+          Export
+        </Button>
+
+        {role === "admin" && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <PlusCircle />
+                Tambah IKU
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[625px]">
+              <DialogHeader>
+                <DialogTitle>Tambah Indikator Kinerja Utama</DialogTitle>
+                <DialogDescription>
+                  Isi detail IKU dan target tahunan dari 2025 hingga 2029.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="strategicGoal" className="text-right">Sasaran</Label>
+                  <Input id="strategicGoal" {...form.register("strategicGoal")} className="col-span-3" />
+                </div>
+                {form.formState.errors.strategicGoal && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.strategicGoal.message}</p>}
+                
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="indicator" className="text-right">Indikator</Label>
+                  <Input id="indicator" {...form.register("indicator")} className="col-span-3" />
+                </div>
+                {form.formState.errors.indicator && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.indicator.message}</p>}
+
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="unit" className="text-right">Satuan</Label>
+                  <Input id="unit" {...form.register("unit")} className="col-span-3" />
+                </div>
+                {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
+                
+                <div className="col-span-4 mt-4">
+                  <Label>Target Tahunan</Label>
+                  <div className="grid grid-cols-5 gap-2 mt-2">
+                    {form.getValues('targets').map((_, index) => (
+                      <div key={index}>
+                        <Label htmlFor={`target-${2025+index}`}>{2025 + index}</Label>
+                        <Controller
+                            control={form.control}
+                            name={`targets.${index}.value`}
+                            render={({ field }) => (
+                                <Input
+                                    id={`target-${2025+index}`}
+                                    type="number"
+                                    placeholder="0"
+                                    value={field.value === null ? '' : field.value}
+                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                />
+                            )}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="secondary">Batal</Button>
+                  </DialogClose>
+                  <Button type="submit">Simpan</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+    </header>
+  );
+}
