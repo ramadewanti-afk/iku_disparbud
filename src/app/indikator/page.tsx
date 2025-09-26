@@ -17,6 +17,7 @@ import { getUrusanList } from "@/lib/urusan-data";
 import { useAuth } from "@/context/auth-context";
 import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
+import { CardDescription } from "@/components/ui/card";
 
 export default function IndikatorPage() {
   const { user } = useAuth();
@@ -29,21 +30,14 @@ export default function IndikatorPage() {
   // Load initial data from localStorage
   useEffect(() => {
     setIsClient(true);
-    let storedIkuData: IKUData[] | null = null;
     try {
       const storedIku = localStorage.getItem('ikuData');
-      if (storedIku) {
-        storedIkuData = JSON.parse(storedIku);
-      } else {
-        localStorage.setItem('ikuData', JSON.stringify(initialIkuDataList));
-        storedIkuData = initialIkuDataList;
-      }
+      setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
       
       const storedUrusan = getUrusanList();
       const storedTujuan = getTujuanData();
       const storedSasaran = getSasaranData();
       
-      setData(storedIkuData || initialIkuDataList);
       setUrusanList(storedUrusan);
       setTujuanList(storedTujuan);
       setSasaranList(storedSasaran);
@@ -115,14 +109,17 @@ export default function IndikatorPage() {
                         sasaranForTujuan.some(s => s.id === d.parentId)
                     );
 
-                    if (ikusForTujuan.length === 0 && !ikusForAnySasaranInTujuan) {
+                    if (ikusForTujuan.length === 0 && sasaranForTujuan.length === 0) {
                       return null;
                     }
                     
                     return (
                       <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
                         <AccordionTrigger className="text-lg font-semibold hover:no-underline">
-                          Indikator Kinerja Utama (IKU) Tujuan
+                           <div className="flex flex-col text-left">
+                                <span>{tujuan.description}</span>
+                                <span className="text-sm font-normal text-muted-foreground">Indikator Kinerja Utama (IKU) Tujuan</span>
+                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
                           {ikusForTujuan.length > 0 && (
