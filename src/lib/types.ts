@@ -1,3 +1,4 @@
+
 export type IKUData = {
   id: string;
   level: 'tujuan' | 'sasaran';
@@ -29,6 +30,7 @@ export type SasaranData = {
 
 export interface AppSettings {
   appName: string;
+  logoUrl?: string | null;
   appDescription: string;
   dinasName: string;
   footerText: string;

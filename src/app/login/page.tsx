@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { AppLogo } from '@/components/icons';
+import { DynamicAppLogo } from '@/components/icons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getSettings } from '@/lib/settings-data';
 import type { AppSettings } from '@/lib/types';
@@ -47,7 +47,7 @@ export default function LoginPage() {
         <CardHeader className="text-center">
             <div className="flex justify-center items-center gap-2 mb-4">
                 <div className="p-2 bg-primary rounded-lg">
-                    <AppLogo className="h-7 w-7 text-primary-foreground" />
+                    <DynamicAppLogo logoUrl={settings.logoUrl} className="h-7 w-7 text-primary-foreground" />
                 </div>
                  <h1 className="text-3xl font-bold font-headline text-foreground">
                     {settings.appName}

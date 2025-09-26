@@ -41,7 +41,7 @@ export default function PengaturanPage() {
     reset(data); // reset form to the new values to make isDirty false
     toast({
       title: "Sukses",
-      description: "Pengaturan berhasil disimpan.",
+      description: "Pengaturan berhasil disimpan. Mungkin diperlukan refresh halaman untuk melihat semua perubahan.",
     });
   };
   
@@ -61,7 +61,7 @@ export default function PengaturanPage() {
           <CardHeader>
             <CardTitle>Kustomisasi Tampilan dan Teks</CardTitle>
             <CardDescription>
-              Ubah teks dan judul yang ditampilkan di halaman utama dan bagian lain aplikasi.
+              Ubah teks, judul, dan logo yang ditampilkan di halaman utama dan bagian lain aplikasi.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -75,6 +75,16 @@ export default function PengaturanPage() {
                   render={({ field }) => <Input id="appName" {...field} />}
                 />
                 {errors.appName && <p className="text-sm text-destructive">{errors.appName.message}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="logoUrl">URL Logo</Label>
+                <Controller
+                  name="logoUrl"
+                  control={control}
+                  render={({ field }) => <Input id="logoUrl" {...field} placeholder="https://example.com/logo.png" />}
+                />
+                <p className="text-xs text-muted-foreground">Kosongkan untuk menggunakan logo default. Pastikan URL dapat diakses publik.</p>
               </div>
 
               <div className="space-y-2">

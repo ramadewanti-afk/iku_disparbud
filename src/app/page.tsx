@@ -17,7 +17,7 @@ import { getUrusanList } from "@/lib/urusan-data";
 import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { Button } from "@/components/ui/button";
-import { AppLogo } from "@/components/icons";
+import { DynamicAppLogo } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { getSettings } from "@/lib/settings-data";
@@ -79,7 +79,7 @@ export default function PublicDashboardPage() {
             <header className="sticky top-0 z-40 w-full border-b bg-background">
                  <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
                     <div className="flex gap-4 items-center">
-                        <AppLogo className="h-7 w-7 text-primary" />
+                        <DynamicAppLogo className="h-7 w-7 text-primary" />
                         <h1 className="text-xl font-bold font-headline">IKU Visioner</h1>
                     </div>
                  </div>
@@ -109,7 +109,7 @@ export default function PublicDashboardPage() {
          <div className="container flex h-16 items-center justify-between px-4 md:px-8">
             <div className="flex gap-4 items-center">
                 <div className="p-1.5 bg-primary rounded-lg">
-                    <AppLogo className="h-6 w-6 text-primary-foreground" />
+                    <DynamicAppLogo logoUrl={settings.logoUrl} className="h-6 w-6 text-primary-foreground" />
                 </div>
                 <h1 className="text-2xl font-bold font-headline text-foreground">
                     {settings.appName}

@@ -1,6 +1,8 @@
-import { cn } from "@/lib/utils";
 
-export function AppLogo({ className }: { className?: string }) {
+import { cn } from "@/lib/utils";
+import Image from "next/image";
+
+function AppLogo({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -36,4 +38,22 @@ export function AppLogo({ className }: { className?: string }) {
       />
     </svg>
   );
+}
+
+
+export function DynamicAppLogo({ className, logoUrl }: { className?: string, logoUrl?: string | null }) {
+  if (logoUrl) {
+    return (
+      <div className={cn("relative", className)}>
+        <Image
+          src={logoUrl}
+          alt="App Logo"
+          fill
+          className="object-contain"
+        />
+      </div>
+    );
+  }
+
+  return <AppLogo className={className} />;
 }

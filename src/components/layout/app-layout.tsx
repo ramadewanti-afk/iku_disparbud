@@ -19,7 +19,7 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { AppLogo } from "@/components/icons";
+import { DynamicAppLogo } from "@/components/icons";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback } from "../ui/avatar";
@@ -79,7 +79,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <SidebarHeader>
                     <div className="flex items-center gap-2 p-2">
                         <div className="p-1.5 bg-sidebar-primary rounded-lg">
-                            <AppLogo className="h-6 w-6 text-sidebar-primary-foreground" />
+                            <DynamicAppLogo logoUrl={settings.logoUrl} className="h-6 w-6 text-sidebar-primary-foreground" />
                         </div>
                         <h1 className="text-xl font-bold font-headline text-sidebar-foreground">
                             {settings.appName}
