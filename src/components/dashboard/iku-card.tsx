@@ -94,7 +94,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="sm:max-w-[625px]">
+            <DialogContent className="sm:max-w-[800px]">
                 <DialogHeader>
                     <DialogTitle>Edit Indikator Kinerja Utama</DialogTitle>
                     <DialogDescription>
@@ -369,7 +369,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                     <div className="flex justify-between items-start gap-2">
                         <div className="flex-1 space-y-1">
                             <CardDescription>{iku.strategicGoal}</CardDescription>
-                            <CardDescription>Indikator Kinerja Utama (IKU)</CardDescription>
+                            <CardDescription className="font-semibold text-muted-foreground">Indikator Kinerja Utama (IKU)</CardDescription>
                             <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                         </div>
                         {isAdmin && (
@@ -434,5 +434,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </>
     );
 }
+
+    
 
     

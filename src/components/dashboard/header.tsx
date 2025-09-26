@@ -135,7 +135,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                 Tambah IKU
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[625px]">
+            <DialogContent className="sm:max-w-[800px]">
               <DialogHeader>
                 <DialogTitle>Tambah Indikator Kinerja Utama</DialogTitle>
                 <DialogDescription>
@@ -250,3 +250,5 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
     </header>
   );
 }
+
+    
