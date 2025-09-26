@@ -626,7 +626,7 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
                          )}
                         <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                          <CardDescription>
-                            <strong>Satuan:</strong> {iku.unit} | <strong>Urusan:</strong> {iku.urusan} | <strong>Penanggung Jawab:</strong> {iku.penanggungJawab} | <strong>Sumber Data:</strong> {iku.dataSource}
+                            <strong>Satuan:</strong> {iku.unit} | <strong>Penanggung Jawab:</strong> {iku.penanggungJawab} | <strong>Sumber Data:</strong> {iku.dataSource}
                          </CardDescription>
                          <CardDescription>
                             <strong>Formulasi/Detail Perhitungan:</strong> {iku.formula}
