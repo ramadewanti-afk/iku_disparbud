@@ -52,7 +52,7 @@ type IkuFormValues = z.infer<typeof ikuSchema>;
 
 interface HeaderProps {
   isAdmin: boolean;
-  addIku: (newIku: IKUData) => void;
+  addIku: (newIku: Omit<IKUData, 'id'>) => void;
 }
 
 export function Header({ isAdmin, addIku }: HeaderProps) {
@@ -72,8 +72,8 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       unit: "",
       dataSource: "",
       formula: "",
-      urusan: urusanList[0],
-      penanggungJawab: bidangList[0],
+      urusan: urusanList.length > 0 ? urusanList[0] : "",
+      penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
       startYear: currentYear,
       targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     },
@@ -101,7 +101,10 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   }, [urusan, level, form]);
 
   const onSubmit = (values: IkuFormValues) => {
-    const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
+    const allSasaran = getSasaranData();
+    const strategicGoal = values.level === 'sasaran' 
+        ? allSasaran.find(s => s.id === values.parentId)?.description 
+        : undefined;
 
     const newIku: Omit<IKUData, "id"> = {
       level: values.level,
@@ -114,9 +117,9 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       urusan: values.urusan,
       penanggungJawab: values.penanggungJawab,
       targets: values.targets,
-      achievements: values.targets.map(t => ({ year: t.year, value: null })), // Keep achievements structure for future use
+      achievements: values.targets.map(t => ({ year: t.year, value: null })),
     };
-    addIku(newIku as IKUData);
+    addIku(newIku);
     form.reset({
         level: "sasaran",
         parentId: "",
@@ -124,8 +127,8 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         unit: "",
         dataSource: "",
         formula: "",
-        urusan: urusanList[0],
-        penanggungJawab: bidangList[0],
+        urusan: urusanList.length > 0 ? urusanList[0] : "",
+        penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
         startYear: currentYear,
         targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null })),
     });

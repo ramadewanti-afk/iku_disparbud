@@ -25,16 +25,13 @@ export default function IndikatorPage() {
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
   const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
 
+  // Load initial data from localStorage
   useEffect(() => {
     setIsClient(true);
     try {
-      const storedData = localStorage.getItem('ikuData');
-      if (storedData) {
-        setData(JSON.parse(storedData));
-      } else {
-        localStorage.setItem('ikuData', JSON.stringify(initialIkuDataList));
-        setData(initialIkuDataList);
-      }
+      const storedIkuData = localStorage.getItem('ikuData');
+      setData(storedIkuData ? JSON.parse(storedIkuData) : initialIkuDataList);
+      
       setUrusanList(getUrusanList());
       setTujuanList(getTujuanData());
       setSasaranList(getSasaranData());
@@ -47,8 +44,9 @@ export default function IndikatorPage() {
     }
   }, []);
   
+  // Save data to localStorage whenever it changes
   useEffect(() => {
-    if (isClient && data.length > 0) {
+    if (isClient) {
       try {
         localStorage.setItem('ikuData', JSON.stringify(data));
       } catch (error) {
@@ -58,7 +56,7 @@ export default function IndikatorPage() {
   }, [data, isClient]);
 
 
-  const addIku = (newIku: IKUData) => {
+  const addIku = (newIku: Omit<IKUData, 'id'>) => {
     setData((prev) => [
       ...prev,
       { ...newIku, id: `iku-${Date.now()}` },
@@ -97,8 +95,15 @@ export default function IndikatorPage() {
                   .map((tujuan) => {
                     const ikusForTujuan = data.filter(d => d.level === 'tujuan' && d.parentId === tujuan.id && d.urusan === urusan);
                     const sasaranForTujuan = sasaranList.filter(s => s.tujuanId === tujuan.id);
-                    const ikusForAnySasaranInTujuan = data.some(d => d.level === 'sasaran' && d.urusan === urusan && sasaranForTujuan.some(s => s.id === d.parentId));
+                    
+                    // Check if there are any IKUs for any of the sasaran under this tujuan
+                    const ikusForAnySasaranInTujuan = data.some(d => 
+                        d.level === 'sasaran' && 
+                        d.urusan === urusan && 
+                        sasaranForTujuan.some(s => s.id === d.parentId)
+                    );
 
+                    // If there are no IKUs for this 'tujuan' and no IKUs for any of its children 'sasaran', don't render this accordion item.
                     if (ikusForTujuan.length === 0 && !ikusForAnySasaranInTujuan) {
                       return null;
                     }

@@ -1,5 +1,9 @@
 import type { IKUData, SasaranData, TujuanData } from './types';
 
+// This file contains the initial "seed" data for the application.
+// On first run, this data is loaded into localStorage.
+// Subsequent runs will load data from localStorage.
+
 export const initialTujuanData: TujuanData[] = [
   {
     id: 'tujuan-01',
@@ -16,22 +20,22 @@ export const initialTujuanData: TujuanData[] = [
 export const initialSasaranData: SasaranData[] = [
     {
         id: 'sasaran-01',
-        tujuanId: 'tujuan-01', // Pariwisata
+        tujuanId: 'tujuan-01', // Pariwisata -> Meningkatnya kualitas...
         description: 'Meningkatnya Kunjungan Wisatawan',
     },
     {
         id: 'sasaran-02',
-        tujuanId: 'tujuan-01', // Pariwisata
+        tujuanId: 'tujuan-01', // Pariwisata -> Meningkatnya kualitas...
         description: 'Meningkatnya kualitas tata kelola destinasi pariwisata',
     },
     {
         id: 'sasaran-03',
-        tujuanId: 'tujuan-01', // Pariwisata
+        tujuanId: 'tujuan-01', // Pariwisata -> Meningkatnya kualitas...
         description: 'Meningkatnya kualitas dan kuantitas ekonomi kreatif',
     },
      {
         id: 'sasaran-04',
-        tujuanId: 'tujuan-02', // Kebudayaan
+        tujuanId: 'tujuan-02', // Kebudayaan -> Meningkatnya pelestarian...
         description: 'Menguatnya Pelestarian dan Kesejahteraan Pelaku Budaya',
     },
 ];
@@ -56,7 +60,7 @@ export const initialIkuDataList: IKUData[] = [
       { year: 2029, value: 5.0 },
     ],
     achievements: [
-      { year: 2025, value: 4.55 },
+      { year: 2025, value: null },
       { year: 2026, value: null },
       { year: 2027, value: null },
       { year: 2028, value: null },
@@ -82,8 +86,8 @@ export const initialIkuDataList: IKUData[] = [
       { year: 2029, value: 1500000 },
     ],
     achievements: [
-      { year: 2025, value: 1050000 },
-      { year: 2026, value: 1080000 },
+      { year: 2025, value: null },
+      { year: 2026, value: null },
       { year: 2027, value: null },
       { year: 2028, value: null },
       { year: 2029, value: null },
@@ -108,34 +112,8 @@ export const initialIkuDataList: IKUData[] = [
       { year: 2029, value: 2.5 },
     ],
     achievements: [
-      { year: 2025, value: 1.7 },
-      { year: 2026, value: 1.9 },
-      { year: 2027, value: null },
-      { year: 2028, value: null },
-      { year: 2029, value: null },
-    ],
-  },
-  {
-    id: 'iku-003',
-    level: 'sasaran',
-    parentId: 'sasaran-01',
-    strategicGoal: 'Meningkatnya Kunjungan Wisatawan',
-    indicator: 'Peningkatan PAD Sektor Pariwisata',
-    unit: '%',
-    dataSource: 'BPKAD',
-    formula: '(PAD tahun N - PAD tahun N-1) / PAD tahun N-1 * 100',
-    urusan: 'Pariwisata',
-    penanggungJawab: 'Sekretariat',
-    targets: [
-      { year: 2025, value: 5 },
-      { year: 2026, value: 6 },
-      { year: 2027, value: 7 },
-      { year: 2028, value: 8 },
-      { year: 2029, value: 10 },
-    ],
-    achievements: [
-      { year: 2025, value: 5.5 },
-      { year: 2026, value: 5.8 },
+      { year: 2025, value: null },
+      { year: 2026, value: null },
       { year: 2027, value: null },
       { year: 2028, value: null },
       { year: 2029, value: null },
@@ -160,7 +138,7 @@ export const initialIkuDataList: IKUData[] = [
       { year: 2029, value: 70 },
     ],
     achievements: [
-      { year: 2025, value: 51 },
+      { year: 2025, value: null },
       { year: 2026, value: null },
       { year: 2027, value: null },
       { year: 2028, value: null },
