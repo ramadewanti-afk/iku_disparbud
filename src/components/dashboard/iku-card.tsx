@@ -26,7 +26,7 @@ import { urusanList } from "@/lib/urusan-data";
 import { bidangList } from "@/lib/bidang-data";
 
 const ikuSchema = z.object({
-  level: z.enum(["tujuan", "sasaran"]),
+  level: z.enum(["tujuan", "sasaran"], { required_error: "Level diperlukan" }),
   parentId: z.string().min(1, "Induk (Tujuan/Sasaran) diperlukan"),
   indicator: z.string().min(1, "Indikator diperlukan"),
   unit: z.string().min(1, "Satuan diperlukan"),
@@ -264,7 +264,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     );
 };
 
-
 const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     const chartData = useMemo(() => {
         return iku.targets.map(target => {
@@ -320,7 +319,6 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
         </div>
     );
 };
-
 
 export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; isAdmin: boolean; onUpdate: (data: IKUData) => void; onDelete: (id: string) => void; }) {
     const { toast } = useToast();
@@ -401,3 +399,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </Card>
     );
 }
+
+    
