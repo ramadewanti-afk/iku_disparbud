@@ -17,6 +17,7 @@ import { useAuth } from "@/context/auth-context";
 import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { CardDescription } from "@/components/ui/card";
+import { Edit, Save } from "lucide-react";
 
 export default function ProgresPage() {
   const { user } = useAuth();
@@ -101,6 +102,8 @@ export default function ProgresPage() {
                 <CardTitle>Petunjuk Pengisian</CardTitle>
                 <CardDescription>
                     Untuk memperbarui data realisasi, klik ikon <Edit className="inline h-4 w-4" /> pada baris tahun yang ingin diubah. Isi nilai "Realisasi" serta komponen "Pembilang" dan "Penyebut" jika indikator memilikinya. Klik ikon <Save className="inline h-4 w-4" /> untuk menyimpan.
+                    <br/><br/>
+                    <strong>Catatan:</strong> Kolom pembilang dan penyebut mungkin memiliki label spesifik (cth: "Jumlah Kunjungan") sesuai dengan definisi indikator yang telah Anda atur.
                 </CardDescription>
             </CardHeader>
         </Card>
