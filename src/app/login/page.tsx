@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';
@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { AppLogo } from '@/components/icons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { getSettings } from '@/lib/settings-data';
+import type { AppSettings } from '@/lib/types';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -18,6 +20,11 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const { login } = useAuth();
   const router = useRouter();
+  const [settings, setSettings] = useState<AppSettings | null>(null);
+
+  useEffect(() => {
+    setSettings(getSettings());
+  }, []);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +37,10 @@ export default function LoginPage() {
     }
   };
 
+  if (!settings) {
+    return null;
+  }
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="w-full max-w-sm">
@@ -39,7 +50,7 @@ export default function LoginPage() {
                     <AppLogo className="h-7 w-7 text-primary-foreground" />
                 </div>
                  <h1 className="text-3xl font-bold font-headline text-foreground">
-                    IKU Visioner
+                    {settings.appName}
                 </h1>
             </div>
           <CardTitle>Selamat Datang</CardTitle>

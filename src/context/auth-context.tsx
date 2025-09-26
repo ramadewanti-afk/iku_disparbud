@@ -32,6 +32,7 @@ const protectedRoutes = [
     "/sasaran",
     "/indikator",
     "/progres",
+    "/pengaturan",
 ];
 
 export function AuthProvider({ children }: { children: ReactNode }) {

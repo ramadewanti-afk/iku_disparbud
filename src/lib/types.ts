@@ -26,3 +26,10 @@ export type SasaranData = {
     tujuanId: string;
     description:string;
 }
+
+export interface AppSettings {
+  appName: string;
+  appDescription: string;
+  dinasName: string;
+  footerText: string;
+}

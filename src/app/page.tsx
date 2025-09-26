@@ -12,7 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { IkuCard } from "@/components/dashboard/iku-card";
 import { initialIkuDataList } from "@/lib/data";
-import type { IKUData, SasaranData, TujuanData } from "@/lib/types";
+import type { IKUData, SasaranData, TujuanData, AppSettings } from "@/lib/types";
 import { getUrusanList } from "@/lib/urusan-data";
 import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { AppLogo } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
+import { getSettings } from "@/lib/settings-data";
 
 export default function PublicDashboardPage() {
   const [data, setData] = useState<IKUData[]>([]);
@@ -27,6 +28,7 @@ export default function PublicDashboardPage() {
   const [urusanList, setUrusanList] = useState<string[]>([]);
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
   const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
   const router = useRouter();
   const { user } = useAuth();
 
@@ -46,11 +48,13 @@ export default function PublicDashboardPage() {
       const storedUrusan = getUrusanList();
       const storedTujuan = getTujuanData();
       const storedSasaran = getSasaranData();
+      const appSettings = getSettings();
       
       setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
       setUrusanList(storedUrusan);
       setTujuanList(storedTujuan);
       setSasaranList(storedSasaran);
+      setSettings(appSettings);
 
     } catch (error) {
       console.error("Failed to read from localStorage", error);
@@ -58,6 +62,7 @@ export default function PublicDashboardPage() {
       setUrusanList(getUrusanList());
       setTujuanList(getTujuanData());
       setSasaranList(getSasaranData());
+      setSettings(getSettings());
     }
   }, []);
 
@@ -66,7 +71,7 @@ export default function PublicDashboardPage() {
     return null;
   }
 
-  if (!isClient) {
+  if (!isClient || !settings) {
     // Render a skeleton or loading state on the server
     return (
         <div className="flex flex-col min-h-screen">
@@ -102,7 +107,7 @@ export default function PublicDashboardPage() {
                     <AppLogo className="h-6 w-6 text-primary-foreground" />
                 </div>
                 <h1 className="text-2xl font-bold font-headline text-foreground">
-                    IKU Visioner
+                    {settings.appName}
                 </h1>
             </div>
             <Link href="/login" passHref>
@@ -115,7 +120,7 @@ export default function PublicDashboardPage() {
             <CardHeader>
                 <CardTitle className="text-3xl font-headline">Dashboard Publik Kinerja Strategis</CardTitle>
                 <CardContent className="pt-4 px-0 pb-0">
-                    <p className="text-muted-foreground">Selamat datang di dasbor publik IKU Visioner. Halaman ini menyajikan ringkasan transparan dari Indikator Kinerja Utama (IKU) dan progres capaiannya. Data yang ditampilkan di sini adalah data simulasi yang dikelola oleh administrator melalui dasbor internal.</p>
+                    <p className="text-muted-foreground">{settings.appDescription}</p>
                 </CardContent>
             </CardHeader>
         </Card>
@@ -220,7 +225,7 @@ export default function PublicDashboardPage() {
        <footer className="py-6 md:px-8 md:py-0 bg-background/80 border-t">
             <div className="container flex flex-col items-center justify-center gap-4 md:h-24 md:flex-row">
                 <p className="text-balance text-center text-sm leading-loose text-muted-foreground">
-                    Dibangun dengan Firebase Studio.
+                    {settings.footerText}
                 </p>
             </div>
         </footer>

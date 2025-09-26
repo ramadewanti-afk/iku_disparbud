@@ -26,12 +26,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle } from "lucide-react";
-import type { IKUData } from "@/lib/types";
+import type { IKUData, AppSettings } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { getUrusanList } from "@/lib/urusan-data";
 import { getBidangList } from "@/lib/bidang-data";
 import { getTujuanData } from "@/lib/tujuan-data";
+import { getSettings } from "@/lib/settings-data";
 
 const ikuSchema = z.object({
   level: z.enum(["tujuan", "sasaran"], { required_error: "Level diperlukan" }),
@@ -63,11 +64,16 @@ interface HeaderProps {
 
 export function Header({ isAdmin, addIku }: HeaderProps) {
   const [open, setOpen] = React.useState(false);
+  const [settings, setSettings] = React.useState<AppSettings | null>(null);
   const currentYear = new Date().getFullYear();
   const urusanList = getUrusanList();
   const tujuanData = getTujuanData();
   const sasaranData = getSasaranData();
   const bidangList = getBidangList();
+
+  React.useEffect(() => {
+    setSettings(getSettings());
+  }, []);
 
 
   const form = useForm<IkuFormValues>({
@@ -156,9 +162,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
       <div className="flex-1">
         <h1 className="text-2xl font-bold font-headline">Indikator Kinerja</h1>
-        <p className="text-muted-foreground">
-          Dinas Pariwisata dan Kebudayaan Kabupaten Kebumen
-        </p>
+        {settings && <p className="text-muted-foreground">{settings.dinasName}</p>}
       </div>
       <div className="flex items-center gap-4">
         {isAdmin && (
