@@ -21,6 +21,8 @@ import { AppLogo } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { getSettings } from "@/lib/settings-data";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 
 export default function PublicDashboardPage() {
   const [data, setData] = useState<IKUData[]>([]);
@@ -29,6 +31,7 @@ export default function PublicDashboardPage() {
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
   const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [selectedUrusan, setSelectedUrusan] = useState<string>("all");
   const router = useRouter();
   const { user } = useAuth();
 
@@ -43,8 +46,6 @@ export default function PublicDashboardPage() {
     setIsClient(true);
     try {
       const storedIku = localStorage.getItem('ikuData');
-      setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
-      
       const storedUrusan = getUrusanList();
       const storedTujuan = getTujuanData();
       const storedSasaran = getSasaranData();
@@ -98,6 +99,10 @@ export default function PublicDashboardPage() {
   const handleUpdate = () => {};
   const handleDelete = () => {};
 
+  const filteredUrusanList = selectedUrusan === 'all' 
+    ? urusanList 
+    : urusanList.filter(u => u === selectedUrusan);
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
@@ -123,9 +128,25 @@ export default function PublicDashboardPage() {
                     <p className="text-muted-foreground">{settings.appDescription}</p>
                 </CardContent>
             </CardHeader>
+            <CardContent>
+                <div className="w-full max-w-xs space-y-2">
+                    <Label htmlFor="urusan-filter">Filter Berdasarkan Urusan</Label>
+                    <Select value={selectedUrusan} onValueChange={setSelectedUrusan}>
+                        <SelectTrigger id="urusan-filter">
+                            <SelectValue placeholder="Pilih Urusan" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Semua Urusan</SelectItem>
+                            {urusanList.map(urusan => (
+                                <SelectItem key={urusan} value={urusan}>{urusan}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            </CardContent>
         </Card>
 
-        {urusanList.map((urusan) => (
+        {filteredUrusanList.map((urusan) => (
           <Card key={urusan}>
             <CardHeader>
               <CardTitle className="text-2xl font-headline">{`Urusan ${urusan}`}</CardTitle>
