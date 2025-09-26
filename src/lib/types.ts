@@ -3,6 +3,8 @@ export type IKUData = {
   strategicGoal: string;
   indicator: string;
   unit: string;
+  dataSource: string;
+  formula: string;
   targets: { year: number; value: number | null }[];
   achievements: { year: number; value: number | null }[];
 };

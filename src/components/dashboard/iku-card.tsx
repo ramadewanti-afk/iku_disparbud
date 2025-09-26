@@ -19,11 +19,14 @@ import { calculateLinearProjection, getPerformanceColor } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "../ui/dialog";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
 
 const ikuSchema = z.object({
   strategicGoal: z.string().min(1, "Sasaran strategis diperlukan"),
   indicator: z.string().min(1, "Indikator diperlukan"),
   unit: z.string().min(1, "Satuan diperlukan"),
+  dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
+  formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
@@ -38,6 +41,7 @@ type IkuFormValues = z.infer<typeof ikuSchema>;
 
 const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (data: IKUData) => void; children: React.ReactNode }) => {
     const [open, setOpen] = React.useState(false);
+    const { toast } = useToast();
 
     const form = useForm<IkuFormValues>({
         resolver: zodResolver(ikuSchema),
@@ -45,6 +49,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             strategicGoal: iku.strategicGoal,
             indicator: iku.indicator,
             unit: iku.unit,
+            dataSource: iku.dataSource,
+            formula: iku.formula,
             targets: iku.targets,
             achievements: iku.achievements
         },
@@ -52,6 +58,10 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
     const onSubmit = (values: IkuFormValues) => {
         onUpdate({ ...iku, ...values });
+        toast({
+            title: "IKU Diperbarui",
+            description: `Indikator "${values.indicator}" telah berhasil diperbarui.`,
+        });
         setOpen(false);
     };
 
@@ -83,6 +93,18 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         <Input id="unit" {...form.register("unit")} className="col-span-3" />
                     </div>
                     {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
+
+                    <div className="grid grid-cols-4 items-start gap-4">
+                        <Label htmlFor="dataSource" className="text-right pt-2">Asal Data</Label>
+                        <Input id="dataSource" {...form.register("dataSource")} className="col-span-3" />
+                    </div>
+                    {form.formState.errors.dataSource && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
+
+                    <div className="grid grid-cols-4 items-start gap-4">
+                        <Label htmlFor="formula" className="text-right pt-2">Formulasi</Label>
+                        <Textarea id="formula" {...form.register("formula")} className="col-span-3" />
+                    </div>
+                    {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     
                     <div className="col-span-4 mt-4">
                         <Label>Target Tahunan</Label>
@@ -312,6 +334,11 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
                 </CardHeader>
                 <CardContent className="flex-grow space-y-4">
                     <IkuPerformanceChart iku={iku} />
+                    <div className="text-xs text-muted-foreground space-y-1">
+                        <p><strong>Satuan:</strong> {iku.unit}</p>
+                        <p><strong>Asal Data:</strong> {iku.dataSource}</p>
+                        <p><strong>Formulasi:</strong> {iku.formula}</p>
+                    </div>
                     <IkuDetailsTable iku={iku} />
                 </CardContent>
                 <CardFooter className="gap-2">

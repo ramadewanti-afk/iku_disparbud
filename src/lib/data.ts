@@ -54,6 +54,8 @@ export const initialIkuDataList: IKUData[] = [
     strategicGoal: 'Meningkatnya Kunjungan Wisatawan',
     indicator: 'Jumlah Kunjungan Wisatawan',
     unit: 'Orang',
+    dataSource: 'Dinas Pariwisata',
+    formula: 'Jumlah wisatawan domestik + Jumlah wisatawan mancanegara',
     targets: [
       { year: 2025, value: 1000000 },
       { year: 2026, value: 1100000 },
@@ -74,6 +76,8 @@ export const initialIkuDataList: IKUData[] = [
     strategicGoal: 'Meningkatnya Lama Tinggal Wisatawan',
     indicator: 'Rata-rata Lama Tinggal Wisatawan',
     unit: 'Hari',
+    dataSource: 'Survei Wisatawan',
+    formula: 'Total lama tinggal / Jumlah wisatawan',
     targets: [
       { year: 2025, value: 1.8 },
       { year: 2026, value: 2.0 },
@@ -94,6 +98,8 @@ export const initialIkuDataList: IKUData[] = [
     strategicGoal: 'Meningkatnya Kontribusi Sektor Pariwisata',
     indicator: 'Peningkatan PAD Sektor Pariwisata',
     unit: '%',
+    dataSource: 'BPKAD',
+    formula: '(PAD tahun N - PAD tahun N-1) / PAD tahun N-1 * 100',
     targets: [
       { year: 2025, value: 5 },
       { year: 2026, value: 6 },
@@ -114,6 +120,8 @@ export const initialIkuDataList: IKUData[] = [
     strategicGoal: 'Pengembangan Destinasi Wisata Baru',
     indicator: 'Jumlah Destinasi Wisata Baru Berstandar',
     unit: 'Destinasi',
+    dataSource: 'Dinas Pariwisata',
+    formula: 'Jumlah destinasi baru yang memenuhi standar',
     targets: [
       { year: 2025, value: 2 },
       { year: 2026, value: 2 },

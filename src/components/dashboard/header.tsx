@@ -27,11 +27,14 @@ import { Label } from "@/components/ui/label";
 import { FileDown, PlusCircle, User, Shield } from "lucide-react";
 import { SidebarTrigger } from "../ui/sidebar";
 import type { IKUData } from "@/lib/types";
+import { Textarea } from "../ui/textarea";
 
 const ikuSchema = z.object({
   strategicGoal: z.string().min(1, "Sasaran strategis diperlukan"),
   indicator: z.string().min(1, "Indikator diperlukan"),
   unit: z.string().min(1, "Satuan diperlukan"),
+  dataSource: z.string().min(1, "Asal perolehan data diperlukan"),
+  formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
   targets: z.array(z.object({
     year: z.number(),
     value: z.number().nullable(),
@@ -55,6 +58,8 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
       strategicGoal: "",
       indicator: "",
       unit: "",
+      dataSource: "",
+      formula: "",
       targets: [
         { year: 2025, value: null },
         { year: 2026, value: null },
@@ -121,7 +126,7 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                   Isi detail IKU dan target tahunan dari 2025 hingga 2029.
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="strategicGoal" className="text-right">Sasaran</Label>
                   <Input id="strategicGoal" {...form.register("strategicGoal")} className="col-span-3" />
@@ -140,6 +145,18 @@ export function Header({ role, setRole, addIku }: HeaderProps) {
                 </div>
                 {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
                 
+                <div className="grid grid-cols-4 items-start gap-4">
+                  <Label htmlFor="dataSource" className="text-right pt-2">Asal Data</Label>
+                  <Input id="dataSource" {...form.register("dataSource")} className="col-span-3" />
+                </div>
+                {form.formState.errors.dataSource && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
+
+                <div className="grid grid-cols-4 items-start gap-4">
+                  <Label htmlFor="formula" className="text-right pt-2">Formulasi</Label>
+                  <Textarea id="formula" {...form.register("formula")} className="col-span-3" />
+                </div>
+                {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
+
                 <div className="col-span-4 mt-4">
                   <Label>Target Tahunan</Label>
                   <div className="grid grid-cols-5 gap-2 mt-2">
