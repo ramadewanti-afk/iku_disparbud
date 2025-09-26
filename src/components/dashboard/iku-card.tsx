@@ -1,4 +1,3 @@
-
 "use client";
 import React, { useMemo, useState } from "react";
 import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -50,7 +49,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const { toast } = useToast();
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
 
-    const form = useForm<IkuFormValues>({
+    const form = useForm<Omit<IkuFormValues, 'achievements'>>({
         resolver: zodResolver(ikuSchema.omit({ achievements: true })),
         defaultValues: {
             level: iku.level,
@@ -210,7 +209,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     
                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>                        <Controller>
+                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>
+                        <Controller
                             control={form.control}
                             name="startYear"
                             render={({ field }) => (
@@ -219,7 +219,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                     type="number"
                                     placeholder="e.g. 2025"
                                     {...field}
-                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear()))}
+                                    onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear())}
                                     className="col-span-1"
                                 />
                             )}
@@ -241,8 +241,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                                 id={`target-${target.year}`}
                                                 type="number"
                                                 placeholder="0"
-                                                value={field.value === null ? '' : field.value}
-                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value)))}
+                                                value={field.value === null ? '' : String(field.value)}
+                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
                                             />
                                         )}
                                     />
@@ -298,26 +298,26 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
 };
 
 const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
-    const [isEditing, setIsEditing] = useState<number | null>(null);
+    const [editingYear, setEditingYear] = useState<number | null>(null);
     const [editValue, setEditValue] = useState<string>("");
 
     const handleEdit = (year: number, value: number | null) => {
-        setIsEditing(year);
+        setEditingYear(year);
         setEditValue(value === null ? "" : String(value));
     };
 
     const handleCancel = () => {
-        setIsEditing(null);
+        setEditingYear(null);
         setEditValue("");
     };
 
-    const handleSave = (year: number) => {
-        if (isEditing === null) return;
+    const handleSave = (yearToSave: number) => {
+        if (editingYear === null) return;
         const newAchievements = iku.achievements.map(ach => 
-            ach.year === year ? { ...ach, value: editValue === "" ? null : Number(editValue) } : ach
+            ach.year === yearToSave ? { ...ach, value: editValue === "" ? null : Number(editValue) } : ach
         );
         onUpdate({ ...iku, achievements: newAchievements });
-        setIsEditing(null);
+        setEditingYear(null);
     };
 
     const getPerformanceColorClass = (percentage: number | null) => {
@@ -344,7 +344,7 @@ const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (
                         const achievement = iku.achievements.find(a => a.year === targetItem.year);
                         const targetValue = targetItem.value;
                         const achValue = achievement?.value;
-                        const isCurrentlyEditing = isEditing === targetItem.year;
+                        const isCurrentlyEditing = editingYear === targetItem.year;
 
                         let percentage: number | null = null;
                         if (achValue !== null && targetValue !== null && targetValue > 0) {
@@ -352,7 +352,7 @@ const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (
                         }
 
                         return (
-                            <TableRow key={targetItem.year} className={getPerformanceColorClass(percentage)}>
+                            <TableRow key={targetItem.year} className={cn(getPerformanceColorClass(percentage))}>
                                 <TableCell>{targetItem.year}</TableCell>
                                 <TableCell>{targetValue?.toLocaleString() ?? '-'}</TableCell>
                                 <TableCell>
@@ -362,7 +362,10 @@ const IkuDetailsTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (
                                             value={editValue}
                                             onChange={(e) => setEditValue(e.target.value)}
                                             onBlur={() => handleSave(targetItem.year)}
-                                            onKeyDown={(e) => e.key === 'Enter' && handleSave(targetItem.year)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') handleSave(targetItem.year);
+                                                if (e.key === 'Escape') handleCancel();
+                                            }}
                                             className="h-8"
                                             autoFocus
                                         />
@@ -473,4 +476,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </Card>
     );
 }
-    
