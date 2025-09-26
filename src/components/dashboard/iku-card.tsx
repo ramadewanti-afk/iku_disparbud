@@ -86,10 +86,23 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
         }
     }, [startYear, form]);
 
+    // Reset parentId if urusan or level changes and the current parentId is no longer valid
     React.useEffect(() => {
-        // Reset parentId if urusan or level changes and the current parentId is no longer valid
-        form.setValue('parentId', '');
-    }, [urusan, level, form]);
+        const currentParentId = form.getValues('parentId');
+        if (!currentParentId) return;
+
+        let isValid = false;
+        if (level === 'tujuan') {
+            isValid = filteredTujuan.some(t => t.id === currentParentId);
+        } else {
+            isValid = filteredSasaran.some(s => s.id === currentParentId);
+        }
+
+        if (!isValid) {
+            form.setValue('parentId', '');
+        }
+    }, [urusan, level, form, filteredTujuan, filteredSasaran]);
+
 
     const onSubmit = (values: Omit<IkuFormValues, 'achievements'>) => {
         const strategicGoal = values.level === 'sasaran' ? sasaranData.find(s => s.id === values.parentId)?.description : undefined;
@@ -489,5 +502,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </Card>
     );
 }
-
-    
