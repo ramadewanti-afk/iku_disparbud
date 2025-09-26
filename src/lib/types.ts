@@ -7,6 +7,8 @@ export type IKUData = {
   unit: string;
   dataSource: string;
   formula: string;
+  numeratorLabel?: string;
+  denominatorLabel?: string;
   urusan: string;
   penanggungJawab: string;
   targets: { year: number; value: number | null, numerator: number | null, denominator: number | null }[];

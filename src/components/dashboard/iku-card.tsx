@@ -31,6 +31,8 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Sumber data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
+  numeratorLabel: z.string().optional(),
+  denominatorLabel: z.string().optional(),
   urusan: z.string({ required_error: "Urusan diperlukan" }),
   penanggungJawab: z.string({ required_error: "Penanggung Jawab diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
@@ -64,6 +66,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             unit: iku.unit,
             dataSource: iku.dataSource,
             formula: iku.formula,
+            numeratorLabel: iku.numeratorLabel || "",
+            denominatorLabel: iku.denominatorLabel || "",
             urusan: iku.urusan,
             penanggungJawab: iku.penanggungJawab,
             startYear: minYear,
@@ -240,6 +244,15 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         <Textarea id="formula" {...form.register("formula")} />
                         {form.formState.errors.formula && <p className="text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     </div>
+
+                     <div className="space-y-2">
+                        <Label htmlFor="numeratorLabel">Label Pembilang (Opsional)</Label>
+                        <Input id="numeratorLabel" {...form.register("numeratorLabel")} placeholder="cth: Jumlah Kunjungan"/>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="denominatorLabel">Label Penyebut (Opsional)</Label>
+                        <Input id="denominatorLabel" {...form.register("denominatorLabel")} placeholder="cth: Total Populasi"/>
+                    </div>
                     
                      <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
@@ -377,6 +390,8 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
 };
 
 const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
+    const hasNumeratorOrDenominator = iku.targets.some(t => t.numerator !== null || t.denominator !== null);
+    if (!hasNumeratorOrDenominator) return null;
     
     return (
         <div className="space-y-2">
@@ -385,8 +400,8 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                     <TableRow>
                         <TableHead>Tahun</TableHead>
                         <TableHead className="text-right">Target</TableHead>
-                        <TableHead className="text-right">Pembilang</TableHead>
-                        <TableHead className="text-right">Penyebut</TableHead>
+                        <TableHead className="text-right">{iku.numeratorLabel || 'Pembilang'}</TableHead>
+                        <TableHead className="text-right">{iku.denominatorLabel || 'Penyebut'}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -409,6 +424,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
 const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
     const [editingYear, setEditingYear] = useState<number | null>(null);
     const [editValues, setEditValues] = useState<{ value: string; numerator: string; denominator: string }>({ value: "", numerator: "", denominator: "" });
+    const hasNumeratorOrDenominator = iku.targets.some(t => t.numerator !== null || t.denominator !== null);
 
     const handleEdit = (year: number, achievement: IKUData['achievements'][0] | undefined) => {
         setEditingYear(year);
@@ -457,8 +473,8 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         <TableHead>Tahun</TableHead>
                         <TableHead>Target</TableHead>
                         <TableHead>Realisasi</TableHead>
-                        <TableHead>Pembilang</TableHead>
-                        <TableHead>Penyebut</TableHead>
+                        {hasNumeratorOrDenominator && <TableHead>{iku.numeratorLabel || 'Pembilang'}</TableHead>}
+                        {hasNumeratorOrDenominator && <TableHead>{iku.denominatorLabel || 'Penyebut'}</TableHead>}
                         <TableHead>Capaian</TableHead>
                         {isAdmin && <TableHead className="text-right w-[100px]">Aksi</TableHead>}
                     </TableRow>
@@ -491,30 +507,30 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                                 autoFocus
                                             />
                                         </TableCell>
-                                         <TableCell>
+                                        {hasNumeratorOrDenominator && <TableCell>
                                             <Input
                                                 type="number"
                                                 value={editValues.numerator}
                                                 onChange={(e) => handleInputChange('numerator', e.target.value)}
                                                 className="h-8"
-                                                placeholder="Pembilang"
+                                                placeholder={iku.numeratorLabel || "Pembilang"}
                                             />
-                                        </TableCell>
-                                         <TableCell>
+                                        </TableCell>}
+                                        {hasNumeratorOrDenominator && <TableCell>
                                             <Input
                                                 type="number"
                                                 value={editValues.denominator}
                                                 onChange={(e) => handleInputChange('denominator', e.target.value)}
                                                 className="h-8"
-                                                placeholder="Penyebut"
+                                                placeholder={iku.denominatorLabel || "Penyebut"}
                                             />
-                                        </TableCell>
+                                        </TableCell>}
                                     </>
                                 ) : (
                                      <>
                                         <TableCell>{achValue?.toLocaleString() ?? '-'}</TableCell>
-                                        <TableCell>{achievement?.numerator?.toLocaleString() ?? '-'}</TableCell>
-                                        <TableCell>{achievement?.denominator?.toLocaleString() ?? '-'}</TableCell>
+                                        {hasNumeratorOrDenominator && <TableCell>{achievement?.numerator?.toLocaleString() ?? '-'}</TableCell>}
+                                        {hasNumeratorOrDenominator && <TableCell>{achievement?.denominator?.toLocaleString() ?? '-'}</TableCell>}
                                     </>
                                 )}
                                
@@ -525,6 +541,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                             <div className="flex gap-1 justify-end">
                                                 <Button size="icon" className="h-8 w-8" onClick={() => handleSave(targetItem.year)}><Save className="h-4 w-4" /></Button>
                                                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancel}><X className="h-4 w-4" /></Button>
+             
                                             </div>
                                         ) : (
                                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(targetItem.year, achievement)}>
@@ -563,9 +580,11 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
             <CardHeader>
                 <div className="flex justify-between items-start gap-2">
                     <div className="flex-1 space-y-1">
-                        <CardDescription className="font-semibold text-muted-foreground">
-                            Indikator Kinerja Utama (IKU) {iku.level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
-                        </CardDescription>
+                         {pageType === 'indikator' && iku.level === 'sasaran' && iku.strategicGoal && (
+                            <CardDescription className="font-semibold text-muted-foreground">
+                                {iku.strategicGoal}
+                            </CardDescription>
+                         )}
                         <CardTitle className="text-xl font-headline leading-tight">{iku.indicator}</CardTitle>
                     </div>
                     {isAdmin && pageType === 'indikator' && (

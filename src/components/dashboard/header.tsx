@@ -40,6 +40,8 @@ const ikuSchema = z.object({
   unit: z.string().min(1, "Satuan diperlukan"),
   dataSource: z.string().min(1, "Sumber data diperlukan"),
   formula: z.string().min(1, "Formulasi perhitungan diperlukan"),
+  numeratorLabel: z.string().optional(),
+  denominatorLabel: z.string().optional(),
   urusan: z.string({ required_error: "Urusan diperlukan" }),
   penanggungJawab: z.string({ required_error: "Penanggung Jawab diperlukan" }),
   startYear: z.number().min(2000, "Tahun harus valid").max(2100, "Tahun harus valid"),
@@ -77,6 +79,8 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       unit: "",
       dataSource: "",
       formula: "",
+      numeratorLabel: "",
+      denominatorLabel: "",
       urusan: urusanList.length > 0 ? urusanList[0] : "",
       penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
       startYear: currentYear,
@@ -122,6 +126,8 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       unit: values.unit,
       dataSource: values.dataSource,
       formula: values.formula,
+      numeratorLabel: values.numeratorLabel,
+      denominatorLabel: values.denominatorLabel,
       urusan: values.urusan,
       penanggungJawab: values.penanggungJawab,
       targets: values.targets,
@@ -135,6 +141,8 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         unit: "",
         dataSource: "",
         formula: "",
+        numeratorLabel: "",
+        denominatorLabel: "",
         urusan: urusanList.length > 0 ? urusanList[0] : "",
         penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
         startYear: currentYear,
@@ -278,6 +286,15 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                   <Textarea id="formula" {...form.register("formula")} className="col-span-3" />
                 </div>
                 {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
+
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="numeratorLabel" className="text-right">Label Pembilang</Label>
+                  <Input id="numeratorLabel" {...form.register("numeratorLabel")} className="col-span-3" placeholder="Opsional, cth: Jumlah Kunjungan" />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="denominatorLabel" className="text-right">Label Penyebut</Label>
+                  <Input id="denominatorLabel" {...form.register("denominatorLabel")} className="col-span-3" placeholder="Opsional, cth: Total Populasi" />
+                </div>
 
                 <div className="grid grid-cols-4 items-center gap-4">
                     <Label className="text-right">Periode</Label>

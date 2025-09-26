@@ -16,6 +16,7 @@ import { getUrusanList } from "@/lib/urusan-data";
 import { useAuth } from "@/context/auth-context";
 import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
+import { CardDescription } from "@/components/ui/card";
 
 export default function ProgresPage() {
   const { user } = useAuth();
@@ -95,6 +96,14 @@ export default function ProgresPage() {
             </div>
         </header>
       <main className="flex-1 space-y-6 p-4 md:p-8 pt-6 overflow-y-auto">
+        <Card>
+            <CardHeader>
+                <CardTitle>Petunjuk Pengisian</CardTitle>
+                <CardDescription>
+                    Untuk memperbarui data realisasi, klik ikon <Edit className="inline h-4 w-4" /> pada baris tahun yang ingin diubah. Isi nilai "Realisasi" serta komponen "Pembilang" dan "Penyebut" jika indikator memilikinya. Klik ikon <Save className="inline h-4 w-4" /> untuk menyimpan.
+                </CardDescription>
+            </CardHeader>
+        </Card>
         {urusanList.map((urusan) => (
           <Card key={urusan}>
             <CardHeader>
@@ -120,8 +129,11 @@ export default function ProgresPage() {
                     
                     return (
                       <AccordionItem value={tujuan.id} key={tujuan.id} className="border rounded-lg px-4 bg-background">
-                        <AccordionTrigger className="text-lg font-semibold hover:no-underline">
-                          Indikator Kinerja Utama (IKU) Tujuan
+                         <AccordionTrigger className="text-lg font-semibold hover:no-underline">
+                           <div className="flex flex-col text-left">
+                                <span>{tujuan.description}</span>
+                                <span className="text-sm font-normal text-muted-foreground">Progres Indikator Kinerja Utama (IKU) Tujuan</span>
+                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="pt-2">
                           {ikusForTujuan.length > 0 && (
@@ -149,7 +161,7 @@ export default function ProgresPage() {
                                 return (
                                   <AccordionItem value={sasaran.id} key={sasaran.id} className="border-t pt-2">
                                     <AccordionTrigger className="font-medium hover:no-underline">
-                                      Indikator Kinerja Utama (IKU) Sasaran
+                                      Progres Indikator Kinerja Utama (IKU) Sasaran
                                     </AccordionTrigger>
                                     <AccordionContent className="pt-4 space-y-6">
                                       <div className="font-semibold text-foreground mb-4">
