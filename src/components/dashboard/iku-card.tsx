@@ -66,7 +66,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
         },
     });
 
-    const startYear = form.watch("startYear");
     const urusan = form.watch("urusan");
     const level = form.watch("level");
 
@@ -77,6 +76,11 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     }, [filteredTujuan]);
 
     React.useEffect(() => {
+        form.setValue('parentId', '');
+    }, [urusan, level, form]);
+    
+    const startYear = form.watch("startYear");
+    React.useEffect(() => {
         if (startYear && !isNaN(startYear)) {
             const newTargets = Array.from({ length: 5 }, (_, i) => {
                 const year = startYear + i;
@@ -86,10 +90,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             form.setValue('targets', newTargets);
         }
     }, [startYear, form]);
-
-    React.useEffect(() => {
-        form.setValue('parentId', '');
-    }, [urusan, level, form]);
 
 
     const onSubmit = (values: Omit<IkuFormValues, 'achievements'>) => {
@@ -490,3 +490,4 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete }: { iku: IKUData; is
         </Card>
     );
 }
+
