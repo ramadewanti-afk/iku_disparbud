@@ -69,9 +69,10 @@ const TujuanDialog = ({
       urusan: urusanList.length > 0 ? urusanList[0] : "",
     },
   });
-
-  useEffect(() => {
-    if (open) {
+  
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (isOpen) {
       if (tujuan) {
         reset({
           description: tujuan.description,
@@ -84,7 +85,7 @@ const TujuanDialog = ({
         });
       }
     }
-  }, [open, tujuan, reset, urusanList]);
+  }
 
   const handleSave = (data: TujuanFormValues) => {
     if (data.description.trim() && data.urusan) {
@@ -94,7 +95,7 @@ const TujuanDialog = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <form onSubmit={handleSubmit(handleSave)}>
@@ -313,5 +314,3 @@ export default function TujuanPage() {
         </div>
     );
 }
-
-    
