@@ -109,23 +109,23 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="sm:max-w-[800px]">
+            <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                     <DialogTitle>Edit Indikator Kinerja Utama</DialogTitle>
                     <DialogDescription>
                         Perbarui detail IKU dan target.
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                     
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="urusan" className="text-right">Urusan</Label>
+                    <div className="space-y-2">
+                        <Label htmlFor="urusan">Urusan</Label>
                           <Controller
                             control={form.control}
                             name="urusan"
                             render={({ field }) => (
                               <Select onValueChange={(value) => { field.onChange(value); }} defaultValue={field.value}>
-                                <SelectTrigger className="col-span-3">
+                                <SelectTrigger>
                                   <SelectValue placeholder="Pilih Urusan" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -136,17 +136,17 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                               </Select>
                             )}
                           />
+                           {form.formState.errors.urusan && <p className="text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
                     </div>
-                     {form.formState.errors.urusan && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.urusan.message}</p>}
-
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="level" className="text-right">Level</Label>
+                    
+                    <div className="space-y-2">
+                        <Label htmlFor="level">Level</Label>
                         <Controller
                             control={form.control}
                             name="level"
                             render={({ field }) => (
                                 <Select onValueChange={(value) => { field.onChange(value); }} defaultValue={field.value}>
-                                <SelectTrigger className="col-span-3">
+                                <SelectTrigger>
                                     <SelectValue placeholder="Pilih Level" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -158,8 +158,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         />
                     </div>
 
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="parentId" className="text-right">
+                    <div className="space-y-2">
+                        <Label htmlFor="parentId">
                             {level === 'tujuan' ? 'Tujuan' : 'Sasaran'}
                         </Label>
                         <Controller
@@ -167,7 +167,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             name="parentId"
                             render={({ field }) => (
                                 <Select onValueChange={field.onChange} value={field.value}>
-                                <SelectTrigger className="col-span-3">
+                                <SelectTrigger>
                                     <SelectValue placeholder={`Pilih ${level === 'tujuan' ? 'Tujuan' : 'Sasaran'}`} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -178,29 +178,29 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                 </Select>
                             )}
                         />
+                        {form.formState.errors.parentId && <p className="text-sm text-destructive">{form.formState.errors.parentId.message}</p>}
                     </div>
-                    {form.formState.errors.parentId && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.parentId.message}</p>}
                     
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="indicator" className="text-right">Indikator</Label>
-                        <Input id="indicator" {...form.register("indicator")} className="col-span-3" />
+                    <div className="space-y-2">
+                        <Label htmlFor="indicator">Indikator</Label>
+                        <Input id="indicator" {...form.register("indicator")} />
+                        {form.formState.errors.indicator && <p className="text-sm text-destructive">{form.formState.errors.indicator.message}</p>}
                     </div>
-                    {form.formState.errors.indicator && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.indicator.message}</p>}
 
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="unit" className="text-right">Satuan</Label>
-                        <Input id="unit" {...form.register("unit")} className="col-span-3" />
+                    <div className="space-y-2">
+                        <Label htmlFor="unit">Satuan</Label>
+                        <Input id="unit" {...form.register("unit")} />
+                        {form.formState.errors.unit && <p className="text-sm text-destructive">{form.formState.errors.unit.message}</p>}
                     </div>
-                    {form.formState.errors.unit && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.unit.message}</p>}
 
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="penanggungJawab" className="text-right">Penanggung Jawab</Label>
+                    <div className="space-y-2">
+                        <Label htmlFor="penanggungJawab">Penanggung Jawab</Label>
                         <Controller
                             control={form.control}
                             name="penanggungJawab"
                             render={({ field }) => (
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <SelectTrigger className="col-span-3">
+                                <SelectTrigger>
                                     <SelectValue placeholder="Pilih Penanggung Jawab" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -211,23 +211,23 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                 </Select>
                             )}
                         />
+                         {form.formState.errors.penanggungJawab && <p className="text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
                     </div>
-                    {form.formState.errors.penanggungJawab && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.penanggungJawab.message}</p>}
 
-                    <div className="grid grid-cols-4 items-start gap-4">
-                        <Label htmlFor="dataSource" className="text-right pt-2">Asal Data Realisasi</Label>
-                        <Input id="dataSource" {...form.register("dataSource")} className="col-span-3" />
+                    <div className="space-y-2">
+                        <Label htmlFor="dataSource">Asal Data Realisasi</Label>
+                        <Input id="dataSource" {...form.register("dataSource")} />
+                        {form.formState.errors.dataSource && <p className="text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
                     </div>
-                    {form.formState.errors.dataSource && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.dataSource.message}</p>}
 
-                    <div className="grid grid-cols-4 items-start gap-4">
-                        <Label htmlFor="formula" className="text-right pt-2">Formulasi/Detail Perhitungan</Label>
-                        <Textarea id="formula" {...form.register("formula")} className="col-span-3" />
+                    <div className="space-y-2">
+                        <Label htmlFor="formula">Formulasi/Detail Perhitungan</Label>
+                        <Textarea id="formula" {...form.register("formula")} />
+                        {form.formState.errors.formula && <p className="text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     </div>
-                    {form.formState.errors.formula && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.formula.message}</p>}
                     
-                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="startYear" className="text-right">Tahun Awal</Label>
+                     <div className="space-y-2">
+                        <Label htmlFor="startYear">Tahun Awal</Label>
                         <Controller
                             control={form.control}
                             name="startYear"
@@ -238,18 +238,17 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                     placeholder="e.g. 2025"
                                     {...field}
                                     onChange={e => field.onChange(parseInt(e.target.value, 10) || new Date().getFullYear())}
-                                    className="col-span-1"
                                 />
                             )}
                         />
+                        {form.formState.errors.startYear && <p className="text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
                     </div>
-                    {form.formState.errors.startYear && <p className="col-start-2 col-span-3 text-sm text-destructive">{form.formState.errors.startYear.message}</p>}
 
                     <div className="col-span-4 mt-4">
                         <Label>Target Tahunan</Label>
-                        <div className="grid grid-cols-5 gap-2 mt-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 mt-2">
                             {form.getValues('targets').map((target, index) => (
-                                <div key={index}>
+                                <div key={index} className="space-y-1">
                                     <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
                                      <Controller
                                         control={form.control}
