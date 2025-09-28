@@ -10,47 +10,72 @@ import {
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { IkuCard } from "@/components/dashboard/iku-card";
-import { initialIkuDataList } from "@/lib/data";
 import type { IKUData, SasaranData, TujuanData } from "@/lib/types";
 import { getUrusanList } from "@/lib/urusan-data";
 import { getTujuanData } from "@/lib/tujuan-data";
 import { getSasaranData } from "@/lib/sasaran-data";
 import { CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { collection, getDocs, query } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardPage() {
   const [data, setData] = useState<IKUData[]>([]);
-  const [isClient, setIsClient] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [urusanList, setUrusanList] = useState<string[]>([]);
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
   const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
-    setIsClient(true);
-    try {
-      const storedIku = localStorage.getItem('ikuData');
-      setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
-      
-      const storedUrusan = getUrusanList();
-      const storedTujuan = getTujuanData();
-      const storedSasaran = getSasaranData();
-      
-      setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
-      setUrusanList(storedUrusan);
-      setTujuanList(storedTujuan);
-      setSasaranList(storedSasaran);
+    setLoading(true);
+    const fetchData = async () => {
+      try {
+        const [urusan, tujuan, sasaran, ikuSnapshot] = await Promise.all([
+          getUrusanList(),
+          getTujuanData(),
+          getSasaranData(),
+          getDocs(query(collection(db, "iku"))),
+        ]);
 
-    } catch (error) {
-      console.error("Failed to read from localStorage", error);
-      setData(initialIkuDataList);
-      setUrusanList(getUrusanList());
-      setTujuanList(getTujuanData());
-      setSasaranList(getSasaranData());
-    }
-  }, []);
+        setUrusanList(urusan);
+        setTujuanList(tujuan);
+        setSasaranList(sasaran);
+        
+        const ikuData = ikuSnapshot.docs.map(doc => doc.data() as IKUData);
+        setData(ikuData);
 
-  if (!isClient) {
-    return null; 
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+        toast({
+            title: "Error",
+            description: "Gagal memuat data ringkasan dari Firestore.",
+            variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [toast]);
+
+  if (loading) {
+    return (
+        <div className="flex flex-col h-full">
+            <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
+                <h1 className="text-2xl font-bold font-headline">Dashboard Ringkasan Kinerja</h1>
+            </header>
+            <main className="flex-1 p-4 md:p-8 space-y-6">
+                 <div className="space-y-4">
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-64 w-full" />
+                    <Skeleton className="h-64 w-full" />
+                </div>
+            </main>
+        </div>
+    );
   }
 
   // Dummy update/delete functions as this is a read-only page
@@ -164,7 +189,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         ))}
-         {data.length === 0 && (
+         {data.length === 0 && !loading && (
              <Card>
                 <CardHeader>
                     <CardTitle>Belum Ada Data</CardTitle>

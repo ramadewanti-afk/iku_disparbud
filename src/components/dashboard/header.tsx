@@ -4,6 +4,8 @@ import React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 import {
   Select,
@@ -26,12 +28,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle } from "lucide-react";
-import type { IKUData, AppSettings } from "@/lib/types";
+import type { IKUData, AppSettings, TujuanData, SasaranData, BidangDoc } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
-import { getSasaranData } from "@/lib/sasaran-data";
-import { getUrusanList } from "@/lib/urusan-data";
-import { getBidangList } from "@/lib/bidang-data";
-import { getTujuanData } from "@/lib/tujuan-data";
 import { getSettings } from "@/lib/settings-data";
 
 const ikuSchema = z.object({
@@ -59,19 +57,38 @@ type IkuFormValues = z.infer<typeof ikuSchema>;
 
 interface HeaderProps {
   isAdmin: boolean;
-  addIku: (newIku: Omit<IKUData, 'id'>) => void;
+  addIku: (newIku: Omit<IKUData, 'id'>) => Promise<void>;
 }
 
 export function Header({ isAdmin, addIku }: HeaderProps) {
   const [open, setOpen] = React.useState(false);
   const [settings, setSettings] = React.useState<AppSettings | null>(null);
   const currentYear = new Date().getFullYear();
-  const urusanList = getUrusanList();
-  const tujuanData = getTujuanData();
-  const sasaranData = getSasaranData();
-  const bidangList = getBidangList();
+  
+  const [urusanList, setUrusanList] = React.useState<string[]>([]);
+  const [tujuanData, setTujuanData] = React.useState<TujuanData[]>([]);
+  const [sasaranData, setSasaranData] = React.useState<SasaranData[]>([]);
+  const [bidangList, setBidangList] = React.useState<string[]>([]);
+  
 
   React.useEffect(() => {
+    const fetchData = async () => {
+        try {
+            const [urusanSnapshot, tujuanSnapshot, sasaranSnapshot, bidangSnapshot] = await Promise.all([
+                getDocs(collection(db, "urusan")),
+                getDocs(collection(db, "tujuan")),
+                getDocs(collection(db, "sasaran")),
+                getDocs(collection(db, "bidang"))
+            ]);
+            setUrusanList(urusanSnapshot.docs.map(doc => doc.data().name));
+            setTujuanData(tujuanSnapshot.docs.map(doc => doc.data() as TujuanData));
+            setSasaranData(sasaranSnapshot.docs.map(doc => doc.data() as SasaranData));
+            setBidangList(bidangSnapshot.docs.map(doc => doc.data().name));
+        } catch (error) {
+            console.error("Error fetching data for form: ", error);
+        }
+    };
+    fetchData();
     setSettings(getSettings());
   }, []);
 
@@ -118,11 +135,16 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   React.useEffect(() => {
     form.setValue('parentId', '');
   }, [urusan, level, form]);
+  
+  React.useEffect(() => {
+    if (urusanList.length > 0) form.setValue('urusan', urusanList[0]);
+    if (bidangList.length > 0) form.setValue('penanggungJawab', bidangList[0]);
+  }, [urusanList, bidangList, form]);
+
 
   const onSubmit = (values: IkuFormValues) => {
-    const allSasaran = getSasaranData();
     const strategicGoal = values.level === 'sasaran' 
-        ? allSasaran.find(s => s.id === values.parentId)?.description 
+        ? sasaranData.find(s => s.id === values.parentId)?.description 
         : undefined;
 
     const newIku: Omit<IKUData, "id"> = {
@@ -190,7 +212,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                         control={form.control}
                         name="urusan"
                         render={({ field }) => (
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <SelectTrigger>
                               <SelectValue placeholder="Pilih Urusan" />
                             </SelectTrigger>
@@ -211,7 +233,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                         control={form.control}
                         name="level"
                         render={({ field }) => (
-                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} defaultValue={field.value}>
+                          <Select onValueChange={(value) => { field.onChange(value); form.setValue('parentId', ''); }} value={field.value}>
                             <SelectTrigger>
                               <SelectValue placeholder="Pilih Level" />
                             </SelectTrigger>
@@ -267,7 +289,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                             control={form.control}
                             name="penanggungJawab"
                             render={({ field }) => (
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                                 <SelectTrigger>
                                 <SelectValue placeholder="Pilih Penanggung Jawab" />
                                 </SelectTrigger>

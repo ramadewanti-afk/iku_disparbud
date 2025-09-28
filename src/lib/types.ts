@@ -38,4 +38,13 @@ export interface AppSettings {
   footerText: string;
 }
 
+export interface UrusanDoc {
+  id: string;
+  name: string;
+}
+
+export interface BidangDoc {
+  id: string;
+  name: string;
+}
     

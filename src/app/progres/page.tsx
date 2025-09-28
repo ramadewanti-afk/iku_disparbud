@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { IkuCard } from "@/components/dashboard/iku-card";
-import { initialIkuDataList } from "@/lib/data";
 import type { IKUData, SasaranData, TujuanData } from "@/lib/types";
 import { getUrusanList } from "@/lib/urusan-data";
 import { useAuth } from "@/context/auth-context";
@@ -19,72 +18,101 @@ import { getSasaranData } from "@/lib/sasaran-data";
 import { CardDescription } from "@/components/ui/card";
 import { Edit, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { collection, doc, getDocs, query, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getInitialIkuDataWithFirestoreIds } from "@/lib/data";
 
 export default function ProgresPage() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [data, setData] = useState<IKUData[]>([]);
-  const [isClient, setIsClient] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [urusanList, setUrusanList] = useState<string[]>([]);
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
   const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
 
-  // Load initial data from localStorage
-  useEffect(() => {
-    setIsClient(true);
-    let storedIkuData: IKUData[] | null = null;
+  const ikuCollectionRef = collection(db, "iku");
+
+  const fetchData = async () => {
+    setLoading(true);
     try {
-      const storedIku = localStorage.getItem('ikuData');
-      if (storedIku) {
-        storedIkuData = JSON.parse(storedIku);
+      const [urusan, tujuan, sasaran, ikuSnapshot] = await Promise.all([
+        getUrusanList(),
+        getTujuanData(),
+        getSasaranData(),
+        getDocs(ikuCollectionRef),
+      ]);
+
+      setUrusanList(urusan);
+      setTujuanList(tujuan);
+      setSasaranList(sasaran);
+
+      if (ikuSnapshot.empty) {
+        // This should be handled on the 'Indikator' page, but as a fallback.
+        toast({ title: "Database Kosong", description: "Silakan ke halaman Indikator untuk mengisi data awal." });
+        setData([]);
       } else {
-        localStorage.setItem('ikuData', JSON.stringify(initialIkuDataList));
-        storedIkuData = initialIkuDataList;
+        const ikuData = ikuSnapshot.docs.map(doc => doc.data() as IKUData);
+        setData(ikuData);
       }
-      
-      const storedUrusan = getUrusanList();
-      const storedTujuan = getTujuanData();
-      const storedSasaran = getSasaranData();
-      
-      setData(storedIkuData || initialIkuDataList);
-      setUrusanList(storedUrusan);
-      setTujuanList(storedTujuan);
-      setSasaranList(storedSasaran);
-
     } catch (error) {
-      console.error("Failed to read from localStorage", error);
-      setData(initialIkuDataList);
-      setUrusanList(getUrusanList());
-      setTujuanList(getTujuanData());
-      setSasaranList(getSasaranData());
+      console.error("Error fetching data: ", error);
+      toast({
+        title: "Error",
+        description: "Gagal memuat data progres dari Firestore.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-  }, []);
-  
-  // Save data to localStorage whenever it changes
+  };
+
   useEffect(() => {
-    if (isClient) {
-      try {
-        localStorage.setItem('ikuData', JSON.stringify(data));
-      } catch (error) {
-        console.error("Failed to save to localStorage", error);
-      }
+    fetchData();
+  }, []);
+
+  const updateIku = async (updatedIku: IKUData) => {
+    try {
+      const docRef = doc(db, "iku", updatedIku.id);
+      await updateDoc(docRef, { achievements: updatedIku.achievements });
+      
+      setData((prev) =>
+        prev.map((iku) => (iku.id === updatedIku.id ? updatedIku : iku))
+      );
+      toast({ title: "Sukses", description: "Progres realisasi berhasil diperbarui." });
+    } catch (error) {
+       console.error("Error updating IKU progress: ", error);
+       toast({ title: "Error", description: "Gagal memperbarui progres.", variant: "destructive" });
     }
-  }, [data, isClient]);
-
-
-  const updateIku = (updatedIku: IKUData) => {
-    setData((prev) =>
-      prev.map((iku) => (iku.id === updatedIku.id ? updatedIku : iku))
-    );
   };
 
   const deleteIku = (id: string) => {
-    // Deletion is handled on the indikator page
+    // Deletion is handled on the indikator page, not here.
+    toast({ title: "Info", description: "Penghapusan indikator hanya dapat dilakukan di halaman 'Indikator'." });
   };
   
   const isAdmin = user?.role === "admin";
 
-  if (!isClient) {
-    return null; 
+  if (loading) {
+    return (
+         <div className="flex flex-col h-full">
+            <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
+                <div className="flex-1">
+                    <h1 className="text-2xl font-bold font-headline">Progres Kinerja (IKU)</h1>
+                    <p className="text-muted-foreground">
+                        Lihat dan perbarui realisasi capaian Indikator Kinerja Utama.
+                    </p>
+                </div>
+            </header>
+            <main className="flex-1 p-4 md:p-8 space-y-6">
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-64 w-full" />
+                <Skeleton className="h-64 w-full" />
+            </main>
+        </div>
+    ); 
   }
 
   return (
@@ -121,7 +149,7 @@ export default function ProgresPage() {
                 )}>{`Urusan ${urusan}`}</CardTitle>
             </CardHeader>
             <CardContent>
-              <Accordion type="multiple" className="w-full space-y-4">
+              <Accordion type="multiple" className="w-full space-y-4" defaultValue={tujuanList.map(t => t.id)}>
                 {tujuanList
                   .filter((t) => t.urusan === urusan)
                   .map((tujuan) => {
@@ -162,7 +190,7 @@ export default function ProgresPage() {
                             </div>
                           )}
                           
-                          <Accordion type="multiple" className="w-full space-y-2">
+                          <Accordion type="multiple" className="w-full space-y-2" defaultValue={sasaranForTujuan.map(s => s.id)}>
                             {sasaranForTujuan
                               .map((sasaran) => {
                                 const ikusForSasaran = data.filter(
@@ -201,6 +229,16 @@ export default function ProgresPage() {
             </CardContent>
           </Card>
         ))}
+        {data.length === 0 && !loading && (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Belum Ada Data</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">Belum ada data Indikator Kinerja Utama yang bisa ditampilkan. Silakan ke halaman "Indikator" untuk menambahkan data.</p>
+                </CardContent>
+            </Card>
+        )}
       </main>
     </div>
   );

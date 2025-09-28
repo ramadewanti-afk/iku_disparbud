@@ -12,6 +12,7 @@ import {
   deleteDoc,
   writeBatch,
   query,
+  setDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import {
@@ -188,14 +189,20 @@ export default function SasaranPage() {
             setUrusanList(urusan);
             setTujuanList(tujuan);
             
-            if (sasaran.empty) {
+            if (sasaran.empty && initialSasaranData.length > 0) {
                  const batch = writeBatch(db);
                  initialSasaranData.forEach((item) => {
-                    const docRef = doc(sasaranCollectionRef, item.id);
-                    batch.set(docRef, item);
+                    // Use a predefined ID from initial data or generate one
+                    const docRef = item.id ? doc(sasaranCollectionRef, item.id) : doc(sasaranCollectionRef);
+                    batch.set(docRef, { ...item, id: docRef.id });
                 });
                 await batch.commit();
-                setSasaranList(initialSasaranData);
+
+                // Fetch again after seeding
+                const seededSnapshot = await getDocs(sasaranCollectionRef);
+                const seededData = seededSnapshot.docs.map(doc => doc.data() as SasaranData);
+                setSasaranList(seededData);
+
             } else {
                  const data = sasaran.docs.map(doc => doc.data() as SasaranData);
                  setSasaranList(data);
@@ -226,17 +233,15 @@ export default function SasaranPage() {
 
     const handleAddSasaran = async (data: SasaranFormValues) => {
         try {
-            const newId = `sasaran-${Date.now()}`;
-            const newSasaran: SasaranData = { id: newId, ...data };
-            const docRef = doc(db, "sasaran", newId);
-            await addDoc(sasaranCollectionRef, newSasaran);
+            const newDocRef = doc(sasaranCollectionRef);
+            const newSasaran: SasaranData = { id: newDocRef.id, ...data };
+            await setDoc(newDocRef, newSasaran);
             
             setSasaranList(prev => [...prev, newSasaran]);
             toast({
                 title: "Sukses",
                 description: `Sasaran "${data.description}" berhasil ditambahkan.`,
             });
-            fetchData();
         } catch (error) {
             console.error("Error adding sasaran:", error);
             toast({ title: "Error", description: "Gagal menambahkan sasaran.", variant: "destructive" });

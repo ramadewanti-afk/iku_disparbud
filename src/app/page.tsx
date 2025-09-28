@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { IkuCard } from "@/components/dashboard/iku-card";
-import { initialIkuDataList } from "@/lib/data";
 import type { IKUData, SasaranData, TujuanData, AppSettings } from "@/lib/types";
 import { getUrusanList } from "@/lib/urusan-data";
 import { getTujuanData } from "@/lib/tujuan-data";
@@ -25,10 +24,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { RunningText } from "@/components/ui/running-text";
 import { cn } from "@/lib/utils";
+import { collection, getDocs, query } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PublicDashboardPage() {
   const [data, setData] = useState<IKUData[]>([]);
-  const [isClient, setIsClient] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [urusanList, setUrusanList] = useState<string[]>([]);
   const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
   const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
@@ -36,6 +39,7 @@ export default function PublicDashboardPage() {
   const [selectedUrusan, setSelectedUrusan] = useState<string>("all");
   const router = useRouter();
   const { user } = useAuth();
+  const { toast } = useToast();
 
   useEffect(() => {
     // Redirect if user is logged in
@@ -45,37 +49,55 @@ export default function PublicDashboardPage() {
   }, [user, router]);
   
   useEffect(() => {
-    setIsClient(true);
-    try {
-      const storedIku = localStorage.getItem('ikuData');
-      const storedUrusan = getUrusanList();
-      const storedTujuan = getTujuanData();
-      const storedSasaran = getSasaranData();
-      const appSettings = getSettings();
-      
-      setData(storedIku ? JSON.parse(storedIku) : initialIkuDataList);
-      setUrusanList(storedUrusan);
-      setTujuanList(storedTujuan);
-      setSasaranList(storedSasaran);
-      setSettings(appSettings);
+    if(user) return; // Don't fetch data if logged in (and about to redirect)
+    
+    setLoading(true);
+    const fetchData = async () => {
+        try {
+            const appSettings = getSettings();
+            setSettings(appSettings);
 
-    } catch (error) {
-      console.error("Failed to read from localStorage", error);
-      setData(initialIkuDataList);
-      setUrusanList(getUrusanList());
-      setTujuanList(getTujuanData());
-      setSasaranList(getSasaranData());
-      setSettings(getSettings());
-    }
-  }, []);
+            const [urusan, tujuan, sasaran, ikuSnapshot] = await Promise.all([
+                getUrusanList(),
+                getTujuanData(),
+                getSasaranData(),
+                getDocs(query(collection(db, "iku")))
+            ]);
+
+            setUrusanList(urusan);
+            setTujuanList(tujuan);
+            setSasaranList(sasaran);
+
+            const ikuData = ikuSnapshot.docs.map(doc => doc.data() as IKUData);
+            setData(ikuData);
+
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+            toast({
+                title: "Error",
+                description: "Gagal memuat data dari Firestore.",
+                variant: "destructive",
+            });
+            // Set empty data on error
+            setUrusanList([]);
+            setTujuanList([]);
+            setSasaranList([]);
+            setData([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    fetchData();
+  }, [user, toast, router]);
 
   if (user) {
     // Render nothing or a loading indicator while redirecting
     return null;
   }
 
-  if (!isClient || !settings) {
-    // Render a skeleton or loading state on the server
+  // Handle loading state on both server and client
+  if (loading || !settings) {
     return (
         <div className="flex flex-col min-h-screen">
             <header className="sticky top-0 z-40 w-full border-b bg-background">
@@ -88,9 +110,9 @@ export default function PublicDashboardPage() {
             </header>
             <main className="flex-1 p-4 md:p-8">
                 <div className="space-y-4">
-                    <div className="h-24 w-full rounded-lg bg-muted animate-pulse" />
-                    <div className="h-64 w-full rounded-lg bg-muted animate-pulse" />
-                    <div className="h-64 w-full rounded-lg bg-muted animate-pulse" />
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-64 w-full" />
+                    <Skeleton className="h-64 w-full" />
                 </div>
             </main>
         </div>
@@ -246,7 +268,7 @@ export default function PublicDashboardPage() {
             </CardContent>
           </Card>
         ))}
-         {data.length === 0 && (
+         {data.length === 0 && !loading && (
              <Card>
                 <CardHeader>
                     <CardTitle>Belum Ada Data</CardTitle>

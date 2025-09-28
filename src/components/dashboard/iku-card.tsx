@@ -6,6 +6,8 @@ import { Edit, Pencil, Save, Trash2, X } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -51,10 +53,29 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const [open, setOpen] = React.useState(false);
     const { toast } = useToast();
     const minYear = iku.targets.length > 0 ? Math.min(...iku.targets.map(t => t.year)) : new Date().getFullYear();
-    const urusanList = getUrusanList();
-    const tujuanData = getTujuanData();
-    const sasaranData = getSasaranData();
-    const bidangList = getBidangList();
+    
+    const [urusanList, setUrusanList] = React.useState<string[]>([]);
+    const [tujuanData, setTujuanData] = React.useState<TujuanData[]>([]);
+    const [sasaranData, setSasaranData] = React.useState<SasaranData[]>([]);
+    const [bidangList, setBidangList] = React.useState<string[]>([]);
+  
+    React.useEffect(() => {
+        const fetchDropdownData = async () => {
+            const [urusan, tujuan, sasaran, bidang] = await Promise.all([
+                getUrusanList(),
+                getTujuanData(),
+                getSasaranData(),
+                getBidangList()
+            ]);
+            setUrusanList(urusan);
+            setTujuanData(tujuan);
+            setSasaranData(sasaran);
+            setBidangList(bidang);
+        };
+        if (open) {
+            fetchDropdownData();
+        }
+    }, [open]);
 
 
     const form = useForm<IkuFormValues>({
@@ -87,6 +108,26 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     }, [filteredTujuan, sasaranData]);
 
     React.useEffect(() => {
+        if(open) {
+            form.reset({
+                level: iku.level,
+                parentId: iku.parentId,
+                indicator: iku.indicator,
+                unit: iku.unit,
+                dataSource: iku.dataSource,
+                formula: iku.formula,
+                numeratorLabel: iku.numeratorLabel || "",
+                denominatorLabel: iku.denominatorLabel || "",
+                urusan: iku.urusan,
+                penanggungJawab: iku.penanggungJawab,
+                startYear: minYear,
+                planningPeriod: iku.targets.length,
+                targets: iku.targets,
+            });
+        }
+    }, [open, iku, minYear, form]);
+
+    React.useEffect(() => {
         form.setValue('parentId', '');
     }, [urusan, level, form]);
     
@@ -117,7 +158,6 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             ? sasaranData.find(s => s.id === values.parentId)?.description 
             : tujuanData.find(t => t.id === values.parentId)?.description;
 
-        // When updating, we need to adjust the achievements array to match the new targets array length/years
         const newAchievements = values.targets.map(target => {
             const existingAchievement = iku.achievements.find(ach => ach.year === target.year);
             return existingAchievement || { year: target.year, value: null, numerator: null, denominator: null };
@@ -149,7 +189,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="urusan"
                             render={({ field }) => (
-                              <Select onValueChange={(value) => { field.onChange(value); }} defaultValue={field.value}>
+                              <Select onValueChange={(value) => { field.onChange(value); }} value={field.value}>
                                 <SelectTrigger>
                                   <SelectValue placeholder="Pilih Urusan" />
                                 </SelectTrigger>
@@ -170,7 +210,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="level"
                             render={({ field }) => (
-                                <Select onValueChange={(value) => { field.onChange(value); }} defaultValue={field.value}>
+                                <Select onValueChange={(value) => { field.onChange(value); }} value={field.value}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Pilih Level" />
                                 </SelectTrigger>
@@ -224,7 +264,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                             control={form.control}
                             name="penanggungJawab"
                             render={({ field }) => (
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Pilih Penanggung Jawab" />
                                 </SelectTrigger>
@@ -402,30 +442,24 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
     return (
         <Table>
             <TableHeader>
-                {hasNumeratorOrDenominator ? (
-                    <>
-                        <TableRow>
-                            <TableHead rowSpan={2} className="text-center align-middle border-b">Tahun</TableHead>
-                            <TableHead rowSpan={2} className="text-center align-middle border-b">Target</TableHead>
-                            <TableHead colSpan={2} className="text-center align-middle border-b">Formulasi/Detail Perhitungan</TableHead>
-                        </TableRow>
-                        <TableRow>
-                             <TableHead className="text-center align-middle">{iku.numeratorLabel || 'Pembilang'}</TableHead>
-                             <TableHead className="text-center align-middle">{iku.denominatorLabel || 'Penyebut'}</TableHead>
-                        </TableRow>
-                    </>
-                ) : (
-                    <TableRow>
-                        <TableHead className="text-center">Tahun</TableHead>
-                        <TableHead className="text-center">Target</TableHead>
-                        <TableHead className="text-center">Formulasi/Detail Perhitungan</TableHead>
-                    </TableRow>
-                )}
+                <TableRow>
+                    <TableHead className="text-center">Tahun</TableHead>
+                    <TableHead className="text-center">Target ({iku.unit})</TableHead>
+                    {hasNumeratorOrDenominator && (
+                        <>
+                            <TableHead className="text-center">{iku.numeratorLabel || 'Pembilang'}</TableHead>
+                            <TableHead className="text-center">{iku.denominatorLabel || 'Penyebut'}</TableHead>
+                        </>
+                    )}
+                     {!hasNumeratorOrDenominator && (
+                        <TableHead className="text-center">Formulasi</TableHead>
+                    )}
+                </TableRow>
             </TableHeader>
             <TableBody>
                 {iku.targets.map(targetItem => (
                     <TableRow key={targetItem.year}>
-                        <TableCell className="text-center">{targetItem.year}</TableCell>
+                        <TableCell className="text-center font-medium">{targetItem.year}</TableCell>
                         <TableCell className="text-center">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
                         {hasNumeratorOrDenominator ? (
                             <>
@@ -433,7 +467,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                                 <TableCell className="text-center">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
                             </>
                         ) : (
-                            <TableCell className="text-center">{iku.formula}</TableCell>
+                            <TableCell className="text-center italic text-muted-foreground">{iku.formula}</TableCell>
                         )}
                     </TableRow>
                 ))}
@@ -564,7 +598,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                         {isCurrentlyEditing ? (
                                             <div className="flex gap-1 justify-end">
                                                 <Button size="icon" className="h-8 w-8" onClick={() => handleSave(targetItem.year)}><Save className="h-4 w-4" /></Button>
-                                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancel}><X className="h-4 w-4" /></Button>
+                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancel}><X className="h-4 w-4" /></Button>
              
                                             </div>
                                         ) : (
@@ -588,18 +622,26 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
     const { toast } = useToast();
     const [allTujuan, setAllTujuan] = useState<TujuanData[]>([]);
     const [allSasaran, setAllSasaran] = useState<SasaranData[]>([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        setAllTujuan(getTujuanData());
-        setAllSasaran(getSasaranData());
+        const fetchParents = async () => {
+            setLoading(true);
+            const [tujuan, sasaran] = await Promise.all([getTujuanData(), getSasaranData()]);
+            setAllTujuan(tujuan);
+            setAllSasaran(sasaran);
+            setLoading(false);
+        };
+        fetchParents();
     }, []);
 
     const parentDescription = useMemo(() => {
+        if (loading) return "Memuat...";
         if (iku.level === 'tujuan') {
             return allTujuan.find(t => t.id === iku.parentId)?.description;
         }
         return allSasaran.find(s => s.id === iku.parentId)?.description;
-    }, [iku, allTujuan, allSasaran]);
+    }, [iku, allTujuan, allSasaran, loading]);
 
 
     const handleDelete = () => {
@@ -673,5 +715,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    
