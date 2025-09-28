@@ -1,7 +1,6 @@
-
 "use client";
 import React, { useMemo, useState, useEffect } from "react";
-import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { Line, Bar, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, Cell } from "recharts";
 import { Edit, Pencil, Save, Trash2, X } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -167,12 +166,18 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             ...iku, 
             ...values, 
             achievements: newAchievements, 
-            strategicGoal: parentDescription 
         };
+        
+        if (values.level === 'sasaran') {
+          updatedIku.strategicGoal = parentDescription;
+        } else {
+          delete updatedIku.strategicGoal;
+        }
 
         if (updatedIku.strategicGoal === undefined) {
             delete updatedIku.strategicGoal;
         }
+
 
         onUpdate(updatedIku);
         toast({
@@ -413,14 +418,23 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     );
 };
 
+const chartColors = [
+    'hsl(var(--chart-1))',
+    'hsl(var(--chart-2))',
+    'hsl(var(--chart-3))',
+    'hsl(var(--chart-4))',
+    'hsl(var(--chart-5))',
+];
+
 const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     const chartData = useMemo(() => {
-        return iku.targets.map((target) => {
+        return iku.targets.map((target, index) => {
             const achievement = iku.achievements.find(a => a.year === target.year);
             return {
                 year: target.year.toString(),
                 target: target.value,
                 realisasi: achievement?.value,
+                fill: chartColors[index % chartColors.length],
             };
         });
     }, [iku]);
@@ -439,8 +453,12 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
                         }}
                     />
                     <Legend wrapperStyle={{fontSize: "12px"}}/>
-                    <Bar dataKey="target" fill="hsl(var(--chart-1))" name="Target" radius={[4, 4, 0, 0]} />
-                    <Line type="monotone" dataKey="realisasi" stroke="hsl(var(--chart-2))" name="Realisasi" strokeWidth={2} />
+                    <Bar dataKey="target" name="Target" radius={[4, 4, 0, 0]}>
+                       {chartData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.fill} />
+                        ))}
+                    </Bar>
+                    <Line type="monotone" dataKey="realisasi" stroke="hsl(var(--primary))" name="Realisasi" strokeWidth={2} />
                 </ComposedChart>
             </ResponsiveContainer>
         </div>
