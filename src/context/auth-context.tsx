@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser && firebaseUser.email) {
         // Simple role assignment based on email. For production, use custom claims.
-        const role: Role = firebaseUser.email.startsWith('admin') ? 'admin' : 'user';
+        const role: Role = firebaseUser.email === 'admin@iku.com' ? 'admin' : 'user';
         setUser({ email: firebaseUser.email, role: role });
       } else {
         setUser(null);
