@@ -45,7 +45,7 @@ export default function LoginPage() {
     setIsSubmitting(true);
     const loggedIn = await login(email, password);
     if (!loggedIn) {
-      setError('Email atau password salah. Silakan periksa kembali kredensial Anda.');
+      setError('Gagal login. Periksa email atau password Anda, atau coba lagi.');
     }
     // No need to router.push here, the AuthProvider's useEffect will handle it.
     setIsSubmitting(false);

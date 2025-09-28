@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
@@ -72,6 +72,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signInWithEmailAndPassword(auth, email, password);
         return true;
     } catch (error: any) {
+        // If user does not exist, and it's the admin email, create it.
+        if (error.code === 'auth/user-not-found' && email === 'admin@iku.com') {
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+                toast({
+                    title: "Admin Dibuat",
+                    description: "Akun admin baru telah dibuat di proyek Firebase baru.",
+                });
+                return true;
+            } catch (createError: any) {
+                 console.error("Firebase admin creation error:", createError);
+                 return false;
+            }
+        }
+        
         let errorMessage = "Terjadi kesalahan saat login.";
         if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
             errorMessage = "Email atau password yang Anda masukkan salah.";
