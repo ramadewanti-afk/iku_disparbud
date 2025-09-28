@@ -22,21 +22,21 @@ import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PengaturanPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(true);
+  const [settingsLoading, setSettingsLoading] = useState(true);
   const { control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<AppSettings>();
 
   useEffect(() => {
-    // Redirect non-admin users immediately if user object is available
-    if (user && user.role !== 'admin') {
+    // If auth is done loading and the user is not an admin, redirect.
+    if (!authLoading && user?.role !== 'admin') {
       router.push('/dashboard');
-      return; // Stop further execution for non-admins
+      return; 
     }
 
     const fetchSettings = async () => {
-        setLoading(true);
+        setSettingsLoading(true);
         try {
             const currentSettings = await getSettings();
             reset(currentSettings);
@@ -47,19 +47,15 @@ export default function PengaturanPage() {
                 variant: "destructive",
             });
         } finally {
-            setLoading(false);
+            setSettingsLoading(false);
         }
     };
-
-    // Only fetch settings if the user is an admin
+    
+    // Fetch settings only if the user is confirmed to be an admin.
     if (user?.role === 'admin') {
         fetchSettings();
-    } else if (!user) {
-        // If user is not yet loaded, we wait. The effect will re-run when user changes.
-        // We set loading to false for the case where the user is null and not loading (e.g. logged out)
-        setLoading(false);
     }
-  }, [user, router, reset, toast]);
+  }, [user, authLoading, router, reset, toast]);
 
   const onSubmit = async (data: AppSettings) => {
     try {
@@ -78,12 +74,10 @@ export default function PengaturanPage() {
     }
   };
   
-  if (!user || user.role !== 'admin') {
-    // Render nothing or a loading/access-denied message while redirecting or for non-admins
-    return null;
-  }
-  
-  if (loading) {
+  const isLoading = authLoading || settingsLoading;
+
+  // Render a loading state or nothing while checking auth and loading data
+  if (isLoading || !user || user.role !== 'admin') {
     return (
       <div className="flex flex-col h-full">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">

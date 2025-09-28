@@ -81,13 +81,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             errorMessage = "Email atau password yang Anda masukkan salah.";
         }
         
-        // We show the error on the login page itself, so the toast is redundant.
-        // toast({
-        //     title: "Login Gagal",
-        //     description: errorMessage,
-        //     variant: "destructive",
-        // });
-        
         console.error("Firebase login error:", error);
         return false;
     }
@@ -111,8 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
+  // If loading and on a protected route, we might want to show a loader or nothing.
+  // For now, returning null avoids flashing the login page incorrectly.
   if (loading && isProtectedRoute) {
-    return null; // Or a loading spinner for protected routes
+    return null;
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

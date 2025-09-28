@@ -62,9 +62,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/tujuan", icon: <Goal />, label: "Tujuan" },
         { href: "/urusan", icon: <Briefcase />, label: "Urusan" },
         { href: "/bidang", icon: <Users />, label: "Bidang/Bagian" },
-        { type: 'divider', key: 'div2' },
-        { href: "/pengaturan", icon: <Settings />, label: "Pengaturan", adminOnly: true },
     ];
+
+    const adminMenuItems = [
+        { type: 'divider', key: 'div2' },
+        { href: "/pengaturan", icon: <Settings />, label: "Pengaturan" },
+    ]
 
     const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
@@ -77,6 +80,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         // but as a fallback, we render nothing or a loading skeleton.
         return null;
     }
+    
+    const allMenuItems = user.role === 'admin' ? [...menuItems, ...adminMenuItems] : menuItems;
 
     return (
         <SidebarProvider>
@@ -91,12 +96,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </SidebarHeader>
                 <SidebarContent>
                     <SidebarMenu>
-                        {menuItems.map((item) => {
+                        {allMenuItems.map((item) => {
                             if (item.type === 'divider') {
                                 return <SidebarSeparator key={item.key} className="my-1" />;
-                            }
-                            if (item.adminOnly && user.role !== 'admin') {
-                                return null;
                             }
                             return (
                                 <SidebarMenuItem key={item.href}>
