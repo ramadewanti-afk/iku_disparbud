@@ -162,6 +162,11 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       targets: values.targets,
       achievements: values.targets.map(t => ({ year: t.year, value: null, numerator: null, denominator: null })),
     };
+
+    if (newIku.strategicGoal === undefined) {
+        delete newIku.strategicGoal;
+    }
+
     addIku(newIku);
     form.reset({
         level: "sasaran",
@@ -432,3 +437,5 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
+
+    

@@ -156,14 +156,25 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const onSubmit = (values: IkuFormValues) => {
         const parentDescription = values.level === 'sasaran' 
             ? sasaranData.find(s => s.id === values.parentId)?.description 
-            : tujuanData.find(t => t.id === values.parentId)?.description;
+            : undefined;
 
         const newAchievements = values.targets.map(target => {
             const existingAchievement = iku.achievements.find(ach => ach.year === target.year);
             return existingAchievement || { year: target.year, value: null, numerator: null, denominator: null };
         });
 
-        onUpdate({ ...iku, ...values, achievements: newAchievements, strategicGoal: parentDescription });
+        const updatedIku: IKUData = { 
+            ...iku, 
+            ...values, 
+            achievements: newAchievements, 
+            strategicGoal: parentDescription 
+        };
+
+        if (updatedIku.strategicGoal === undefined) {
+            delete updatedIku.strategicGoal;
+        }
+
+        onUpdate(updatedIku);
         toast({
             title: "IKU Diperbarui",
             description: `Indikator "${values.indicator}" telah berhasil diperbarui.`,
@@ -715,3 +726,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    

@@ -25,6 +25,7 @@ import {
   deleteDoc,
   writeBatch,
   query,
+  setDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -97,10 +98,15 @@ export default function IndikatorPage() {
     try {
       const docRef = doc(ikuCollectionRef);
       const fullIku = { ...newIku, id: docRef.id };
-      await addDoc(collection(db, "iku"), fullIku);
+      
+      const ikuToAdd = { ...fullIku };
+      if (ikuToAdd.strategicGoal === undefined) {
+        delete ikuToAdd.strategicGoal;
+      }
+
+      await setDoc(docRef, ikuToAdd);
       setData((prev) => [...prev, fullIku]);
       toast({ title: "Sukses", description: "Indikator baru berhasil ditambahkan." });
-      fetchData(); // re-fetch to ensure sync
     } catch (error) {
       console.error("Error adding IKU: ", error);
       toast({ title: "Error", description: "Gagal menambahkan indikator.", variant: "destructive" });
@@ -110,7 +116,13 @@ export default function IndikatorPage() {
   const updateIku = async (updatedIku: IKUData) => {
     try {
       const docRef = doc(db, "iku", updatedIku.id);
-      await updateDoc(docRef, updatedIku);
+      
+      const ikuToUpdate = { ...updatedIku };
+      if (ikuToUpdate.strategicGoal === undefined) {
+          delete ikuToUpdate.strategicGoal;
+      }
+
+      await updateDoc(docRef, ikuToUpdate);
       setData((prev) =>
         prev.map((iku) => (iku.id === updatedIku.id ? updatedIku : iku))
       );
@@ -244,3 +256,5 @@ export default function IndikatorPage() {
     </div>
   );
 }
+
+    
