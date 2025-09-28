@@ -44,7 +44,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser && firebaseUser.email) {
-        // Simple role assignment based on email. For production, use custom claims.
         const role: Role = firebaseUser.email === 'admin@iku.com' ? 'admin' : 'user';
         setUser({ email: firebaseUser.email, role: role });
       } else {
@@ -53,13 +52,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 
-
   useEffect(() => {
-    if (loading) return; 
+    // This effect now ONLY handles redirection for unauthenticated users on protected routes,
+    // and authenticated users on public/login routes. It no longer contains role-specific logic.
+    if (loading) return;
 
     const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
@@ -68,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else if (user && (pathname === '/login' || pathname === '/')) {
       router.push('/dashboard');
     }
-  }, [user, pathname, router, loading]);
+  }, [user, loading, pathname, router]);
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
@@ -76,11 +75,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return true;
     } catch (error: any) {
         let errorMessage = "Terjadi kesalahan saat login.";
-        // https://firebase.google.com/docs/reference/js/auth#autherrorcodes
         if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
             errorMessage = "Email atau password yang Anda masukkan salah.";
         }
-        
         console.error("Firebase login error:", error);
         return false;
     }
@@ -101,15 +98,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const value = { user, login, logout, loading };
-  
-  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
-  // If loading and on a protected route, we might want to show a loader or nothing.
-  // For now, returning null avoids flashing the login page incorrectly.
-  if (loading && isProtectedRoute) {
+  // While the context is loading, we can return null to avoid flashing content.
+  // The useEffect above will handle redirection once loading is complete.
+  if (loading && protectedRoutes.some(route => pathname.startsWith(route))) {
     return null;
   }
-
+  
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
