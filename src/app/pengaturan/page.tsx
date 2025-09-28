@@ -29,30 +29,32 @@ export default function PengaturanPage() {
   const { control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<AppSettings>();
 
   useEffect(() => {
-    // If auth is done loading and the user is not an admin, redirect.
-    if (!authLoading && user?.role !== 'admin') {
+    // If auth has loaded and there's no user or the user is not an admin, redirect.
+    if (!authLoading && (!user || user.role !== 'admin')) {
       router.push('/dashboard');
       return; 
     }
 
     const fetchSettings = async () => {
-        setSettingsLoading(true);
-        try {
-            const currentSettings = await getSettings();
-            reset(currentSettings);
-        } catch (error) {
-            toast({
-                title: "Error",
-                description: "Gagal memuat pengaturan dari database.",
-                variant: "destructive",
-            });
-        } finally {
-            setSettingsLoading(false);
+        if (user && user.role === 'admin') {
+            setSettingsLoading(true);
+            try {
+                const currentSettings = await getSettings();
+                reset(currentSettings);
+            } catch (error) {
+                toast({
+                    title: "Error",
+                    description: "Gagal memuat pengaturan dari database.",
+                    variant: "destructive",
+                });
+            } finally {
+                setSettingsLoading(false);
+            }
         }
     };
     
-    // Fetch settings only if the user is confirmed to be an admin.
-    if (user?.role === 'admin') {
+    // Only fetch settings if authentication is complete and user is an admin
+    if (!authLoading && user) {
         fetchSettings();
     }
   }, [user, authLoading, router, reset, toast]);
@@ -76,7 +78,7 @@ export default function PengaturanPage() {
   
   const isLoading = authLoading || settingsLoading;
 
-  // Render a loading state or nothing while checking auth and loading data
+  // Render a full-page loader until auth is resolved and we know if the user is an admin
   if (isLoading || !user || user.role !== 'admin') {
     return (
       <div className="flex flex-col h-full">
