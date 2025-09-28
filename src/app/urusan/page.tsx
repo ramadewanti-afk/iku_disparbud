@@ -3,18 +3,6 @@
 
 import { useState, useEffect } from "react";
 import {
-  collection,
-  onSnapshot,
-  addDoc,
-  doc,
-  updateDoc,
-  deleteDoc,
-  query,
-  getDocs,
-  writeBatch,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import {
   Card,
   CardContent,
   CardHeader,
@@ -55,29 +43,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { getUrusanList, initialUrusanList } from "@/lib/urusan-data";
 
-const initialUrusanList: string[] = ["Pariwisata", "Kebudayaan"];
-
-type UrusanDoc = {
-  id: string;
-  name: string;
-};
 
 const UrusanDialog = ({
   urusan,
   onSave,
   children,
 }: {
-  urusan?: UrusanDoc;
+  urusan?: string;
   onSave: (name: string) => void;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState(urusan?.name || "");
+  const [name, setName] = useState(urusan || "");
 
   useEffect(() => {
     if (open) {
-      setName(urusan?.name || "");
+      setName(urusan || "");
     }
   }, [open, urusan]);
 
@@ -127,53 +110,39 @@ const UrusanDialog = ({
 export default function UrusanPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [urusanList, setUrusanList] = useState<UrusanDoc[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [urusanList, setUrusanList] = useState<string[]>([]);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    const q = query(collection(db, "urusan"));
-
-    const unsubscribe = onSnapshot(
-      q,
-      async (querySnapshot) => {
-        if (querySnapshot.empty) {
-          // If the collection is empty, populate it with initial data
-          console.log("Collection 'urusan' is empty, populating with initial data...");
-          const batch = writeBatch(db);
-          initialUrusanList.forEach((name) => {
-            const docRef = doc(collection(db, "urusan"));
-            batch.set(docRef, { name });
-          });
-          await batch.commit();
-           console.log("Initial data populated for 'urusan'.");
-           // The snapshot listener will be re-triggered with the new data
-        } else {
-          const docs: UrusanDoc[] = [];
-          querySnapshot.forEach((doc) => {
-            docs.push({ id: doc.id, ...doc.data() } as UrusanDoc);
-          });
-          setUrusanList(docs);
-        }
-        setLoading(false);
-      },
-      (error) => {
-        console.error("Error fetching urusan:", error);
-        toast({
-          title: "Error",
-          description: "Gagal mengambil data urusan dari database.",
-          variant: "destructive",
-        });
-        setLoading(false);
+    setIsClient(true);
+    try {
+      const storedData = localStorage.getItem("urusanList");
+      if (storedData) {
+        setUrusanList(JSON.parse(storedData));
+      } else {
+        setUrusanList(initialUrusanList);
+        localStorage.setItem("urusanList", JSON.stringify(initialUrusanList));
       }
-    );
+    } catch (error) {
+      console.error("Failed to access localStorage", error);
+      setUrusanList(initialUrusanList);
+    }
+  }, []);
 
-    return () => unsubscribe();
-  }, [toast]);
-  
+  useEffect(() => {
+    if (isClient) {
+      try {
+        localStorage.setItem("urusanList", JSON.stringify(urusanList));
+      } catch (error) {
+        console.error("Failed to save to localStorage", error);
+      }
+    }
+  }, [urusanList, isClient]);
+
   const isAdmin = user?.role === "admin";
 
-  const handleAddUrusan = async (name: string) => {
-    if (urusanList.some(u => u.name === name)) {
+  const handleAddUrusan = (name: string) => {
+    if (urusanList.includes(name)) {
         toast({
             title: "Gagal Menambah",
             description: `Urusan "${name}" sudah ada.`,
@@ -181,24 +150,15 @@ export default function UrusanPage() {
         });
         return;
     }
-    try {
-      await addDoc(collection(db, "urusan"), { name });
-      toast({
-        title: "Sukses",
-        description: `Urusan "${name}" berhasil ditambahkan.`,
-      });
-    } catch (error) {
-      console.error("Error adding document: ", error);
-      toast({
-        title: "Error",
-        description: "Gagal menambahkan urusan baru.",
-        variant: "destructive",
-      });
-    }
+    setUrusanList([...urusanList, name]);
+    toast({
+      title: "Sukses",
+      description: `Urusan "${name}" berhasil ditambahkan.`,
+    });
   };
 
-  const handleUpdateUrusan = async (id: string, newName: string) => {
-     if (urusanList.some(u => u.name === newName && u.id !== id)) {
+  const handleUpdateUrusan = (oldName: string, newName: string) => {
+     if (urusanList.includes(newName) && oldName !== newName) {
         toast({
             title: "Gagal Memperbarui",
             description: `Urusan "${newName}" sudah ada.`,
@@ -206,39 +166,26 @@ export default function UrusanPage() {
         });
         return;
     }
-    try {
-      const docRef = doc(db, "urusan", id);
-      await updateDoc(docRef, { name: newName });
-      toast({
-        title: "Sukses",
-        description: `Urusan berhasil diperbarui.`,
-      });
-    } catch (error) {
-       console.error("Error updating document: ", error);
-       toast({
-        title: "Error",
-        description: "Gagal memperbarui urusan.",
-        variant: "destructive",
-      });
-    }
+    setUrusanList(
+      urusanList.map((urusan) => (urusan === oldName ? newName : urusan))
+    );
+     toast({
+      title: "Sukses",
+      description: `Urusan "${oldName}" berhasil diperbarui menjadi "${newName}".`,
+    });
   };
 
-  const handleDeleteUrusan = async (id: string) => {
-     try {
-      await deleteDoc(doc(db, "urusan", id));
-      toast({
-        title: "Sukses",
-        description: `Urusan berhasil dihapus.`,
-      });
-    } catch (error) {
-       console.error("Error deleting document: ", error);
-       toast({
-        title: "Error",
-        description: "Gagal menghapus urusan.",
-        variant: "destructive",
-      });
-    }
+  const handleDeleteUrusan = (nameToDelete: string) => {
+    setUrusanList(urusanList.filter((urusan) => urusan !== nameToDelete));
+    toast({
+      title: "Sukses",
+      description: `Urusan "${nameToDelete}" berhasil dihapus.`,
+    });
   };
+  
+  if (!isClient) {
+      return null;
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -260,64 +207,62 @@ export default function UrusanPage() {
           <CardHeader>
             <CardTitle>Daftar Urusan Pemerintahan</CardTitle>
             <CardDescription>
-                Berikut adalah daftar urusan yang dikelola, kini tersimpan di Cloud Firestore.
+                Berikut adalah daftar urusan yang dikelola (menggunakan data sementara dari local storage).
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {loading ? (
-              <p>Memuat data urusan...</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nama Urusan</TableHead>
-                    {isAdmin && <TableHead className="text-right w-[150px]">Aksi</TableHead>}
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nama Urusan</TableHead>
+                  {isAdmin && <TableHead className="text-right w-[150px]">Aksi</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {urusanList.map((urusan) => (
+                  <TableRow key={urusan}>
+                    <TableCell className="font-medium">{urusan}</TableCell>
+                    {isAdmin && (
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                            <UrusanDialog urusan={urusan} onSave={(newName) => handleUpdateUrusan(urusan, newName)}>
+                                <Button variant="ghost" size="icon">
+                                    <Edit className="h-4 w-4" />
+                                </Button>
+                            </UrusanDialog>
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Tindakan ini tidak dapat dibatalkan. Ini akan menghapus urusan secara permanen.
+                                            <br/><br/>
+                                            <strong>Urusan:</strong> {urusan}
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteUrusan(urusan)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
+                      </TableCell>
+                    )}
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {urusanList.map((urusan) => (
-                    <TableRow key={urusan.id}>
-                      <TableCell className="font-medium">{urusan.name}</TableCell>
-                      {isAdmin && (
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                              <UrusanDialog urusan={urusan} onSave={(newName) => handleUpdateUrusan(urusan.id, newName)}>
-                                  <Button variant="ghost" size="icon">
-                                      <Edit className="h-4 w-4" />
-                                  </Button>
-                              </UrusanDialog>
-                              <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                          <Trash2 className="h-4 w-4" />
-                                      </Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent>
-                                      <AlertDialogHeader>
-                                          <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
-                                          <AlertDialogDescription>
-                                              Tindakan ini tidak dapat dibatalkan. Ini akan menghapus urusan secara permanen.
-                                              <br/><br/>
-                                              <strong>Urusan:</strong> {urusan.name}
-                                          </AlertDialogDescription>
-                                      </AlertDialogHeader>
-                                      <AlertDialogFooter>
-                                          <AlertDialogCancel>Batal</AlertDialogCancel>
-                                          <AlertDialogAction onClick={() => handleDeleteUrusan(urusan.id)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
-                                      </AlertDialogFooter>
-                                  </AlertDialogContent>
-                              </AlertDialog>
-                          </div>
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </main>
     </div>
   );
 }
+
+    
