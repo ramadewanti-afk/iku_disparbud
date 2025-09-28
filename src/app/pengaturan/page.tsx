@@ -26,37 +26,38 @@ export default function PengaturanPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [settingsLoading, setSettingsLoading] = useState(true);
-  const { control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<AppSettings>();
+  const { control, handleSubmit, reset, formState: { errors, isDirty, isSubmitting } } = useForm<AppSettings>();
 
   useEffect(() => {
-    // If auth has loaded and there's no user or the user is not an admin, redirect.
-    if (!authLoading && (!user || user.role !== 'admin')) {
-      router.push('/dashboard');
-      return; 
+    // Wait until authentication is complete
+    if (authLoading) {
+      return;
     }
 
+    // If not authenticated or not an admin, redirect to dashboard
+    if (!user || user.role !== 'admin') {
+      router.push('/dashboard');
+      return;
+    }
+
+    // If user is admin, fetch settings
     const fetchSettings = async () => {
-        if (user && user.role === 'admin') {
-            setSettingsLoading(true);
-            try {
-                const currentSettings = await getSettings();
-                reset(currentSettings);
-            } catch (error) {
-                toast({
-                    title: "Error",
-                    description: "Gagal memuat pengaturan dari database.",
-                    variant: "destructive",
-                });
-            } finally {
-                setSettingsLoading(false);
-            }
-        }
+      setSettingsLoading(true);
+      try {
+        const currentSettings = await getSettings();
+        reset(currentSettings);
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Gagal memuat pengaturan dari database.",
+          variant: "destructive",
+        });
+      } finally {
+        setSettingsLoading(false);
+      }
     };
     
-    // Only fetch settings if authentication is complete and user is an admin
-    if (!authLoading && user) {
-        fetchSettings();
-    }
+    fetchSettings();
   }, [user, authLoading, router, reset, toast]);
 
   const onSubmit = async (data: AppSettings) => {
@@ -76,10 +77,8 @@ export default function PengaturanPage() {
     }
   };
   
-  const isLoading = authLoading || settingsLoading;
-
-  // Render a full-page loader until auth is resolved and we know if the user is an admin
-  if (isLoading || !user || user.role !== 'admin') {
+  // Display a loading skeleton while checking auth or fetching settings
+  if (authLoading || settingsLoading || !user || user.role !== 'admin') {
     return (
       <div className="flex flex-col h-full">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
@@ -93,7 +92,7 @@ export default function PengaturanPage() {
                     <Skeleton className="h-8 w-1/3" />
                     <Skeleton className="h-4 w-2/3 mt-2" />
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-6 pt-6">
                     <div className="space-y-2">
                         <Skeleton className="h-4 w-1/4" />
                         <Skeleton className="h-10 w-full" />
@@ -113,7 +112,7 @@ export default function PengaturanPage() {
     );
   }
 
-
+  // Render the actual settings page for the admin
   return (
     <div className="flex flex-col h-full">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
@@ -207,7 +206,9 @@ export default function PengaturanPage() {
               </div>
 
               <div className="flex justify-end">
-                <Button type="submit" disabled={!isDirty}>Simpan Perubahan</Button>
+                <Button type="submit" disabled={!isDirty || isSubmitting}>
+                  {isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </Button>
               </div>
             </form>
           </CardContent>
@@ -216,3 +217,5 @@ export default function PengaturanPage() {
     </div>
   );
 }
+
+    
