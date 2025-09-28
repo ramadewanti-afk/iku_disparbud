@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if the user is an admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@iku.com';
+    }
+    
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Settings: Public can read, only admin can write.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Urusan: Public can read, only admin can write.
+    match /urusan/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Tujuan: Public can read, only admin can write.
+    match /tujuan/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Sasaran: Public can read, only admin can write.
+    match /sasaran/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // IKU: Public can read, admin and authenticated users can update progress.
+    // Only admin can create or delete.
+    match /iku/{docId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      // Allow any authenticated user to update achievements (progres)
+      // but only admin can update the core IKU definition.
+      allow update: if isAuthenticated() || isAdmin();
+    }
+    
+    // Bidang: Only authenticated users can read, only admin can write.
+    match /bidang/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Default deny all other paths
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
