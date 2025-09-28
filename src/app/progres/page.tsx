@@ -22,7 +22,6 @@ import { collection, doc, getDocs, query, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getInitialIkuDataWithFirestoreIds } from "@/lib/data";
 
 export default function ProgresPage() {
   const { user } = useAuth();

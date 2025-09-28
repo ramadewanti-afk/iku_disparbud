@@ -609,8 +609,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                         {isCurrentlyEditing ? (
                                             <div className="flex gap-1 justify-end">
                                                 <Button size="icon" className="h-8 w-8" onClick={() => handleSave(targetItem.year)}><Save className="h-4 w-4" /></Button>
-                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancel}><X className="h-4 w-4" /></Button>
-             
+                                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancel}><X className="h-4 w-4" /></Button>
                                             </div>
                                         ) : (
                                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(targetItem.year, achievement)}>
@@ -726,5 +725,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    
