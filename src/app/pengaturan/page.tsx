@@ -15,13 +15,11 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/auth-context";
 import { getSettings, saveSettings } from '@/lib/settings-data';
 import type { AppSettings } from '@/lib/types';
-import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AdminRoute } from '@/components/layout/admin-route';
 
-// This component will render the skeleton loader
 const SettingsSkeleton = () => (
   <div className="flex flex-col h-full">
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
@@ -81,7 +79,7 @@ function AdminSettingsPage() {
   const onSubmit = async (data: AppSettings) => {
     try {
         await saveSettings(data);
-        reset(data); // reset form to the new values to make isDirty false
+        reset(data); 
         toast({
           title: "Sukses",
           description: "Pengaturan berhasil disimpan. Mungkin diperlukan refresh halaman untuk melihat semua perubahan.",
@@ -204,32 +202,10 @@ function AdminSettingsPage() {
   );
 }
 
-
 export default function PengaturanPage() {
-  const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    // Wait until authentication is resolved
-    if (!authLoading) {
-      // If there is no user or the user is not an admin, redirect
-      if (!user || user.role !== 'admin') {
-        router.push('/dashboard');
-      }
-    }
-  }, [user, authLoading, router]);
-
-  // While authenticating, show a skeleton loader
-  if (authLoading) {
-    return <SettingsSkeleton />;
-  }
-
-  // If authenticated and is an admin, show the settings page.
-  // Otherwise, the useEffect above will handle the redirection, but we can show a loader as a fallback.
-  if (user && user.role === 'admin') {
-    return <AdminSettingsPage />;
-  }
-
-  // Fallback for the brief moment before redirection happens or for non-admin users
-  return <SettingsSkeleton />;
+    return (
+        <AdminRoute>
+            <AdminSettingsPage />
+        </AdminRoute>
+    );
 }
