@@ -3,6 +3,18 @@
 
 import { useState, useEffect } from "react";
 import {
+  collection,
+  getDocs,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  query,
+  where,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import {
   Card,
   CardContent,
   CardHeader,
@@ -43,30 +55,35 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { getUrusanList, initialUrusanList } from "@/lib/urusan-data";
+import { initialUrusanList } from "@/lib/urusan-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
+interface UrusanDoc {
+  id: string;
+  name: string;
+}
 
 const UrusanDialog = ({
   urusan,
   onSave,
   children,
 }: {
-  urusan?: string;
-  onSave: (name: string) => void;
+  urusan?: UrusanDoc;
+  onSave: (name: string) => Promise<void>;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState(urusan || "");
+  const [name, setName] = useState(urusan?.name || "");
 
   useEffect(() => {
     if (open) {
-      setName(urusan || "");
+      setName(urusan?.name || "");
     }
   }, [open, urusan]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (name.trim()) {
-      onSave(name.trim());
+      await onSave(name.trim());
       setOpen(false);
     }
   };
@@ -110,83 +127,138 @@ const UrusanDialog = ({
 export default function UrusanPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [urusanList, setUrusanList] = useState<string[]>([]);
-  const [isClient, setIsClient] = useState(false);
+  const [urusanList, setUrusanList] = useState<UrusanDoc[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setIsClient(true);
+  const urusanCollectionRef = collection(db, "urusan");
+
+  const fetchUrusan = async () => {
+    setLoading(true);
     try {
-      const storedData = localStorage.getItem("urusanList");
-      if (storedData) {
-        setUrusanList(JSON.parse(storedData));
+      const querySnapshot = await getDocs(urusanCollectionRef);
+      if (querySnapshot.empty) {
+        // Seed the database if it's empty
+        const batch = writeBatch(db);
+        initialUrusanList.forEach((name) => {
+          const docRef = doc(urusanCollectionRef);
+          batch.set(docRef, { name });
+        });
+        await batch.commit();
+        // Fetch again after seeding
+        const seededSnapshot = await getDocs(urusanCollectionRef);
+        const seededData = seededSnapshot.docs.map((doc) => ({
+          id: doc.id,
+          name: doc.data().name,
+        }));
+        setUrusanList(seededData);
       } else {
-        setUrusanList(initialUrusanList);
-        localStorage.setItem("urusanList", JSON.stringify(initialUrusanList));
+        const data = querySnapshot.docs.map((doc) => ({
+          id: doc.id,
+          name: doc.data().name,
+        }));
+        setUrusanList(data);
       }
     } catch (error) {
-      console.error("Failed to access localStorage", error);
-      setUrusanList(initialUrusanList);
+      console.error("Error fetching urusan: ", error);
+      toast({
+        title: "Error",
+        description: "Gagal memuat data urusan. Periksa koneksi dan izin Firebase.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
+  };
+  
+  useEffect(() => {
+    fetchUrusan();
   }, []);
 
-  useEffect(() => {
-    if (isClient) {
-      try {
-        localStorage.setItem("urusanList", JSON.stringify(urusanList));
-      } catch (error) {
-        console.error("Failed to save to localStorage", error);
-      }
-    }
-  }, [urusanList, isClient]);
 
   const isAdmin = user?.role === "admin";
 
-  const handleAddUrusan = (name: string) => {
-    if (urusanList.includes(name)) {
+  const handleAddUrusan = async (name: string) => {
+    try {
+      const q = query(urusanCollectionRef, where("name", "==", name));
+      const querySnapshot = await getDocs(q);
+      if (!querySnapshot.empty) {
         toast({
             title: "Gagal Menambah",
             description: `Urusan "${name}" sudah ada.`,
             variant: "destructive",
         });
         return;
+      }
+      
+      const docRef = await addDoc(urusanCollectionRef, { name });
+      setUrusanList([...urusanList, { id: docRef.id, name }]);
+      toast({
+        title: "Sukses",
+        description: `Urusan "${name}" berhasil ditambahkan.`,
+      });
+    } catch (error) {
+      console.error("Error adding urusan: ", error);
+      toast({
+        title: "Error",
+        description: "Gagal menambahkan urusan.",
+        variant: "destructive",
+      });
     }
-    setUrusanList([...urusanList, name]);
-    toast({
-      title: "Sukses",
-      description: `Urusan "${name}" berhasil ditambahkan.`,
-    });
   };
 
-  const handleUpdateUrusan = (oldName: string, newName: string) => {
-     if (urusanList.includes(newName) && oldName !== newName) {
+  const handleUpdateUrusan = async (id: string, newName: string) => {
+     try {
+       const q = query(urusanCollectionRef, where("name", "==", newName));
+       const querySnapshot = await getDocs(q);
+       const isDuplicate = !querySnapshot.empty && querySnapshot.docs.some(doc => doc.id !== id);
+
+       if (isDuplicate) {
+         toast({
+           title: "Gagal Memperbarui",
+           description: `Urusan "${newName}" sudah ada.`,
+           variant: "destructive",
+         });
+         return;
+       }
+
+      const urusanDoc = doc(db, "urusan", id);
+      await updateDoc(urusanDoc, { name: newName });
+      setUrusanList(
+        urusanList.map((urusan) => (urusan.id === id ? { ...urusan, name: newName } : urusan))
+      );
+      toast({
+        title: "Sukses",
+        description: `Urusan berhasil diperbarui menjadi "${newName}".`,
+      });
+     } catch(error) {
+        console.error("Error updating urusan: ", error);
         toast({
-            title: "Gagal Memperbarui",
-            description: `Urusan "${newName}" sudah ada.`,
+            title: "Error",
+            description: "Gagal memperbarui urusan.",
             variant: "destructive",
         });
-        return;
-    }
-    setUrusanList(
-      urusanList.map((urusan) => (urusan === oldName ? newName : urusan))
-    );
-     toast({
-      title: "Sukses",
-      description: `Urusan "${oldName}" berhasil diperbarui menjadi "${newName}".`,
-    });
+     }
   };
 
-  const handleDeleteUrusan = (nameToDelete: string) => {
-    setUrusanList(urusanList.filter((urusan) => urusan !== nameToDelete));
-    toast({
-      title: "Sukses",
-      description: `Urusan "${nameToDelete}" berhasil dihapus.`,
-    });
+  const handleDeleteUrusan = async (idToDelete: string, name: string) => {
+    try {
+      const urusanDoc = doc(db, "urusan", idToDelete);
+      await deleteDoc(urusanDoc);
+      setUrusanList(urusanList.filter((urusan) => urusan.id !== idToDelete));
+      toast({
+        title: "Sukses",
+        description: `Urusan "${name}" berhasil dihapus.`,
+      });
+    } catch (error) {
+       console.error("Error deleting urusan: ", error);
+       toast({
+            title: "Error",
+            description: "Gagal menghapus urusan.",
+            variant: "destructive",
+        });
+    }
   };
   
-  if (!isClient) {
-      return null;
-  }
-
   return (
     <div className="flex flex-col h-full">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
@@ -207,10 +279,17 @@ export default function UrusanPage() {
           <CardHeader>
             <CardTitle>Daftar Urusan Pemerintahan</CardTitle>
             <CardDescription>
-                Berikut adalah daftar urusan yang dikelola (menggunakan data sementara dari local storage).
+                Berikut adalah daftar urusan yang dikelola (data dari Cloud Firestore).
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {loading ? (
+                 <div className="space-y-4">
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                 </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -220,12 +299,12 @@ export default function UrusanPage() {
               </TableHeader>
               <TableBody>
                 {urusanList.map((urusan) => (
-                  <TableRow key={urusan}>
-                    <TableCell className="font-medium">{urusan}</TableCell>
+                  <TableRow key={urusan.id}>
+                    <TableCell className="font-medium">{urusan.name}</TableCell>
                     {isAdmin && (
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                            <UrusanDialog urusan={urusan} onSave={(newName) => handleUpdateUrusan(urusan, newName)}>
+                            <UrusanDialog urusan={urusan} onSave={(newName) => handleUpdateUrusan(urusan.id, newName)}>
                                 <Button variant="ghost" size="icon">
                                     <Edit className="h-4 w-4" />
                                 </Button>
@@ -242,12 +321,12 @@ export default function UrusanPage() {
                                         <AlertDialogDescription>
                                             Tindakan ini tidak dapat dibatalkan. Ini akan menghapus urusan secara permanen.
                                             <br/><br/>
-                                            <strong>Urusan:</strong> {urusan}
+                                            <strong>Urusan:</strong> {urusan.name}
                                         </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Batal</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDeleteUrusan(urusan)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
+                                        <AlertDialogAction onClick={() => handleDeleteUrusan(urusan.id, urusan.name)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
                             </AlertDialog>
@@ -258,6 +337,7 @@ export default function UrusanPage() {
                 ))}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
       </main>
