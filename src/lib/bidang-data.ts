@@ -1,4 +1,7 @@
 
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "./firebase";
+
 export const initialBidangList: string[] = [
     "Sekretariat",
     "Bidang Destinasi Pariwisata",
@@ -7,26 +10,21 @@ export const initialBidangList: string[] = [
     "Bidang Kebudayaan",
 ];
 
-export const getBidangList = (): string[] => {
-    if (typeof window !== 'undefined') {
-        try {
-            const storedData = localStorage.getItem('bidangList');
-            if (storedData) {
-                const parsedData = JSON.parse(storedData);
-                if (Array.isArray(parsedData) && parsedData.length > 0) {
-                    return parsedData;
-                }
-            }
-        } catch (error) {
-            console.error("Failed to get bidang list from localStorage", error);
+// This function now fetches from Firestore but can be used as a fallback or for other components
+export const getBidangList = async (): Promise<string[]> => {
+    try {
+        const querySnapshot = await getDocs(collection(db, "bidang"));
+        if (querySnapshot.empty) {
+            console.log("No bidang found in Firestore, returning initial list.");
+            return initialBidangList;
         }
+        const list = querySnapshot.docs.map(doc => doc.data().name as string);
+        return list;
+    } catch (error) {
+        console.error("Error fetching bidang list from Firestore: ", error);
+        // Fallback to initial list in case of error
+        return initialBidangList;
     }
-     if (typeof window !== 'undefined') {
-        try {
-            localStorage.setItem('bidangList', JSON.stringify(initialBidangList));
-        } catch (error) {
-             console.error("Failed to set initial bidang data to localStorage", error);
-        }
-    }
-    return initialBidangList;
 };
+
+    

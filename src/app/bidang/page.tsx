@@ -3,6 +3,18 @@
 
 import { useState, useEffect } from "react";
 import {
+  collection,
+  getDocs,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  query,
+  where,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import {
   Card,
   CardContent,
   CardHeader,
@@ -43,30 +55,35 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { initialBidangList, getBidangList } from "@/lib/bidang-data";
+import { initialBidangList } from "@/lib/bidang-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
+interface BidangDoc {
+  id: string;
+  name: string;
+}
 
 const BidangDialog = ({
   bidang,
   onSave,
   children,
 }: {
-  bidang?: string;
-  onSave: (name: string) => void;
+  bidang?: BidangDoc;
+  onSave: (name: string) => Promise<void>;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState(bidang || "");
+  const [name, setName] = useState(bidang?.name || "");
 
   useEffect(() => {
     if (open) {
-      setName(bidang || "");
+      setName(bidang?.name || "");
     }
   }, [open, bidang]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (name.trim()) {
-      onSave(name.trim());
+      await onSave(name.trim());
       setOpen(false);
     }
   };
@@ -110,83 +127,136 @@ const BidangDialog = ({
 export default function BidangPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [bidangList, setBidangList] = useState<string[]>([]);
-  const [isClient, setIsClient] = useState(false);
+  const [bidangList, setBidangList] = useState<BidangDoc[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setIsClient(true);
+  const bidangCollectionRef = collection(db, "bidang");
+
+  const fetchBidang = async () => {
+    setLoading(true);
     try {
-      const storedData = localStorage.getItem("bidangList");
-      if (storedData) {
-        setBidangList(JSON.parse(storedData));
+      const querySnapshot = await getDocs(bidangCollectionRef);
+      if (querySnapshot.empty) {
+        const batch = writeBatch(db);
+        initialBidangList.forEach((name) => {
+          const docRef = doc(bidangCollectionRef);
+          batch.set(docRef, { name });
+        });
+        await batch.commit();
+        
+        const seededSnapshot = await getDocs(bidangCollectionRef);
+        const seededData = seededSnapshot.docs.map((doc) => ({
+          id: doc.id,
+          name: doc.data().name,
+        }));
+        setBidangList(seededData);
       } else {
-        setBidangList(initialBidangList);
-        localStorage.setItem("bidangList", JSON.stringify(initialBidangList));
+        const data = querySnapshot.docs.map((doc) => ({
+          id: doc.id,
+          name: doc.data().name,
+        }));
+        setBidangList(data);
       }
     } catch (error) {
-      console.error("Failed to access localStorage", error);
-      setBidangList(initialBidangList);
+      console.error("Error fetching bidang: ", error);
+      toast({
+        title: "Error",
+        description: "Gagal memuat data bidang. Pastikan aturan Firestore sudah benar.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
-  }, []);
-
+  };
+  
   useEffect(() => {
-    if (isClient) {
-      try {
-        localStorage.setItem("bidangList", JSON.stringify(bidangList));
-      } catch (error) {
-        console.error("Failed to save to localStorage", error);
-      }
-    }
-  }, [bidangList, isClient]);
+    fetchBidang();
+  }, []);
   
   const isAdmin = user?.role === "admin";
 
-  const handleAddBidang = (name: string) => {
-    if (bidangList.includes(name)) {
+  const handleAddBidang = async (name: string) => {
+    try {
+      const q = query(bidangCollectionRef, where("name", "==", name));
+      const querySnapshot = await getDocs(q);
+      if (!querySnapshot.empty) {
         toast({
             title: "Gagal Menambah",
             description: `Bidang "${name}" sudah ada.`,
             variant: "destructive",
         });
         return;
+      }
+      
+      const docRef = await addDoc(bidangCollectionRef, { name });
+      setBidangList([...bidangList, { id: docRef.id, name }]);
+      toast({
+        title: "Sukses",
+        description: `Bidang "${name}" berhasil ditambahkan.`,
+      });
+    } catch (error) {
+      console.error("Error adding bidang: ", error);
+      toast({
+        title: "Error",
+        description: "Gagal menambahkan bidang.",
+        variant: "destructive",
+      });
     }
-    setBidangList([...bidangList, name]);
-    toast({
-      title: "Sukses",
-      description: `Bidang "${name}" berhasil ditambahkan.`,
-    });
   };
 
-  const handleUpdateBidang = (oldName: string, newName: string) => {
-    if (bidangList.includes(newName) && oldName !== newName) {
+  const handleUpdateBidang = async (id: string, newName: string) => {
+     try {
+       const q = query(bidangCollectionRef, where("name", "==", newName));
+       const querySnapshot = await getDocs(q);
+       const isDuplicate = !querySnapshot.empty && querySnapshot.docs.some(doc => doc.id !== id);
+
+       if (isDuplicate) {
+         toast({
+           title: "Gagal Memperbarui",
+           description: `Bidang "${newName}" sudah ada.`,
+           variant: "destructive",
+         });
+         return;
+       }
+
+      const bidangDoc = doc(db, "bidang", id);
+      await updateDoc(bidangDoc, { name: newName });
+      setBidangList(
+        bidangList.map((bidang) => (bidang.id === id ? { ...bidang, name: newName } : bidang))
+      );
+      toast({
+        title: "Sukses",
+        description: `Bidang berhasil diperbarui menjadi "${newName}".`,
+      });
+     } catch(error) {
+        console.error("Error updating bidang: ", error);
         toast({
-            title: "Gagal Memperbarui",
-            description: `Bidang "${newName}" sudah ada.`,
+            title: "Error",
+            description: "Gagal memperbarui bidang.",
             variant: "destructive",
         });
-        return;
+     }
+  };
+
+  const handleDeleteBidang = async (idToDelete: string, name: string) => {
+    try {
+      const bidangDoc = doc(db, "bidang", idToDelete);
+      await deleteDoc(bidangDoc);
+      setBidangList(bidangList.filter((bidang) => bidang.id !== idToDelete));
+      toast({
+        title: "Sukses",
+        description: `Bidang "${name}" berhasil dihapus.`,
+      });
+    } catch (error) {
+       console.error("Error deleting bidang: ", error);
+       toast({
+            title: "Error",
+            description: "Gagal menghapus bidang.",
+            variant: "destructive",
+        });
     }
-    setBidangList(
-      bidangList.map((bidang) => (bidang === oldName ? newName : bidang))
-    );
-     toast({
-      title: "Sukses",
-      description: `Bidang "${oldName}" berhasil diperbarui menjadi "${newName}".`,
-    });
   };
-
-  const handleDeleteBidang = (nameToDelete: string) => {
-    setBidangList(bidangList.filter((bidang) => bidang !== nameToDelete));
-    toast({
-      title: "Sukses",
-      description: `Bidang "${nameToDelete}" berhasil dihapus.`,
-    });
-  };
-
-  if (!isClient) {
-      return null;
-  }
-
+  
   return (
     <div className="flex flex-col h-full">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
@@ -207,10 +277,17 @@ export default function BidangPage() {
           <CardHeader>
             <CardTitle>Daftar Bidang/Bagian Penanggung Jawab</CardTitle>
             <CardDescription>
-                Berikut adalah daftar bidang/bagian yang dapat dipilih sebagai penanggung jawab IKU.
+                Berikut adalah daftar bidang/bagian yang dapat dipilih sebagai penanggung jawab IKU (data dari Cloud Firestore).
             </CardDescription>
           </CardHeader>
           <CardContent>
+             {loading ? (
+                 <div className="space-y-4">
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                 </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -220,12 +297,12 @@ export default function BidangPage() {
               </TableHeader>
               <TableBody>
                 {bidangList.map((bidang) => (
-                  <TableRow key={bidang}>
-                    <TableCell className="font-medium">{bidang}</TableCell>
+                  <TableRow key={bidang.id}>
+                    <TableCell className="font-medium">{bidang.name}</TableCell>
                     {isAdmin && (
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                            <BidangDialog bidang={bidang} onSave={(newName) => handleUpdateBidang(bidang, newName)}>
+                            <BidangDialog bidang={bidang} onSave={(newName) => handleUpdateBidang(bidang.id, newName)}>
                                 <Button variant="ghost" size="icon">
                                     <Edit className="h-4 w-4" />
                                 </Button>
@@ -242,12 +319,12 @@ export default function BidangPage() {
                                         <AlertDialogDescription>
                                             Tindakan ini tidak dapat dibatalkan. Ini akan menghapus bidang/bagian secara permanen.
                                             <br/><br/>
-                                            <strong>Bidang:</strong> {bidang}
+                                            <strong>Bidang:</strong> {bidang.name}
                                         </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Batal</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDeleteBidang(bidang)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
+                                        <AlertDialogAction onClick={() => handleDeleteBidang(bidang.id, bidang.name)} className="bg-destructive hover:bg-destructive/90">Hapus</AlertDialogAction>
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
                             </AlertDialog>
@@ -258,9 +335,12 @@ export default function BidangPage() {
                 ))}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
       </main>
     </div>
   );
 }
+
+    
