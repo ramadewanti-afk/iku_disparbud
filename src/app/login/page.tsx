@@ -16,13 +16,14 @@ import type { AppSettings } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function LoginPage() {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login } = useAuth();
+  const { login, loading: authLoading } = useAuth();
   const router = useRouter();
   const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -32,24 +33,28 @@ export default function LoginPage() {
         } catch (e) {
             console.error("Failed to load settings");
         } finally {
-            setLoading(false);
+            setSettingsLoading(false);
         }
     };
     fetchSettings();
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const loggedIn = login(username, password);
-    if (loggedIn) {
-      router.push('/dashboard');
-    } else {
-      setError('Username atau password salah.');
+    setIsSubmitting(true);
+    const loggedIn = await login(email, password);
+    if (!loggedIn) {
+      // Error is handled by the toast in auth-context, but you could set a local error too
+      setError('Email atau password salah.');
     }
+    // No need to router.push here, the AuthProvider's useEffect will handle it.
+    setIsSubmitting(false);
   };
+  
+  const isLoading = authLoading || settingsLoading;
 
-  if (loading || !settings) {
+  if (isLoading || !settings) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Card className="w-full max-w-sm">
@@ -101,13 +106,13 @@ export default function LoginPage() {
                 </Alert>
             )}
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
-                id="username"
-                type="text"
-                placeholder="cth: admin"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                id="email"
+                type="email"
+                placeholder="cth: admin@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -116,14 +121,14 @@ export default function LoginPage() {
               <Input
                 id="password"
                 type="password"
-                placeholder="cth: admin"
+                placeholder="cth: password123"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </div>
-            <Button type="submit" className="w-full">
-              Masuk
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Memproses...' : 'Masuk'}
             </Button>
           </form>
         </CardContent>

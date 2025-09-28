@@ -39,7 +39,7 @@ const protectedRoutes = [
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const { user, logout } = useAuth();
+    const { user, logout, loading: authLoading } = useAuth();
     const [settings, setSettings] = useState<AppSettings | null>(null);
 
      useEffect(() => {
@@ -72,8 +72,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         return <>{children}</>;
     }
 
-    if (!user || !settings) {
-        // This case should be handled by the AuthProvider redirect,
+    if (authLoading || !user || !settings) {
+        // This case is handled by the AuthProvider redirect,
         // but as a fallback, we render nothing or a loading skeleton.
         return null;
     }
@@ -116,11 +116,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     <div className="flex items-center gap-3 p-2">
                         <Avatar className="h-9 w-9">
                             <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">
-                                {user.username.charAt(0).toUpperCase()}
+                                {user.email.charAt(0).toUpperCase()}
                             </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
-                            <span className="text-sm font-medium text-sidebar-foreground">{user.username}</span>
+                            <span className="text-sm font-medium text-sidebar-foreground">{user.email}</span>
                             <span className="text-xs text-muted-foreground">{user.role}</span>
                         </div>
                         <Button variant="ghost" size="icon" className="ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent" onClick={logout}>

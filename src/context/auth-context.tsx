@@ -3,26 +3,25 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 type Role = 'admin' | 'user';
 
-interface User {
-  username: string;
+interface AppUser {
+  email: string;
   role: Role;
 }
 
 interface AuthContextType {
-  user: User | null;
-  login: (username: string, password: string) => boolean;
+  user: AppUser | null;
+  login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
+  loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const DUMMY_USERS: Record<string, { password: string; role: Role }> = {
-  admin: { password: 'admin', role: 'admin' },
-  user: { password: 'user', role: 'user' },
-};
 
 const protectedRoutes = [
     "/dashboard",
@@ -36,23 +35,28 @@ const protectedRoutes = [
 ];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
+  const { toast } = useToast();
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
+      if (firebaseUser && firebaseUser.email) {
+        // Simple role assignment based on email. For production, use custom claims.
+        const role: Role = firebaseUser.email.startsWith('admin') ? 'admin' : 'user';
+        setUser({ email: firebaseUser.email, role: role });
+      } else {
+        setUser(null);
       }
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-    } finally {
       setLoading(false);
-    }
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, []);
+
 
   useEffect(() => {
     if (loading) return; 
@@ -61,37 +65,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!user && isProtectedRoute) {
       router.push('/login');
-    } else if (user && pathname === '/login') {
+    } else if (user && (pathname === '/login' || pathname === '/')) {
       router.push('/dashboard');
     }
   }, [user, pathname, router, loading]);
 
-  const login = (username: string, password: string): boolean => {
-    const foundUser = DUMMY_USERS[username];
-    if (foundUser && foundUser.password === password) {
-      const userToStore = { username, role: foundUser.role };
-      setUser(userToStore);
-      try {
-        localStorage.setItem('user', JSON.stringify(userToStore));
-      } catch (error) {
-        console.error("Failed to save user to localStorage", error);
-      }
-      return true;
+  const login = async (email: string, password: string): Promise<boolean> => {
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+        return true;
+    } catch (error: any) {
+        let errorMessage = "Terjadi kesalahan saat login.";
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            errorMessage = "Email atau password yang Anda masukkan salah.";
+        }
+        toast({
+            title: "Login Gagal",
+            description: errorMessage,
+            variant: "destructive",
+        });
+        console.error("Firebase login error:", error);
+        return false;
     }
-    return false;
   };
 
-  const logout = () => {
-    setUser(null);
-     try {
-      localStorage.removeItem('user');
-    } catch (error) {
-        console.error("Failed to remove user from localStorage", error);
+  const logout = async () => {
+    try {
+        await signOut(auth);
+        router.push('/login');
+    } catch(error) {
+        console.error("Error signing out: ", error);
+        toast({
+            title: "Error",
+            description: "Gagal untuk logout.",
+            variant: "destructive",
+        });
     }
-    router.push('/login');
   };
 
-  const value = { user, login, logout };
+  const value = { user, login, logout, loading };
   
   const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
