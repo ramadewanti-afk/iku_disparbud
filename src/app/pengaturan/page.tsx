@@ -29,10 +29,12 @@ export default function PengaturanPage() {
   const { control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<AppSettings>();
 
   useEffect(() => {
+    // Redirect non-admin users immediately if user object is available
     if (user && user.role !== 'admin') {
       router.push('/dashboard');
+      return; // Stop further execution for non-admins
     }
-    
+
     const fetchSettings = async () => {
         setLoading(true);
         try {
@@ -49,8 +51,13 @@ export default function PengaturanPage() {
         }
     };
 
+    // Only fetch settings if the user is an admin
     if (user?.role === 'admin') {
         fetchSettings();
+    } else if (!user) {
+        // If user is not yet loaded, we wait. The effect will re-run when user changes.
+        // We set loading to false for the case where the user is null and not loading (e.g. logged out)
+        setLoading(false);
     }
   }, [user, router, reset, toast]);
 
@@ -71,7 +78,8 @@ export default function PengaturanPage() {
     }
   };
   
-  if (user?.role !== 'admin') {
+  if (!user || user.role !== 'admin') {
+    // Render nothing or a loading/access-denied message while redirecting or for non-admins
     return null;
   }
   
