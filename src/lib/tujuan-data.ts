@@ -1,19 +1,20 @@
-import { initialTujuanData } from "./data";
-import type { TujuanData } from "./types";
 
-export const getTujuanData = (): TujuanData[] => {
-    if (typeof window !== 'undefined') {
-        try {
-            const storedData = localStorage.getItem('tujuanData');
-            if (storedData) {
-                const parsedData = JSON.parse(storedData);
-                if (Array.isArray(parsedData) && parsedData.length > 0) {
-                    return parsedData;
-                }
-            }
-        } catch (error) {
-            console.error("Failed to get tujuan data from localStorage", error);
+import { collection, getDocs, query } from "firebase/firestore";
+import { db } from "./firebase";
+import type { TujuanData } from "./types";
+import { initialTujuanData } from "./data";
+
+
+export const getTujuanData = async (): Promise<TujuanData[]> => {
+    try {
+        const q = query(collection(db, "tujuan"));
+        const querySnapshot = await getDocs(q);
+        if (querySnapshot.empty) {
+            return initialTujuanData; // Fallback to initial data if collection is empty
         }
+        return querySnapshot.docs.map(doc => doc.data() as TujuanData);
+    } catch (error) {
+        console.error("Error fetching tujuan data from Firestore: ", error);
+        return initialTujuanData; // Fallback on error
     }
-    return initialTujuanData;
 };

@@ -4,6 +4,17 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useForm, Controller } from "react-hook-form";
 import {
+  collection,
+  getDocs,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  query,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import {
   Card,
   CardContent,
   CardHeader,
@@ -46,9 +57,10 @@ import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import type { SasaranData, TujuanData } from "@/lib/types";
-import { getSasaranData, initialSasaranData } from '@/lib/sasaran-data';
+import { initialSasaranData } from '@/lib/sasaran-data';
 import { getTujuanData } from '@/lib/tujuan-data';
 import { getUrusanList } from '@/lib/urusan-data';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type SasaranFormValues = Omit<SasaranData, 'id'>;
 
@@ -160,32 +172,50 @@ export default function SasaranPage() {
     const [sasaranList, setSasaranList] = useState<SasaranData[]>([]);
     const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
     const [urusanList, setUrusanList] = useState<string[]>([]);
-    const [isClient, setIsClient] = useState(false);
+    const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        setIsClient(true);
+    const sasaranCollectionRef = collection(db, "sasaran");
+
+    const fetchData = async () => {
+        setLoading(true);
         try {
-            const storedSasaran = localStorage.getItem('sasaranData');
-            setSasaranList(storedSasaran ? JSON.parse(storedSasaran) : initialSasaranData);
-            setTujuanList(getTujuanData());
-            setUrusanList(getUrusanList());
-        } catch (error) {
-            console.error("Failed to access localStorage", error);
-            setSasaranList(initialSasaranData);
-            setTujuanList(getTujuanData());
-            setUrusanList(getUrusanList());
-        }
-    }, []);
+            const [urusan, tujuan, sasaran] = await Promise.all([
+                getUrusanList(),
+                getTujuanData(),
+                getDocs(sasaranCollectionRef)
+            ]);
 
-    useEffect(() => {
-        if (isClient) {
-            try {
-                localStorage.setItem('sasaranData', JSON.stringify(sasaranList));
-            } catch (error) {
-                console.error("Failed to save to localStorage", error);
+            setUrusanList(urusan);
+            setTujuanList(tujuan);
+            
+            if (sasaran.empty) {
+                 const batch = writeBatch(db);
+                 initialSasaranData.forEach((item) => {
+                    const docRef = doc(sasaranCollectionRef, item.id);
+                    batch.set(docRef, item);
+                });
+                await batch.commit();
+                setSasaranList(initialSasaranData);
+            } else {
+                 const data = sasaran.docs.map(doc => doc.data() as SasaranData);
+                 setSasaranList(data);
             }
+
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            toast({
+                title: "Error",
+                description: "Gagal memuat data dari Firestore.",
+                variant: "destructive"
+            });
+        } finally {
+            setLoading(false);
         }
-    }, [sasaranList, isClient]);
+    };
+    
+    useEffect(() => {
+        fetchData();
+    }, []);
 
     const isAdmin = user?.role === "admin";
 
@@ -194,40 +224,60 @@ export default function SasaranPage() {
         return tujuan ? tujuan.description : "Tujuan tidak ditemukan";
     };
 
-    const handleAddSasaran = (data: SasaranFormValues) => {
-        const newSasaran: SasaranData = {
-            ...data,
-            id: `sasaran-${Date.now()}`,
-        };
-        setSasaranList([...sasaranList, newSasaran]);
-        toast({
-            title: "Sukses",
-            description: `Sasaran "${data.description}" berhasil ditambahkan.`,
-        });
+    const handleAddSasaran = async (data: SasaranFormValues) => {
+        try {
+            const newId = `sasaran-${Date.now()}`;
+            const newSasaran: SasaranData = { id: newId, ...data };
+            const docRef = doc(db, "sasaran", newId);
+            await addDoc(sasaranCollectionRef, newSasaran);
+            
+            setSasaranList(prev => [...prev, newSasaran]);
+            toast({
+                title: "Sukses",
+                description: `Sasaran "${data.description}" berhasil ditambahkan.`,
+            });
+            fetchData();
+        } catch (error) {
+            console.error("Error adding sasaran:", error);
+            toast({ title: "Error", description: "Gagal menambahkan sasaran.", variant: "destructive" });
+        }
     };
 
-    const handleUpdateSasaran = (id: string, data: SasaranFormValues) => {
-        setSasaranList(
-            sasaranList.map((sasaran) => (sasaran.id === id ? { ...sasaran, ...data } : sasaran))
-        );
-        toast({
-            title: "Sukses",
-            description: `Sasaran berhasil diperbarui.`,
-        });
+    const handleUpdateSasaran = async (id: string, data: SasaranFormValues) => {
+         try {
+            const docRef = doc(db, "sasaran", id);
+            await updateDoc(docRef, data as { [x: string]: any });
+
+            setSasaranList(prev => prev.map(s => s.id === id ? { ...s, ...data } : s));
+            toast({
+                title: "Sukses",
+                description: `Sasaran berhasil diperbarui.`,
+            });
+        } catch (error) {
+            console.error("Error updating sasaran:", error);
+            toast({ title: "Error", description: "Gagal memperbarui sasaran.", variant: "destructive" });
+        }
     };
 
-    const handleDeleteSasaran = (idToDelete: string) => {
-        const sasaranToDelete = sasaranList.find(t => t.id === idToDelete);
+    const handleDeleteSasaran = async (idToDelete: string) => {
+        const sasaranToDelete = sasaranList.find(s => s.id === idToDelete);
         if (!sasaranToDelete) return;
 
-        setSasaranList(sasaranList.filter((sasaran) => sasaran.id !== idToDelete));
-        toast({
-            title: "Sukses",
-            description: `Sasaran "${sasaranToDelete.description}" berhasil dihapus.`,
-        });
+        try {
+            await deleteDoc(doc(db, "sasaran", idToDelete));
+            setSasaranList(prev => prev.filter(s => s.id !== idToDelete));
+            toast({
+                title: "Sukses",
+                description: `Sasaran "${sasaranToDelete.description}" berhasil dihapus.`,
+            });
+        } catch (error) {
+            console.error("Error deleting sasaran:", error);
+            toast({ title: "Error", description: "Gagal menghapus sasaran.", variant: "destructive" });
+        }
     };
 
     const groupedSasaran = useMemo(() => {
+        if (loading) return [];
         return urusanList.map(urusan => {
             const tujuanInUrusan = tujuanList.filter(t => t.urusan === urusan);
             const tujuanIds = tujuanInUrusan.map(t => t.id);
@@ -236,13 +286,30 @@ export default function SasaranPage() {
                 urusan,
                 tujuanList: tujuanInUrusan,
                 sasaranList: sasaranInUrusan,
-                hasContent: sasaranInUrusan.length > 0
+                hasContent: tujuanInUrusan.length > 0
             };
         }).filter(group => group.hasContent || isAdmin);
-    }, [urusanList, tujuanList, sasaranList, isAdmin]);
+    }, [urusanList, tujuanList, sasaranList, isAdmin, loading]);
 
-    if (!isClient) {
-        return null;
+    if (loading) {
+         return (
+            <div className="flex flex-col h-full">
+                <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
+                     <div className="flex-1">
+                        <h1 className="text-2xl font-bold font-headline">Sasaran Strategis</h1>
+                    </div>
+                </header>
+                <main className="flex-1 p-4 md:p-8 space-y-6">
+                    <Card>
+                        <CardHeader><Skeleton className="h-8 w-1/4" /></CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-10 w-full" />
+                             <Skeleton className="h-10 w-full mt-2" />
+                        </CardContent>
+                    </Card>
+                </main>
+            </div>
+         )
     }
 
     return (
@@ -329,7 +396,7 @@ export default function SasaranPage() {
                         </CardContent>
                     </Card>
                 ))}
-                {groupedSasaran.length === 0 && (
+                {groupedSasaran.length === 0 && !loading && (
                      <Card>
                         <CardHeader>
                             <CardTitle>Belum Ada Data</CardTitle>
