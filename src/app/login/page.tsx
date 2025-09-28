@@ -45,8 +45,7 @@ export default function LoginPage() {
     setIsSubmitting(true);
     const loggedIn = await login(email, password);
     if (!loggedIn) {
-      // Error is handled by the toast in auth-context, but you could set a local error too
-      setError('Email atau password salah.');
+      setError('Email atau password salah. Silakan periksa kembali kredensial Anda.');
     }
     // No need to router.push here, the AuthProvider's useEffect will handle it.
     setIsSubmitting(false);

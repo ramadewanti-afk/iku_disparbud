@@ -76,14 +76,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return true;
     } catch (error: any) {
         let errorMessage = "Terjadi kesalahan saat login.";
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        // https://firebase.google.com/docs/reference/js/auth#autherrorcodes
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
             errorMessage = "Email atau password yang Anda masukkan salah.";
         }
-        toast({
-            title: "Login Gagal",
-            description: errorMessage,
-            variant: "destructive",
-        });
+        
+        // We show the error on the login page itself, so the toast is redundant.
+        // toast({
+        //     title: "Login Gagal",
+        //     description: errorMessage,
+        //     variant: "destructive",
+        // });
+        
         console.error("Firebase login error:", error);
         return false;
     }
