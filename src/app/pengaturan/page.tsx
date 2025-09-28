@@ -54,27 +54,12 @@ const SettingsSkeleton = () => (
   </div>
 );
 
-
-export default function PengaturanPage() {
-  const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
+function AdminSettingsPage() {
   const { toast } = useToast();
   const [settingsLoading, setSettingsLoading] = useState(true);
   const { control, handleSubmit, reset, formState: { errors, isDirty, isSubmitting } } = useForm<AppSettings>();
 
   useEffect(() => {
-    // Wait until authentication is resolved before doing anything
-    if (authLoading) {
-      return;
-    }
-
-    // If auth is resolved, but there's no user or the user is not an admin, redirect.
-    if (!user || user.role !== 'admin') {
-      router.push('/dashboard');
-      return; // Stop execution to prevent fetching settings
-    }
-
-    // If we reach here, user is an admin. Proceed to fetch settings.
     const fetchSettings = async () => {
       try {
         const currentSettings = await getSettings();
@@ -91,9 +76,8 @@ export default function PengaturanPage() {
     };
     
     fetchSettings();
-    
-  }, [user, authLoading, router, reset, toast]);
-
+  }, [reset, toast]);
+  
   const onSubmit = async (data: AppSettings) => {
     try {
         await saveSettings(data);
@@ -110,16 +94,9 @@ export default function PengaturanPage() {
         });
     }
   };
-  
-  // While auth is loading OR user is confirmed as admin but settings are still loading, show skeleton.
-  if (authLoading || settingsLoading) {
-    return <SettingsSkeleton />;
-  }
 
-  // If we reach here, it means auth is done, user is an admin, and settings are loaded.
-  // We add an extra check just in case.
-  if (user?.role !== 'admin') {
-    return <SettingsSkeleton />; // Or null, to prevent flash of content before redirect completes.
+  if (settingsLoading) {
+    return <SettingsSkeleton />;
   }
 
   return (
@@ -226,3 +203,32 @@ export default function PengaturanPage() {
     </div>
   );
 }
+
+
+export default function PengaturanPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Redirect only after auth state is resolved and user is not an admin
+    if (!authLoading && (!user || user.role !== 'admin')) {
+      router.push('/dashboard');
+    }
+  }, [user, authLoading, router]);
+
+  // While authenticating, show a skeleton loader
+  if (authLoading) {
+    return <SettingsSkeleton />;
+  }
+
+  // If authenticated and is an admin, show the settings page.
+  // The useEffect above handles the non-admin case.
+  if (user && user.role === 'admin') {
+    return <AdminSettingsPage />;
+  }
+
+  // Fallback for the brief moment before redirection happens
+  return <SettingsSkeleton />;
+}
+
+    
