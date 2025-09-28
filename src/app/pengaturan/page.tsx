@@ -19,35 +19,96 @@ import { useAuth } from "@/context/auth-context";
 import { getSettings, saveSettings } from '@/lib/settings-data';
 import type { AppSettings } from '@/lib/types';
 import { useRouter } from 'next/navigation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PengaturanPage() {
   const { user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const [isClient, setIsClient] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<AppSettings>();
 
   useEffect(() => {
-    setIsClient(true);
     if (user && user.role !== 'admin') {
       router.push('/dashboard');
     }
-    const currentSettings = getSettings();
-    reset(currentSettings);
-  }, [user, router, reset]);
+    
+    const fetchSettings = async () => {
+        setLoading(true);
+        try {
+            const currentSettings = await getSettings();
+            reset(currentSettings);
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: "Gagal memuat pengaturan dari database.",
+                variant: "destructive",
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  const onSubmit = (data: AppSettings) => {
-    saveSettings(data);
-    reset(data); // reset form to the new values to make isDirty false
-    toast({
-      title: "Sukses",
-      description: "Pengaturan berhasil disimpan. Mungkin diperlukan refresh halaman untuk melihat semua perubahan.",
-    });
+    if (user?.role === 'admin') {
+        fetchSettings();
+    }
+  }, [user, router, reset, toast]);
+
+  const onSubmit = async (data: AppSettings) => {
+    try {
+        await saveSettings(data);
+        reset(data); // reset form to the new values to make isDirty false
+        toast({
+        title: "Sukses",
+        description: "Pengaturan berhasil disimpan. Mungkin diperlukan refresh halaman untuk melihat semua perubahan.",
+        });
+    } catch (error) {
+        toast({
+            title: "Error",
+            description: "Gagal menyimpan pengaturan.",
+            variant: "destructive",
+        });
+    }
   };
   
-  if (!isClient || user?.role !== 'admin') {
+  if (user?.role !== 'admin') {
     return null;
   }
+  
+  if (loading) {
+    return (
+      <div className="flex flex-col h-full">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold font-headline">Pengaturan Aplikasi</h1>
+          </div>
+        </header>
+        <main className="flex-1 p-4 md:p-8">
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-8 w-1/3" />
+                    <Skeleton className="h-4 w-2/3 mt-2" />
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <Skeleton className="h-4 w-1/4" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                     <div className="space-y-2">
+                        <Skeleton className="h-4 w-1/4" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                     <div className="space-y-2">
+                        <Skeleton className="h-4 w-1/4" />
+                        <Skeleton className="h-20 w-full" />
+                    </div>
+                </CardContent>
+            </Card>
+        </main>
+      </div>
+    );
+  }
+
 
   return (
     <div className="flex flex-col h-full">
@@ -151,5 +212,3 @@ export default function PengaturanPage() {
     </div>
   );
 }
-
-    

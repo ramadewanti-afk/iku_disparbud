@@ -54,16 +54,15 @@ export default function PublicDashboardPage() {
     setLoading(true);
     const fetchData = async () => {
         try {
-            const appSettings = getSettings();
-            setSettings(appSettings);
-
-            const [urusan, tujuan, sasaran, ikuSnapshot] = await Promise.all([
+            const [appSettings, urusan, tujuan, sasaran, ikuSnapshot] = await Promise.all([
+                getSettings(),
                 getUrusanList(),
                 getTujuanData(),
                 getSasaranData(),
                 getDocs(query(collection(db, "iku")))
             ]);
-
+            
+            setSettings(appSettings);
             setUrusanList(urusan);
             setTujuanList(tujuan);
             setSasaranList(sasaran);

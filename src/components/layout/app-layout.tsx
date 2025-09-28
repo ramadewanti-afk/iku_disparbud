@@ -43,10 +43,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     const [settings, setSettings] = useState<AppSettings | null>(null);
 
      useEffect(() => {
+        const fetchSettings = async () => {
+            const appSettings = await getSettings();
+            setSettings(appSettings);
+        };
+        
         if (typeof window !== 'undefined') {
-            setSettings(getSettings());
+            fetchSettings();
         }
-    }, []);
+    }, [pathname]); // Refetch on path change to reflect new settings
 
     const menuItems = [
         { href: "/dashboard", icon: <LayoutDashboard />, label: "Dashboard" },
@@ -69,7 +74,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
     if (!user || !settings) {
         // This case should be handled by the AuthProvider redirect,
-        // but as a fallback, we render nothing.
+        // but as a fallback, we render nothing or a loading skeleton.
         return null;
     }
 

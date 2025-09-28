@@ -28,7 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle } from "lucide-react";
-import type { IKUData, AppSettings, TujuanData, SasaranData, BidangDoc } from "@/lib/types";
+import type { IKUData, AppSettings, TujuanData, SasaranData } from "@/lib/types";
 import { Textarea } from "../ui/textarea";
 import { getSettings } from "@/lib/settings-data";
 
@@ -74,22 +74,23 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   React.useEffect(() => {
     const fetchData = async () => {
         try {
-            const [urusanSnapshot, tujuanSnapshot, sasaranSnapshot, bidangSnapshot] = await Promise.all([
+            const [urusanSnapshot, tujuanSnapshot, sasaranSnapshot, bidangSnapshot, appSettings] = await Promise.all([
                 getDocs(collection(db, "urusan")),
                 getDocs(collection(db, "tujuan")),
                 getDocs(collection(db, "sasaran")),
-                getDocs(collection(db, "bidang"))
+                getDocs(collection(db, "bidang")),
+                getSettings()
             ]);
             setUrusanList(urusanSnapshot.docs.map(doc => doc.data().name));
             setTujuanData(tujuanSnapshot.docs.map(doc => doc.data() as TujuanData));
             setSasaranData(sasaranSnapshot.docs.map(doc => doc.data() as SasaranData));
             setBidangList(bidangSnapshot.docs.map(doc => doc.data().name));
+            setSettings(appSettings);
         } catch (error) {
             console.error("Error fetching data for form: ", error);
         }
     };
     fetchData();
-    setSettings(getSettings());
   }, []);
 
 
@@ -437,5 +438,3 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
-
-    

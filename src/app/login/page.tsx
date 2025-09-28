@@ -13,6 +13,7 @@ import { DynamicAppLogo } from '@/components/icons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getSettings } from '@/lib/settings-data';
 import type { AppSettings } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -21,9 +22,20 @@ export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setSettings(getSettings());
+    const fetchSettings = async () => {
+        try {
+            const appSettings = await getSettings();
+            setSettings(appSettings);
+        } catch (e) {
+            console.error("Failed to load settings");
+        } finally {
+            setLoading(false);
+        }
+    };
+    fetchSettings();
   }, []);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -37,8 +49,35 @@ export default function LoginPage() {
     }
   };
 
-  if (!settings) {
-    return null;
+  if (loading || !settings) {
+    return (
+        <div className="flex items-center justify-center min-h-screen bg-background">
+            <Card className="w-full max-w-sm">
+                <CardHeader className="text-center">
+                    <div className="flex justify-center items-center gap-2 mb-4">
+                        <Skeleton className="h-8 w-8 rounded-full" />
+                        <Skeleton className="h-8 w-32" />
+                    </div>
+                    <Skeleton className="h-6 w-24 mx-auto" />
+                    <Skeleton className="h-4 w-48 mx-auto mt-2" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="space-y-2">
+                        <Skeleton className="h-4 w-16" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                     <div className="space-y-2">
+                        <Skeleton className="h-4 w-16" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                     <Skeleton className="h-10 w-full" />
+                </CardContent>
+                 <CardFooter className="flex justify-center">
+                     <Skeleton className="h-4 w-36" />
+                </CardFooter>
+            </Card>
+        </div>
+    );
   }
 
   return (
