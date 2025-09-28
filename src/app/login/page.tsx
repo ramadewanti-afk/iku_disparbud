@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -83,9 +82,6 @@ export default function LoginPage() {
                 required
               />
             </div>
-             <p className="text-xs text-muted-foreground pt-2">
-                Hint: Coba gunakan `admin`/`admin` atau `user`/`user`.
-            </p>
             <Button type="submit" className="w-full">
               Masuk
             </Button>
