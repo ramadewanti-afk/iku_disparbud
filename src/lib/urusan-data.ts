@@ -1,19 +1,22 @@
 
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "./firebase";
+
 export const initialUrusanList: string[] = ["Pariwisata", "Kebudayaan"];
 
-export const getUrusanList = (): string[] => {
-    if (typeof window !== 'undefined') {
-        try {
-            const storedData = localStorage.getItem('urusanList');
-            if (storedData) {
-                const parsedData = JSON.parse(storedData);
-                if (Array.isArray(parsedData) && parsedData.length > 0) {
-                    return parsedData;
-                }
-            }
-        } catch (error) {
-            console.error("Failed to get urusan list from localStorage", error);
+// This function now fetches from Firestore but can be used as a fallback or for other components
+export const getUrusanList = async (): Promise<string[]> => {
+    try {
+        const querySnapshot = await getDocs(collection(db, "urusan"));
+        if (querySnapshot.empty) {
+            console.log("No urusan found in Firestore, returning initial list.");
+            return initialUrusanList;
         }
+        const list = querySnapshot.docs.map(doc => doc.data().name as string);
+        return list;
+    } catch (error) {
+        console.error("Error fetching urusan list from Firestore: ", error);
+        // Fallback to initial list in case of error
+        return initialUrusanList;
     }
-    return initialUrusanList;
 };

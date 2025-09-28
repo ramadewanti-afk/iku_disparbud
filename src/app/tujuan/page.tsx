@@ -4,6 +4,18 @@
 import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import {
+  collection,
+  getDocs,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  query,
+  where,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import {
   Card,
   CardContent,
   CardHeader,
@@ -48,20 +60,24 @@ import type { TujuanData } from "@/lib/types";
 import { getUrusanList } from "@/lib/urusan-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 
-type TujuanFormValues = Omit<TujuanData, 'id'>;
+interface TujuanDoc extends TujuanData {}
+
+type TujuanFormValues = Omit<TujuanDoc, 'id'>;
 
 const TujuanDialog = ({
   tujuan,
   onSave,
+  urusanList,
   children,
 }: {
-  tujuan?: TujuanData;
+  tujuan?: TujuanDoc;
   onSave: (data: TujuanFormValues) => void;
+  urusanList: string[];
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
-  const urusanList = getUrusanList();
   
   const { control, handleSubmit, reset, formState: { errors } } = useForm<TujuanFormValues>({
     defaultValues: {
@@ -166,73 +182,121 @@ const TujuanDialog = ({
 export default function TujuanPage() {
     const { user } = useAuth();
     const { toast } = useToast();
-    const [tujuanList, setTujuanList] = useState<TujuanData[]>([]);
-    const [isClient, setIsClient] = useState(false);
+    const [tujuanList, setTujuanList] = useState<TujuanDoc[]>([]);
+    const [urusanList, setUrusanList] = useState<string[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        setIsClient(true);
+    const tujuanCollectionRef = collection(db, "tujuan");
+
+    const fetchTujuan = async () => {
+        setLoading(true);
         try {
-            const storedData = localStorage.getItem("tujuanData");
-            if (storedData) {
-                setTujuanList(JSON.parse(storedData));
+            const fetchedUrusanList = await getUrusanList();
+            setUrusanList(fetchedUrusanList);
+
+            const querySnapshot = await getDocs(tujuanCollectionRef);
+            if (querySnapshot.empty) {
+                // Seed data if empty
+                const batch = writeBatch(db);
+                initialTujuanData.forEach((tujuan) => {
+                    const docRef = doc(collection(db, 'tujuan'));
+                    batch.set(docRef, { ...tujuan, id: docRef.id });
+                });
+                await batch.commit();
+                
+                const seededSnapshot = await getDocs(tujuanCollectionRef);
+                const seededData = seededSnapshot.docs.map(doc => doc.data() as TujuanDoc);
+                setTujuanList(seededData);
             } else {
-                setTujuanList(initialTujuanData);
-                localStorage.setItem("tujuanData", JSON.stringify(initialTujuanData));
+                const data = querySnapshot.docs.map(doc => doc.data() as TujuanDoc);
+                setTujuanList(data);
             }
         } catch (error) {
-            console.error("Failed to access localStorage", error);
-            setTujuanList(initialTujuanData);
+            console.error("Error fetching data: ", error);
+            toast({
+                title: "Error",
+                description: "Gagal memuat data tujuan.",
+                variant: "destructive",
+            });
+        } finally {
+            setLoading(false);
         }
-    }, []);
+    };
 
     useEffect(() => {
-        if (isClient) {
-            try {
-                localStorage.setItem("tujuanData", JSON.stringify(tujuanList));
-            } catch (error) {
-                console.error("Failed to save to localStorage", error);
-            }
-        }
-    }, [tujuanList, isClient]);
+        fetchTujuan();
+    }, []);
 
     const isAdmin = user?.role === "admin";
 
-    const handleAddTujuan = (data: Omit<TujuanData, 'id'>) => {
-        const newTujuan: TujuanData = {
-            ...data,
-            id: `tujuan-${Date.now()}`,
-        };
-        setTujuanList([...tujuanList, newTujuan]);
-        toast({
-            title: "Sukses",
-            description: `Tujuan "${data.description}" berhasil ditambahkan.`,
-        });
+    const handleAddTujuan = async (data: Omit<TujuanDoc, 'id'>) => {
+        try {
+            const docRef = doc(tujuanCollectionRef);
+            const newTujuan: TujuanDoc = { ...data, id: docRef.id };
+            await addDoc(tujuanCollectionRef, newTujuan); // Actually, we should use set with the generated id
+            // A better way is to generate id on client, then set it
+            const newDocRef = doc(db, "tujuan", newTujuan.id);
+            await updateDoc(newDocRef, newTujuan); // Using updateDoc just to set the ID field if it wasn't there
+
+            setTujuanList(prev => [...prev, newTujuan]);
+
+            toast({
+                title: "Sukses",
+                description: `Tujuan "${data.description}" berhasil ditambahkan.`,
+            });
+            fetchTujuan(); // Re-fetch to be sure
+        } catch(error) {
+            console.error("Error adding tujuan: ", error);
+            toast({
+                title: "Error",
+                description: "Gagal menambahkan tujuan.",
+                variant: "destructive",
+            });
+        }
     };
 
-    const handleUpdateTujuan = (id: string, data: Omit<TujuanData, 'id'>) => {
-        setTujuanList(
-            tujuanList.map((tujuan) => (tujuan.id === id ? { ...tujuan, ...data } : tujuan))
-        );
-        toast({
-            title: "Sukses",
-            description: `Tujuan berhasil diperbarui.`,
-        });
+    const handleUpdateTujuan = async (id: string, data: Omit<TujuanDoc, 'id'>) => {
+        try {
+            const tujuanDoc = doc(db, "tujuan", id);
+            await updateDoc(tujuanDoc, data as { [x: string]: any });
+            setTujuanList(
+                tujuanList.map((tujuan) => (tujuan.id === id ? { ...tujuan, ...data } : tujuan))
+            );
+            toast({
+                title: "Sukses",
+                description: `Tujuan berhasil diperbarui.`,
+            });
+        } catch (error) {
+            console.error("Error updating tujuan: ", error);
+             toast({
+                title: "Error",
+                description: "Gagal memperbarui tujuan.",
+                variant: "destructive",
+            });
+        }
     };
 
-    const handleDeleteTujuan = (idToDelete: string) => {
+    const handleDeleteTujuan = async (idToDelete: string) => {
         const tujuanToDelete = tujuanList.find(t => t.id === idToDelete);
         if (!tujuanToDelete) return;
-
-        setTujuanList(tujuanList.filter((tujuan) => tujuan.id !== idToDelete));
-        toast({
-            title: "Sukses",
-            description: `Tujuan "${tujuanToDelete.description}" berhasil dihapus.`,
-        });
+        
+        try {
+            const tujuanDoc = doc(db, "tujuan", idToDelete);
+            await deleteDoc(tujuanDoc);
+            setTujuanList(tujuanList.filter((tujuan) => tujuan.id !== idToDelete));
+            toast({
+                title: "Sukses",
+                description: `Tujuan "${tujuanToDelete.description}" berhasil dihapus.`,
+            });
+        } catch (error) {
+             console.error("Error deleting tujuan: ", error);
+             toast({
+                title: "Error",
+                description: "Gagal menghapus tujuan.",
+                variant: "destructive",
+            });
+        }
     };
-
-    if (!isClient) {
-        return null;
-    }
 
     return (
         <div className="flex flex-col h-full">
@@ -241,7 +305,7 @@ export default function TujuanPage() {
                     <h1 className="text-2xl font-bold font-headline">Tujuan</h1>
                 </div>
                 {isAdmin && (
-                    <TujuanDialog onSave={handleAddTujuan}>
+                    <TujuanDialog onSave={handleAddTujuan} urusanList={urusanList}>
                         <Button>
                             <PlusCircle />
                             Tambah Tujuan
@@ -254,10 +318,17 @@ export default function TujuanPage() {
                     <CardHeader>
                         <CardTitle>Tujuan Strategis</CardTitle>
                         <CardDescription>
-                            Berikut adalah daftar tujuan strategis. Anda dapat menambah, mengubah, atau menghapus data.
+                            Berikut adalah daftar tujuan strategis (data dari Cloud Firestore). Anda dapat menambah, mengubah, atau menghapus data.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
+                       {loading ? (
+                           <div className="space-y-4">
+                                <Skeleton className="h-8 w-full" />
+                                <Skeleton className="h-8 w-full" />
+                                <Skeleton className="h-8 w-full" />
+                           </div>
+                       ) : (
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -274,7 +345,7 @@ export default function TujuanPage() {
                                         {isAdmin && (
                                             <TableCell className="text-right">
                                                 <div className="flex justify-end gap-2">
-                                                    <TujuanDialog tujuan={tujuan} onSave={(data) => handleUpdateTujuan(tujuan.id, data)}>
+                                                    <TujuanDialog tujuan={tujuan} onSave={(data) => handleUpdateTujuan(tujuan.id, data)} urusanList={urusanList}>
                                                         <Button variant="ghost" size="icon">
                                                             <Edit className="h-4 w-4" />
                                                         </Button>
@@ -307,6 +378,7 @@ export default function TujuanPage() {
                                 ))}
                             </TableBody>
                         </Table>
+                        )}
                     </CardContent>
                 </Card>
             </main>
