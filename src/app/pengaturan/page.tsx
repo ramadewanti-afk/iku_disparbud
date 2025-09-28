@@ -210,9 +210,12 @@ export default function PengaturanPage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect only after auth state is resolved and user is not an admin
-    if (!authLoading && (!user || user.role !== 'admin')) {
-      router.push('/dashboard');
+    // Wait until authentication is resolved
+    if (!authLoading) {
+      // If there is no user or the user is not an admin, redirect
+      if (!user || user.role !== 'admin') {
+        router.push('/dashboard');
+      }
     }
   }, [user, authLoading, router]);
 
@@ -222,13 +225,11 @@ export default function PengaturanPage() {
   }
 
   // If authenticated and is an admin, show the settings page.
-  // The useEffect above handles the non-admin case.
+  // Otherwise, the useEffect above will handle the redirection, but we can show a loader as a fallback.
   if (user && user.role === 'admin') {
     return <AdminSettingsPage />;
   }
 
-  // Fallback for the brief moment before redirection happens
+  // Fallback for the brief moment before redirection happens or for non-admin users
   return <SettingsSkeleton />;
 }
-
-    

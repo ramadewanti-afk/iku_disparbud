@@ -56,8 +56,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // This effect now ONLY handles redirection for unauthenticated users on protected routes,
-    // and authenticated users on public/login routes. It no longer contains role-specific logic.
     if (loading) return;
 
     const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
@@ -77,8 +75,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         let errorMessage = "Terjadi kesalahan saat login.";
         if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
             errorMessage = "Email atau password yang Anda masukkan salah.";
+        } else {
+             console.error("Firebase login error:", error);
         }
-        console.error("Firebase login error:", error);
         return false;
     }
   };
@@ -98,12 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const value = { user, login, logout, loading };
-
-  // While the context is loading, we can return null to avoid flashing content.
-  // The useEffect above will handle redirection once loading is complete.
-  if (loading && protectedRoutes.some(route => pathname.startsWith(route))) {
-    return null;
-  }
   
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
