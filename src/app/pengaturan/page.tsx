@@ -120,7 +120,7 @@ function AdminSettingsPage() {
                   name="appName"
                   control={control}
                   rules={{ required: "Nama aplikasi tidak boleh kosong" }}
-                  render={({ field }) => <Input id="appName" {...field} />}
+                  render={({ field }) => <Input id="appName" {...field} value={field.value || ''} />}
                 />
                 {errors.appName && <p className="text-sm text-destructive">{errors.appName.message}</p>}
               </div>
@@ -130,7 +130,7 @@ function AdminSettingsPage() {
                 <Controller
                   name="logoUrl"
                   control={control}
-                  render={({ field }) => <Input id="logoUrl" {...field} placeholder="https://example.com/logo.png" />}
+                  render={({ field }) => <Input id="logoUrl" {...field} value={field.value || ''} placeholder="https://example.com/logo.png" />}
                 />
                 <p className="text-xs text-muted-foreground">Kosongkan untuk menggunakan logo default. Pastikan URL dapat diakses publik.</p>
               </div>
@@ -141,7 +141,7 @@ function AdminSettingsPage() {
                   name="publicPageTitle"
                   control={control}
                   rules={{ required: "Judul halaman utama tidak boleh kosong" }}
-                  render={({ field }) => <Input id="publicPageTitle" {...field} />}
+                  render={({ field }) => <Input id="publicPageTitle" {...field} value={field.value || ''} />}
                 />
                 {errors.publicPageTitle && <p className="text-sm text-destructive">{errors.publicPageTitle.message}</p>}
               </div>
@@ -152,7 +152,7 @@ function AdminSettingsPage() {
                   name="dinasName"
                   control={control}
                   rules={{ required: "Nama dinas tidak boleh kosong" }}
-                  render={({ field }) => <Input id="dinasName" {...field} />}
+                  render={({ field }) => <Input id="dinasName" {...field} value={field.value || ''} />}
                 />
                 {errors.dinasName && <p className="text-sm text-destructive">{errors.dinasName.message}</p>}
               </div>
@@ -163,7 +163,7 @@ function AdminSettingsPage() {
                   name="appDescription"
                   control={control}
                   rules={{ required: "Deskripsi tidak boleh kosong" }}
-                  render={({ field }) => <Textarea id="appDescription" {...field} rows={4} />}
+                  render={({ field }) => <Textarea id="appDescription" {...field} value={field.value || ''} rows={4} />}
                 />
                 {errors.appDescription && <p className="text-sm text-destructive">{errors.appDescription.message}</p>}
               </div>
@@ -173,7 +173,7 @@ function AdminSettingsPage() {
                 <Controller
                   name="runningText"
                   control={control}
-                  render={({ field }) => <Input id="runningText" {...field} placeholder="Info terbaru: Selamat datang di aplikasi kami!" />}
+                  render={({ field }) => <Input id="runningText" {...field} value={field.value || ''} placeholder="Info terbaru: Selamat datang di aplikasi kami!" />}
                 />
                 <p className="text-xs text-muted-foreground">Teks ini akan ditampilkan berjalan di halaman utama jika diisi.</p>
               </div>
@@ -184,7 +184,7 @@ function AdminSettingsPage() {
                   name="footerText"
                   control={control}
                   rules={{ required: "Teks footer tidak boleh kosong" }}
-                  render={({ field }) => <Input id="footerText" {...field} />}
+                  render={({ field }) => <Input id="footerText" {...field} value={field.value || ''} />}
                 />
                 {errors.footerText && <p className="text-sm text-destructive">{errors.footerText.message}</p>}
               </div>
