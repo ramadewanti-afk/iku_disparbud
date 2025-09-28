@@ -29,18 +29,18 @@ export default function PengaturanPage() {
   const { control, handleSubmit, reset, formState: { errors, isDirty, isSubmitting } } = useForm<AppSettings>();
 
   useEffect(() => {
-    // Wait until authentication is complete
+    // Don't do anything until authentication is resolved
     if (authLoading) {
       return;
     }
 
-    // If not authenticated or not an admin, redirect to dashboard
+    // After auth is resolved, check the user role
     if (!user || user.role !== 'admin') {
       router.push('/dashboard');
-      return;
+      return; // Stop execution if not an admin
     }
 
-    // If user is admin, fetch settings
+    // If we reach here, user is an admin. Proceed to fetch settings.
     const fetchSettings = async () => {
       setSettingsLoading(true);
       try {
@@ -77,8 +77,9 @@ export default function PengaturanPage() {
     }
   };
   
-  // Display a loading skeleton while checking auth or fetching settings
-  if (authLoading || settingsLoading || !user || user.role !== 'admin') {
+  // Render a loading skeleton if either auth or settings are loading.
+  // This also implicitly handles the case where the user is not yet known.
+  if (authLoading || settingsLoading) {
     return (
       <div className="flex flex-col h-full">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
@@ -112,7 +113,8 @@ export default function PengaturanPage() {
     );
   }
 
-  // Render the actual settings page for the admin
+  // Render this only if loading is false AND the useEffect has confirmed the user is an admin.
+  // If not admin, the redirect in useEffect will have already triggered.
   return (
     <div className="flex flex-col h-full">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
@@ -217,5 +219,3 @@ export default function PengaturanPage() {
     </div>
   );
 }
-
-    
