@@ -418,13 +418,29 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     );
 };
 
-const chartColors = [
-    'hsl(var(--chart-1))',
-    'hsl(var(--chart-2))',
-    'hsl(var(--chart-3))',
-    'hsl(var(--chart-4))',
-    'hsl(var(--chart-5))',
+const baseColors = [
+    { h: 220, s: 13, l: 69 }, // chart-1
+    { h: 147, s: 50, l: 47 }, // chart-2
+    { h: 27,  s: 87, l: 67 }, // chart-3
+    { h: 280, s: 85, l: 60 }, // chart-4
+    { h: 180, s: 75, l: 45 }, // chart-5
 ];
+
+const generateColor = (index: number) => {
+    const baseColorIndex = index % baseColors.length;
+    const cycle = Math.floor(index / baseColors.length);
+    const color = baseColors[baseColorIndex];
+    
+    // Slightly alter hue and lightness for each cycle to create unique colors
+    const hue = (color.h + cycle * 30) % 360;
+    // Alternate between slightly lighter and darker
+    const lightness = cycle % 2 === 0 
+        ? Math.min(90, color.l + cycle * 5)
+        : Math.max(20, color.l - cycle * 5);
+        
+    return `hsl(${hue}, ${color.s}%, ${lightness}%)`;
+};
+
 
 const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
     const chartData = useMemo(() => {
@@ -434,7 +450,7 @@ const IkuPerformanceChart = ({ iku }: { iku: IKUData }) => {
                 year: target.year.toString(),
                 target: target.value,
                 realisasi: achievement?.value,
-                fill: chartColors[index % chartColors.length],
+                fill: generateColor(index),
             };
         });
     }, [iku]);
