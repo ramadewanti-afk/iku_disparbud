@@ -63,32 +63,35 @@ export default function PengaturanPage() {
   const { control, handleSubmit, reset, formState: { errors, isDirty, isSubmitting } } = useForm<AppSettings>();
 
   useEffect(() => {
-    // Wait until authentication is resolved
+    // Wait until authentication is resolved before doing anything
     if (authLoading) {
       return;
     }
 
-    // If authentication is resolved, check the user role
+    // If auth is resolved, but there's no user or the user is not an admin, redirect.
     if (!user || user.role !== 'admin') {
       router.push('/dashboard');
-    } else {
-      // If user is admin, fetch settings
-      const fetchSettings = async () => {
-        try {
-          const currentSettings = await getSettings();
-          reset(currentSettings);
-        } catch (error) {
-          toast({
-            title: "Error",
-            description: "Gagal memuat pengaturan dari database.",
-            variant: "destructive",
-          });
-        } finally {
-          setSettingsLoading(false);
-        }
-      };
-      fetchSettings();
+      return; // Stop execution to prevent fetching settings
     }
+
+    // If we reach here, user is an admin. Proceed to fetch settings.
+    const fetchSettings = async () => {
+      try {
+        const currentSettings = await getSettings();
+        reset(currentSettings);
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Gagal memuat pengaturan dari database.",
+          variant: "destructive",
+        });
+      } finally {
+        setSettingsLoading(false);
+      }
+    };
+    
+    fetchSettings();
+    
   }, [user, authLoading, router, reset, toast]);
 
   const onSubmit = async (data: AppSettings) => {
@@ -108,12 +111,17 @@ export default function PengaturanPage() {
     }
   };
   
-  // Display skeleton if either auth or settings data is loading
+  // While auth is loading OR user is confirmed as admin but settings are still loading, show skeleton.
   if (authLoading || settingsLoading) {
     return <SettingsSkeleton />;
   }
 
   // If we reach here, it means auth is done, user is an admin, and settings are loaded.
+  // We add an extra check just in case.
+  if (user?.role !== 'admin') {
+    return <SettingsSkeleton />; // Or null, to prevent flash of content before redirect completes.
+  }
+
   return (
     <div className="flex flex-col h-full">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-8">
