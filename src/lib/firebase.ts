@@ -7,12 +7,12 @@ import { getAuth } from "firebase/auth";
 // Firebase project configuration.
 // You can find this in your Firebase project settings.
 const firebaseConfig = {
-  apiKey: "AIzaSyCj584vJp522e5a-Bv9N94u2A08DRaFAKE",
-  authDomain: "iku-disparbud-2.firebaseapp.com",
-  projectId: "iku-disparbud-2",
-  storageBucket: "iku-disparbud-2.appspot.com",
-  messagingSenderId: "550309999999",
-  appId: "1:550309999999:web:355c70a800d07a5111FAKE"
+  apiKey: "AIzaSyDFG3jTqSHGZ9CoWxG-m53gFAKE",
+  authDomain: "iku-disparbud-2-f8ad7.firebaseapp.com",
+  projectId: "iku-disparbud-2-f8ad7",
+  storageBucket: "iku-disparbud-2-f8ad7.appspot.com",
+  messagingSenderId: "587399999999",
+  appId: "1:587399999999:web:1d62c728330761a1FAKE"
 };
 
 // Validate the configuration
