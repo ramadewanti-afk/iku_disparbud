@@ -101,6 +101,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const urusan = form.watch("urusan");
     const level = form.watch("level");
     const formula = form.watch("formula");
+    const numeratorLabel = form.watch("numeratorLabel");
+    const denominatorLabel = form.watch("denominatorLabel");
 
     const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan, tujuanData]);
     const filteredSasaran = React.useMemo(() => {
@@ -376,50 +378,52 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                             />
                                         )}
                                     />
-                                    <div className="flex flex-col gap-2">
-                                        <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
-                                        <Controller
-                                            control={form.control}
-                                            name={`targets.${index}.numerator`}
-                                            render={({ field }) => (
-                                                <Input
-                                                    id={`target-numerator-${target.year}`}
-                                                    type="number"
-                                                    step="any"
-                                                    placeholder="Pembilang"
-                                                    value={field.value === null ? '' : String(field.value)}
-                                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                                />
-                                            )}
-                                        />
-                                        <Controller
-                                            control={form.control}
-                                            name={`targets.${index}.denominator`}
-                                            render={({ field }) => (
-                                                <Input
-                                                    id={`target-denominator-${target.year}`}
-                                                    type="number"
-                                                    step="any"
-                                                    placeholder="Penyebut"
-                                                    value={field.value === null ? '' : String(field.value)}
-                                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                                />
-                                            )}
-                                        />
-                                        <Controller
-                                            control={form.control}
-                                            name={`targets.${index}.description`}
-                                            render={({ field }) => (
-                                                <Textarea
-                                                    id={`target-description-${target.year}`}
-                                                    placeholder="Keterangan"
-                                                    value={field.value ?? ''}
-                                                    onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
-                                                    rows={2}
-                                                />
-                                            )}
-                                        />
-                                    </div>
+                                    {(numeratorLabel || denominatorLabel) && (
+                                        <div className="flex flex-col gap-2">
+                                            <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.numerator`}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        id={`target-numerator-${target.year}`}
+                                                        type="number"
+                                                        step="any"
+                                                        placeholder={numeratorLabel || "Pembilang"}
+                                                        value={field.value === null ? '' : String(field.value)}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                    />
+                                                )}
+                                            />
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.denominator`}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        id={`target-denominator-${target.year}`}
+                                                        type="number"
+                                                        step="any"
+                                                        placeholder={denominatorLabel || "Penyebut"}
+                                                        value={field.value === null ? '' : String(field.value)}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                    )}
+                                    <Controller
+                                        control={form.control}
+                                        name={`targets.${index}.description`}
+                                        render={({ field }) => (
+                                            <Textarea
+                                                id={`target-description-${target.year}`}
+                                                placeholder="Keterangan"
+                                                value={field.value ?? ''}
+                                                onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                rows={2}
+                                            />
+                                        )}
+                                    />
                                 </div>
                             ))}
                         </div>
@@ -632,28 +636,32 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                                 autoFocus
                                             />
                                         </TableCell>
-                                        {hasNumeratorOrDenominator && <TableCell>
-                                            <Input
-                                                type="number"
-                                                step="any"
-                                                value={editValues.numerator}
-                                                onChange={(e) => handleInputChange('numerator', e.target.value)}
-                                                className="h-8"
-                                                placeholder={iku.numeratorLabel || "Pembilang"}
-                                            />
-                                        </TableCell>}
-                                        {hasNumeratorOrDenominator && <TableCell>
-                                            <Input
-                                                type="number"
-                                                step="any"
-                                                value={editValues.denominator}
-                                                onChange={(e) => handleInputChange('denominator', e.target.value)}
-                                                className="h-8"
-                                                placeholder={iku.denominatorLabel || "Penyebut"}
-                                            />
-                                        </TableCell>}
-                                         <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
-                                         <TableCell>
+                                        {hasNumeratorOrDenominator && (
+                                            <>
+                                                <TableCell>
+                                                    <Input
+                                                        type="number"
+                                                        step="any"
+                                                        value={editValues.numerator}
+                                                        onChange={(e) => handleInputChange('numerator', e.target.value)}
+                                                        className="h-8"
+                                                        placeholder={iku.numeratorLabel || "Pembilang"}
+                                                    />
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Input
+                                                        type="number"
+                                                        step="any"
+                                                        value={editValues.denominator}
+                                                        onChange={(e) => handleInputChange('denominator', e.target.value)}
+                                                        className="h-8"
+                                                        placeholder={iku.denominatorLabel || "Penyebut"}
+                                                    />
+                                                </TableCell>
+                                            </>
+                                        )}
+                                        <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
+                                        <TableCell>
                                             <Textarea
                                                 value={editValues.description}
                                                 onChange={(e) => handleInputChange('description', e.target.value)}
@@ -661,7 +669,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                                 placeholder="Keterangan"
                                                 rows={1}
                                             />
-                                         </TableCell>
+                                        </TableCell>
                                     </>
                                 ) : (
                                      <>
