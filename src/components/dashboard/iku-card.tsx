@@ -45,6 +45,8 @@ const ikuSchema = z.object({
     numerator: z.number().nullable(),
     denominator: z.number().nullable(),
     description: z.string().nullable(),
+    numeratorDescription: z.string().nullable(),
+    denominatorDescription: z.string().nullable(),
   })).min(1),
 });
 
@@ -94,7 +96,12 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
             penanggungJawab: iku.penanggungJawab,
             startYear: minYear,
             planningPeriod: iku.targets.length,
-            targets: iku.targets.map(t => ({...t, description: t.description ?? null})),
+            targets: iku.targets.map(t => ({
+                ...t,
+                description: t.description ?? null,
+                numeratorDescription: t.numeratorDescription ?? null,
+                denominatorDescription: t.denominatorDescription ?? null,
+            })),
         },
     });
 
@@ -125,7 +132,12 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                 penanggungJawab: iku.penanggungJawab,
                 startYear: minYear,
                 planningPeriod: iku.targets.length,
-                targets: iku.targets.map(t => ({...t, description: t.description ?? null})),
+                targets: iku.targets.map(t => ({
+                    ...t,
+                    description: t.description ?? null,
+                    numeratorDescription: t.numeratorDescription ?? null,
+                    denominatorDescription: t.denominatorDescription ?? null,
+                })),
             });
         }
     }, [open, iku, minYear, form]);
@@ -150,6 +162,8 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                     numerator: existingTarget?.numerator ?? null,
                     denominator: existingTarget?.denominator ?? null,
                     description: existingTarget?.description ?? null,
+                    numeratorDescription: existingTarget?.numeratorDescription ?? null,
+                    denominatorDescription: existingTarget?.denominatorDescription ?? null,
                 };
             });
             form.setValue('targets', newTargets);
@@ -164,7 +178,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
         const newAchievements = values.targets.map(target => {
             const existingAchievement = iku.achievements.find(ach => ach.year === target.year);
-            return existingAchievement || { year: target.year, value: null, numerator: null, denominator: null, description: null };
+            return existingAchievement || { year: target.year, value: null, numerator: null, denominator: null, description: null, numeratorDescription: null, denominatorDescription: null };
         });
 
         const updatedIku: IKUData = { 
@@ -360,27 +374,51 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
 
                     <div className="space-y-4">
                         <Label>Target Tahunan</Label>
-                        <div className="grid grid-cols-1 gap-4">
+                        <div className="space-y-4">
                             {form.getValues('targets').map((target, index) => (
-                               <div key={index} className="p-3 border rounded-md space-y-3">
-                                    <Label htmlFor={`target-${target.year}`} className="font-semibold">{target.year}</Label>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                        <Controller
-                                            control={form.control}
-                                            name={`targets.${index}.value`}
-                                            render={({ field }) => (
-                                                <Input
-                                                    id={`target-value-${target.year}`}
-                                                    type="number"
-                                                    step="any"
-                                                    placeholder="Target"
-                                                    value={field.value === null ? '' : String(field.value)}
-                                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                                />
-                                            )}
-                                        />
-                                        {(numeratorLabel || denominatorLabel) && (
-                                            <>
+                                <div key={index} className="p-4 border rounded-md space-y-4 bg-muted/50">
+                                    <Label htmlFor={`target-value-${target.year}`} className="font-semibold text-base">{target.year}</Label>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`target-value-${target.year}`}>Target</Label>
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.value`}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        id={`target-value-${target.year}`}
+                                                        type="number"
+                                                        step="any"
+                                                        placeholder="Nilai Target"
+                                                        value={field.value === null ? '' : String(field.value)}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`target-description-${target.year}`}>Keterangan Target</Label>
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.description`}
+                                                render={({ field }) => (
+                                                    <Textarea
+                                                        id={`target-description-${target.year}`}
+                                                        placeholder="Keterangan umum untuk target"
+                                                        value={field.value ?? ''}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                        rows={1}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                    </div>
+                                    
+                                    {(numeratorLabel || denominatorLabel) && (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
+                                            <div className="space-y-2">
+                                                <Label htmlFor={`target-numerator-${target.year}`}>{numeratorLabel || "Pembilang"}</Label>
                                                 <Controller
                                                     control={form.control}
                                                     name={`targets.${index}.numerator`}
@@ -389,12 +427,28 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                                             id={`target-numerator-${target.year}`}
                                                             type="number"
                                                             step="any"
-                                                            placeholder={numeratorLabel || "Pembilang"}
+                                                            placeholder={`Nilai ${numeratorLabel || "Pembilang"}`}
                                                             value={field.value === null ? '' : String(field.value)}
                                                             onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
                                                         />
                                                     )}
                                                 />
+                                                <Controller
+                                                    control={form.control}
+                                                    name={`targets.${index}.numeratorDescription`}
+                                                    render={({ field }) => (
+                                                        <Textarea
+                                                            id={`target-numerator-description-${target.year}`}
+                                                            placeholder={`Keterangan untuk ${numeratorLabel || "Pembilang"}`}
+                                                            value={field.value ?? ''}
+                                                            onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                            rows={1}
+                                                        />
+                                                    )}
+                                                />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor={`target-denominator-${target.year}`}>{denominatorLabel || "Penyebut"}</Label>
                                                 <Controller
                                                     control={form.control}
                                                     name={`targets.${index}.denominator`}
@@ -403,37 +457,34 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                                             id={`target-denominator-${target.year}`}
                                                             type="number"
                                                             step="any"
-                                                            placeholder={denominatorLabel || "Penyebut"}
+                                                            placeholder={`Nilai ${denominatorLabel || "Penyebut"}`}
                                                             value={field.value === null ? '' : String(field.value)}
                                                             onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
                                                         />
                                                     )}
                                                 />
-                                            </>
-                                        )}
-                                         <div className={(numeratorLabel || denominatorLabel) ? 'md:col-span-2' : ''}>
-                                            <Controller
-                                                control={form.control}
-                                                name={`targets.${index}.description`}
-                                                render={({ field }) => (
-                                                    <Textarea
-                                                        id={`target-description-${target.year}`}
-                                                        placeholder="Keterangan"
-                                                        value={field.value ?? ''}
-                                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
-                                                        rows={2}
-                                                    />
-                                                )}
-                                            />
+                                                <Controller
+                                                    control={form.control}
+                                                    name={`targets.${index}.denominatorDescription`}
+                                                    render={({ field }) => (
+                                                        <Textarea
+                                                            id={`target-denominator-description-${target.year}`}
+                                                            placeholder={`Keterangan untuk ${denominatorLabel || "Penyebut"}`}
+                                                            value={field.value ?? ''}
+                                                            onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                            rows={1}
+                                                        />
+                                                    )}
+                                                />
+                                            </div>
+                                            <p className="text-xs text-muted-foreground italic md:col-span-2">{formula}</p>
                                         </div>
-                                    </div>
-                                    {(numeratorLabel || denominatorLabel) && (
-                                        <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
                                     )}
                                 </div>
                             ))}
                         </div>
                     </div>
+
 
                     <DialogFooter className="mt-4 sticky bottom-0 bg-background py-4">
                         <DialogClose asChild>
@@ -528,7 +579,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                      {!hasNumeratorOrDenominator && (
                         <TableHead className="text-center">Formulasi</TableHead>
                     )}
-                    <TableHead className="text-center">Keterangan</TableHead>
+                    <TableHead className="w-[30%] text-center">Keterangan</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -544,7 +595,11 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                         ) : (
                             <TableCell className="text-center italic text-muted-foreground">{iku.formula}</TableCell>
                         )}
-                        <TableCell className="text-left">{targetItem.description ?? '-'}</TableCell>
+                        <TableCell className="text-left text-xs">
+                             <p>{targetItem.description ?? '-'}</p>
+                             {targetItem.numeratorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Pembilang:</strong> {targetItem.numeratorDescription}</p>}
+                             {targetItem.denominatorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Penyebut:</strong> {targetItem.denominatorDescription}</p>}
+                        </TableCell>
                     </TableRow>
                 ))}
             </TableBody>
@@ -554,7 +609,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
 
 const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate: (data: IKUData) => void, isAdmin: boolean }) => {
     const [editingYear, setEditingYear] = useState<number | null>(null);
-    const [editValues, setEditValues] = useState<{ value: string; numerator: string; denominator: string; description: string }>({ value: "", numerator: "", denominator: "", description: "" });
+    const [editValues, setEditValues] = useState<{ value: string; numerator: string; denominator: string; description: string; numeratorDescription: string; denominatorDescription: string; }>({ value: "", numerator: "", denominator: "", description: "", numeratorDescription: "", denominatorDescription: "" });
     const hasNumeratorOrDenominator = iku.numeratorLabel || iku.denominatorLabel;
 
     const handleEdit = (year: number, achievement: IKUData['achievements'][0] | undefined) => {
@@ -564,12 +619,14 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
             numerator: achievement?.numerator === null || achievement?.numerator === undefined ? "" : String(achievement.numerator),
             denominator: achievement?.denominator === null || achievement?.denominator === undefined ? "" : String(achievement.denominator),
             description: achievement?.description === null || achievement?.description === undefined ? "" : String(achievement.description),
+            numeratorDescription: achievement?.numeratorDescription === null || achievement?.numeratorDescription === undefined ? "" : String(achievement.numeratorDescription),
+            denominatorDescription: achievement?.denominatorDescription === null || achievement?.denominatorDescription === undefined ? "" : String(achievement.denominatorDescription),
         });
     };
 
     const handleCancel = () => {
         setEditingYear(null);
-        setEditValues({ value: "", numerator: "", denominator: "", description: "" });
+        setEditValues({ value: "", numerator: "", denominator: "", description: "", numeratorDescription: "", denominatorDescription: "" });
     };
 
     const handleSave = (yearToSave: number) => {
@@ -581,13 +638,15 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                 numerator: editValues.numerator === "" ? null : Number(editValues.numerator),
                 denominator: editValues.denominator === "" ? null : Number(editValues.denominator),
                 description: editValues.description === "" ? null : editValues.description,
+                numeratorDescription: editValues.numeratorDescription === "" ? null : editValues.numeratorDescription,
+                denominatorDescription: editValues.denominatorDescription === "" ? null : editValues.denominatorDescription,
             } : ach
         );
         onUpdate({ ...iku, achievements: newAchievements });
         handleCancel();
     };
     
-     const handleInputChange = (field: 'value' | 'numerator' | 'denominator' | 'description', inputValue: string) => {
+     const handleInputChange = (field: keyof typeof editValues, inputValue: string) => {
         setEditValues(prev => ({ ...prev, [field]: inputValue }));
     };
 
@@ -609,7 +668,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         {hasNumeratorOrDenominator && <TableHead>{iku.numeratorLabel || 'Pembilang'}</TableHead>}
                         {hasNumeratorOrDenominator && <TableHead>{iku.denominatorLabel || 'Penyebut'}</TableHead>}
                         <TableHead>Capaian</TableHead>
-                        <TableHead>Keterangan</TableHead>
+                        <TableHead className="w-[30%]">Keterangan</TableHead>
                         {isAdmin && <TableHead className="text-right w-[100px]">Aksi</TableHead>}
                     </TableRow>
                 </TableHeader>
@@ -667,14 +726,32 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                             </>
                                         )}
                                         <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
-                                        <TableCell>
+                                        <TableCell className="space-y-2">
                                             <Textarea
                                                 value={editValues.description}
                                                 onChange={(e) => handleInputChange('description', e.target.value)}
-                                                className="h-8"
-                                                placeholder="Keterangan"
+                                                className="min-h-[32px]"
+                                                placeholder="Keterangan Realisasi"
                                                 rows={1}
                                             />
+                                            {hasNumeratorOrDenominator && (
+                                                <>
+                                                 <Textarea
+                                                    value={editValues.numeratorDescription}
+                                                    onChange={(e) => handleInputChange('numeratorDescription', e.target.value)}
+                                                    className="min-h-[32px]"
+                                                    placeholder={`Ket. ${iku.numeratorLabel || 'Pembilang'}`}
+                                                    rows={1}
+                                                  />
+                                                  <Textarea
+                                                    value={editValues.denominatorDescription}
+                                                    onChange={(e) => handleInputChange('denominatorDescription', e.target.value)}
+                                                    className="min-h-[32px]"
+                                                    placeholder={`Ket. ${iku.denominatorLabel || 'Penyebut'}`}
+                                                    rows={1}
+                                                  />
+                                                </>
+                                            )}
                                         </TableCell>
                                     </>
                                 ) : (
@@ -683,7 +760,11 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                         {hasNumeratorOrDenominator && <TableCell>{achievement?.numerator?.toLocaleString() ?? '-'}</TableCell>}
                                         {hasNumeratorOrDenominator && <TableCell>{achievement?.denominator?.toLocaleString() ?? '-'}</TableCell>}
                                         <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
-                                        <TableCell>{achievement?.description ?? '-'}</TableCell>
+                                        <TableCell className="text-xs">
+                                            <p>{achievement?.description ?? '-'}</p>
+                                            {achievement?.numeratorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Pembilang:</strong> {achievement.numeratorDescription}</p>}
+                                            {achievement?.denominatorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Penyebut:</strong> {achievement.denominatorDescription}</p>}
+                                        </TableCell>
                                     </>
                                 )}
                                
@@ -808,3 +889,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    

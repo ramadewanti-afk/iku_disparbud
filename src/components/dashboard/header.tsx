@@ -51,6 +51,8 @@ const ikuSchema = z.object({
     numerator: z.number().nullable(),
     denominator: z.number().nullable(),
     description: z.string().nullable(),
+    numeratorDescription: z.string().nullable(),
+    denominatorDescription: z.string().nullable(),
   })).min(1),
 });
 
@@ -110,7 +112,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
       startYear: currentYear,
       planningPeriod: 5,
-      targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null, description: null })),
+      targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null, description: null, numeratorDescription: null, denominatorDescription: null })),
     },
   });
 
@@ -131,7 +133,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   React.useEffect(() => {
     const period = planningPeriod && planningPeriod > 0 ? planningPeriod : 5;
     if (startYear && !isNaN(startYear)) {
-      form.setValue('targets', Array.from({ length: period }, (_, i) => ({ year: startYear + i, value: null, numerator: null, denominator: null, description: null })));
+      form.setValue('targets', Array.from({ length: period }, (_, i) => ({ year: startYear + i, value: null, numerator: null, denominator: null, description: null, numeratorDescription: null, denominatorDescription: null })));
     }
   }, [startYear, planningPeriod, form]);
 
@@ -164,7 +166,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       urusan: values.urusan,
       penanggungJawab: values.penanggungJawab,
       targets: values.targets,
-      achievements: values.targets.map(t => ({ year: t.year, value: null, numerator: null, denominator: null, description: null })),
+      achievements: values.targets.map(t => ({ year: t.year, value: null, numerator: null, denominator: null, description: null, numeratorDescription: null, denominatorDescription: null })),
     };
 
     if (newIku.strategicGoal === undefined) {
@@ -185,7 +187,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
         startYear: currentYear,
         planningPeriod: 5,
-        targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null, description: null })),
+        targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null, description: null, numeratorDescription: null, denominatorDescription: null })),
     });
     setOpen(false);
   };
@@ -370,92 +372,128 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                 />
                             )}
                         />
-                         {form.formState.errors.planningPeriod && <p className="text-sm text-destructive">{form.formState.errors.planningPeriod.message}</p>}
+                        {form.formState.errors.planningPeriod && <p className="text-sm text-destructive">{form.formState.errors.planningPeriod.message}</p>}
                     </div>
                 </div>
 
                 <div className="space-y-4">
-                  <Label>Target Tahunan</Label>
-                   <div className="grid grid-cols-1 gap-4">
-                    {form.getValues('targets').map((target, index) => (
-                      <div key={index} className="p-3 border rounded-md space-y-3">
-                        <Label htmlFor={`target-${target.year}`} className="font-semibold">{target.year}</Label>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          <Controller
-                              control={form.control}
-                              name={`targets.${index}.value`}
-                              render={({ field }) => (
-                                  <Input
-                                      id={`target-value-${target.year}`}
-                                      type="number"
-                                      step="any"
-                                      placeholder="Target"
-                                      value={field.value === null ? '' : field.value}
-                                      onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                  />
-                              )}
-                          />
-                          {(numeratorLabel || denominatorLabel) && (
-                              <>
-                                  <Controller
-                                      control={form.control}
-                                      name={`targets.${index}.numerator`}
-                                      render={({ field }) => (
-                                          <Input
-                                              id={`target-numerator-${target.year}`}
-                                              type="number"
-                                              step="any"
-                                              placeholder={numeratorLabel || "Pembilang"}
-                                              value={field.value === null ? '' : field.value}
-                                              onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                          />
-                                      )}
-                                  />
-                                  <Controller
-                                      control={form.control}
-                                      name={`targets.${index}.denominator`}
-                                      render={({ field }) => (
-                                          <Input
-                                              id={`target-denominator-${target.year}`}
-                                              type="number"
-                                              step="any"
-                                              placeholder={denominatorLabel || "Penyebut"}
-                                              value={field.value === null ? '' : field.value}
-                                              onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                          />
-                                      )}
-                                  />
-                              </>
-                          )}
-                          <div className={(numeratorLabel || denominatorLabel) ? 'md:col-span-2' : ''}>
-                              <Controller
-                                  control={form.control}
-                                  name={`targets.${index}.description`}
-                                  render={({ field }) => (
-                                      <Textarea
-                                          id={`target-description-${target.year}`}
-                                          placeholder="Keterangan"
-                                          value={field.value ?? ''}
-                                          onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
-                                          rows={2}
-                                      />
-                                  )}
-                              />
-                          </div>
-                        </div>
-                         {(numeratorLabel || denominatorLabel) && (
-                            <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
-                         )}
-                      </div>
-                    ))}
-                  </div>
+                    <Label>Target Tahunan</Label>
+                    <div className="space-y-4">
+                        {form.getValues('targets').map((target, index) => (
+                            <div key={index} className="p-4 border rounded-md space-y-4 bg-muted/50">
+                                <Label htmlFor={`target-value-${target.year}`} className="font-semibold text-base">{target.year}</Label>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                     <div className="space-y-2">
+                                        <Label htmlFor={`target-value-${target.year}`}>Target</Label>
+                                        <Controller
+                                            control={form.control}
+                                            name={`targets.${index}.value`}
+                                            render={({ field }) => (
+                                                <Input
+                                                    id={`target-value-${target.year}`}
+                                                    type="number"
+                                                    step="any"
+                                                    placeholder="Nilai Target"
+                                                    value={field.value === null ? '' : String(field.value)}
+                                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                />
+                                            )}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`target-description-${target.year}`}>Keterangan Target</Label>
+                                        <Controller
+                                            control={form.control}
+                                            name={`targets.${index}.description`}
+                                            render={({ field }) => (
+                                                <Textarea
+                                                    id={`target-description-${target.year}`}
+                                                    placeholder="Keterangan umum untuk target"
+                                                    value={field.value ?? ''}
+                                                    onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                    rows={1}
+                                                />
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+                                
+                                {(numeratorLabel || denominatorLabel) && (
+                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`target-numerator-${target.year}`}>{numeratorLabel || "Pembilang"}</Label>
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.numerator`}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        id={`target-numerator-${target.year}`}
+                                                        type="number"
+                                                        step="any"
+                                                        placeholder={`Nilai ${numeratorLabel || "Pembilang"}`}
+                                                        value={field.value === null ? '' : String(field.value)}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                    />
+                                                )}
+                                            />
+                                             <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.numeratorDescription`}
+                                                render={({ field }) => (
+                                                    <Textarea
+                                                        id={`target-numerator-description-${target.year}`}
+                                                        placeholder={`Keterangan untuk ${numeratorLabel || "Pembilang"}`}
+                                                        value={field.value ?? ''}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                        rows={1}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                         <div className="space-y-2">
+                                            <Label htmlFor={`target-denominator-${target.year}`}>{denominatorLabel || "Penyebut"}</Label>
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.denominator`}
+                                                render={({ field }) => (
+                                                    <Input
+                                                        id={`target-denominator-${target.year}`}
+                                                        type="number"
+                                                        step="any"
+                                                        placeholder={`Nilai ${denominatorLabel || "Penyebut"}`}
+                                                        value={field.value === null ? '' : String(field.value)}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                    />
+                                                )}
+                                            />
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.denominatorDescription`}
+                                                render={({ field }) => (
+                                                    <Textarea
+                                                        id={`target-denominator-description-${target.year}`}
+                                                        placeholder={`Keterangan untuk ${denominatorLabel || "Penyebut"}`}
+                                                        value={field.value ?? ''}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                        rows={1}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                         <p className="text-xs text-muted-foreground italic md:col-span-2">{formula}</p>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
                 </div>
-                
+
                 <DialogFooter className="mt-4 sticky bottom-0 bg-background py-4">
                   <DialogClose asChild>
                     <Button type="button" variant="secondary">Batal</Button>
                   </DialogClose>
-                  <Button type="submit">Simpan IKU</Button>
+                  <Button type="submit">Tambah IKU</Button>
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -465,3 +503,5 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
+
+    

@@ -12,8 +12,24 @@ export type IKUData = {
   denominatorLabel?: string;
   urusan: string;
   penanggungJawab: string;
-  targets: { year: number; value: number | null, numerator: number | null, denominator: number | null, description: string | null }[];
-  achievements: { year: number; value: number | null, numerator: number | null, denominator: number | null, description: string | null }[];
+  targets: { 
+    year: number; 
+    value: number | null;
+    numerator: number | null;
+    denominator: number | null;
+    description: string | null;
+    numeratorDescription: string | null;
+    denominatorDescription: string | null;
+  }[];
+  achievements: { 
+    year: number; 
+    value: number | null;
+    numerator: number | null;
+    denominator: number | null;
+    description: string | null;
+    numeratorDescription: string | null;
+    denominatorDescription: string | null;
+  }[];
 };
 
 export type TujuanData = {
@@ -43,8 +59,6 @@ export interface UrusanDoc {
   name: string;
 }
 
-export interface BidangDoc {
-  id: string;
-  name: string;
-}
+export interface Bidang
+
     
