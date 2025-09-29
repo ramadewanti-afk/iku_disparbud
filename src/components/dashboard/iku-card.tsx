@@ -570,16 +570,15 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                 <TableRow>
                     <TableHead className="text-center">Tahun</TableHead>
                     <TableHead className="text-center">Target ({iku.unit})</TableHead>
-                    {hasNumeratorOrDenominator && (
+                    {hasNumeratorOrDenominator ? (
                         <>
                             <TableHead className="text-center">{iku.numeratorLabel || 'Pembilang'}</TableHead>
                             <TableHead className="text-center">{iku.denominatorLabel || 'Penyebut'}</TableHead>
                         </>
-                    )}
-                     {!hasNumeratorOrDenominator && (
+                    ) : (
                         <TableHead className="text-center">Formulasi</TableHead>
                     )}
-                    <TableHead className="w-[30%] text-center">Keterangan</TableHead>
+                    <TableHead className="w-[25%] text-center">Keterangan</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -589,16 +588,20 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                         <TableCell className="text-center">{targetItem.value?.toLocaleString() ?? '-'}</TableCell>
                         {hasNumeratorOrDenominator ? (
                             <>
-                                <TableCell className="text-center">{targetItem.numerator?.toLocaleString() ?? '-'}</TableCell>
-                                <TableCell className="text-center">{targetItem.denominator?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell className="text-center align-top">
+                                    {targetItem.numerator?.toLocaleString() ?? '-'}
+                                    {targetItem.numeratorDescription && <p className="text-xs text-muted-foreground mt-1 pt-1 border-t">{targetItem.numeratorDescription}</p>}
+                                </TableCell>
+                                <TableCell className="text-center align-top">
+                                    {targetItem.denominator?.toLocaleString() ?? '-'}
+                                     {targetItem.denominatorDescription && <p className="text-xs text-muted-foreground mt-1 pt-1 border-t">{targetItem.denominatorDescription}</p>}
+                                </TableCell>
                             </>
                         ) : (
                             <TableCell className="text-center italic text-muted-foreground">{iku.formula}</TableCell>
                         )}
-                        <TableCell className="text-left text-xs">
-                             <p>{targetItem.description ?? '-'}</p>
-                             {targetItem.numeratorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Pembilang:</strong> {targetItem.numeratorDescription}</p>}
-                             {targetItem.denominatorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Penyebut:</strong> {targetItem.denominatorDescription}</p>}
+                        <TableCell className="text-left text-xs align-top">
+                             {targetItem.description ?? '-'}
                         </TableCell>
                     </TableRow>
                 ))}
@@ -668,7 +671,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         {hasNumeratorOrDenominator && <TableHead>{iku.numeratorLabel || 'Pembilang'}</TableHead>}
                         {hasNumeratorOrDenominator && <TableHead>{iku.denominatorLabel || 'Penyebut'}</TableHead>}
                         <TableHead>Capaian</TableHead>
-                        <TableHead className="w-[30%]">Keterangan</TableHead>
+                        <TableHead className="w-[25%]">Keterangan</TableHead>
                         {isAdmin && <TableHead className="text-right w-[100px]">Aksi</TableHead>}
                     </TableRow>
                 </TableHeader>
@@ -757,13 +760,21 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                 ) : (
                                      <>
                                         <TableCell>{achValue?.toLocaleString() ?? '-'}</TableCell>
-                                        {hasNumeratorOrDenominator && <TableCell>{achievement?.numerator?.toLocaleString() ?? '-'}</TableCell>}
-                                        {hasNumeratorOrDenominator && <TableCell>{achievement?.denominator?.toLocaleString() ?? '-'}</TableCell>}
+                                        {hasNumeratorOrDenominator && (
+                                            <TableCell>
+                                                {achievement?.numerator?.toLocaleString() ?? '-'}
+                                                {achievement?.numeratorDescription && <p className="text-xs text-muted-foreground mt-1 pt-1 border-t">{achievement.numeratorDescription}</p>}
+                                            </TableCell>
+                                        )}
+                                        {hasNumeratorOrDenominator && (
+                                            <TableCell>
+                                                {achievement?.denominator?.toLocaleString() ?? '-'}
+                                                {achievement?.denominatorDescription && <p className="text-xs text-muted-foreground mt-1 pt-1 border-t">{achievement.denominatorDescription}</p>}
+                                            </TableCell>
+                                        )}
                                         <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
                                         <TableCell className="text-xs">
                                             <p>{achievement?.description ?? '-'}</p>
-                                            {achievement?.numeratorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Pembilang:</strong> {achievement.numeratorDescription}</p>}
-                                            {achievement?.denominatorDescription && <p className="mt-1 pt-1 border-t"><strong>Ket. Penyebut:</strong> {achievement.denominatorDescription}</p>}
                                         </TableCell>
                                     </>
                                 )}
