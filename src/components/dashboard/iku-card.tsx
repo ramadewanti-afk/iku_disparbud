@@ -110,6 +110,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     const formula = form.watch("formula");
     const numeratorLabel = form.watch("numeratorLabel");
     const denominatorLabel = form.watch("denominatorLabel");
+    const hasNumeratorOrDenominator = numeratorLabel || denominatorLabel;
 
     const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan, tujuanData]);
     const filteredSasaran = React.useMemo(() => {
@@ -397,6 +398,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                                 )}
                                             />
                                         </div>
+                                        {!hasNumeratorOrDenominator && (
                                         <div className="space-y-2">
                                             <Label htmlFor={`target-description-${target.year}`}>Keterangan Target</Label>
                                             <Controller
@@ -413,9 +415,10 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                                 )}
                                             />
                                         </div>
+                                        )}
                                     </div>
                                     
-                                    {(numeratorLabel || denominatorLabel) && (
+                                    {hasNumeratorOrDenominator && (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
                                             <div className="space-y-2">
                                                 <Label htmlFor={`target-numerator-${target.year}`}>{numeratorLabel || "Pembilang"}</Label>
@@ -576,9 +579,9 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                             <TableHead className="text-center">{iku.denominatorLabel || 'Penyebut'}</TableHead>
                         </>
                     ) : (
-                        <TableHead className="text-center">Formulasi</TableHead>
+                        <TableHead className="w-[40%] text-center">Formulasi / Keterangan</TableHead>
                     )}
-                    <TableHead className="w-[25%] text-center">Keterangan</TableHead>
+                    {!hasNumeratorOrDenominator && <TableHead className="text-center">Keterangan</TableHead>}
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -598,11 +601,15 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                                 </TableCell>
                             </>
                         ) : (
-                            <TableCell className="text-center italic text-muted-foreground">{iku.formula}</TableCell>
+                             <TableCell className="text-left align-top italic text-muted-foreground">
+                                {iku.formula}
+                             </TableCell>
                         )}
-                        <TableCell className="text-left text-xs align-top">
-                             {targetItem.description ?? '-'}
-                        </TableCell>
+                        {!hasNumeratorOrDenominator && (
+                            <TableCell className="text-left text-xs align-top">
+                                 {targetItem.description ?? '-'}
+                            </TableCell>
+                        )}
                     </TableRow>
                 ))}
             </TableBody>
@@ -671,7 +678,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                         {hasNumeratorOrDenominator && <TableHead>{iku.numeratorLabel || 'Pembilang'}</TableHead>}
                         {hasNumeratorOrDenominator && <TableHead>{iku.denominatorLabel || 'Penyebut'}</TableHead>}
                         <TableHead>Capaian</TableHead>
-                        <TableHead className="w-[25%]">Keterangan</TableHead>
+                        {!hasNumeratorOrDenominator && <TableHead className="w-[25%]">Keterangan</TableHead>}
                         {isAdmin && <TableHead className="text-right w-[100px]">Aksi</TableHead>}
                     </TableRow>
                 </TableHeader>
@@ -729,33 +736,35 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                             </>
                                         )}
                                         <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
-                                        <TableCell className="space-y-2">
-                                            <Textarea
-                                                value={editValues.description}
-                                                onChange={(e) => handleInputChange('description', e.target.value)}
-                                                className="min-h-[32px]"
-                                                placeholder="Keterangan Realisasi"
-                                                rows={1}
-                                            />
-                                            {hasNumeratorOrDenominator && (
-                                                <>
-                                                 <Textarea
+                                        {!hasNumeratorOrDenominator && (
+                                            <TableCell className="space-y-2">
+                                                <Textarea
+                                                    value={editValues.description}
+                                                    onChange={(e) => handleInputChange('description', e.target.value)}
+                                                    className="min-h-[32px]"
+                                                    placeholder="Keterangan Realisasi"
+                                                    rows={1}
+                                                />
+                                            </TableCell>
+                                        )}
+                                        {hasNumeratorOrDenominator && (
+                                            <TableCell className="space-y-2" colSpan={isAdmin ? 1 : 2}>
+                                                <Textarea
                                                     value={editValues.numeratorDescription}
                                                     onChange={(e) => handleInputChange('numeratorDescription', e.target.value)}
                                                     className="min-h-[32px]"
                                                     placeholder={`Ket. ${iku.numeratorLabel || 'Pembilang'}`}
                                                     rows={1}
-                                                  />
-                                                  <Textarea
+                                                />
+                                                <Textarea
                                                     value={editValues.denominatorDescription}
                                                     onChange={(e) => handleInputChange('denominatorDescription', e.target.value)}
                                                     className="min-h-[32px]"
                                                     placeholder={`Ket. ${iku.denominatorLabel || 'Penyebut'}`}
                                                     rows={1}
-                                                  />
-                                                </>
-                                            )}
-                                        </TableCell>
+                                                />
+                                            </TableCell>
+                                        )}
                                     </>
                                 ) : (
                                      <>
@@ -773,9 +782,11 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                             </TableCell>
                                         )}
                                         <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
-                                        <TableCell className="text-xs">
-                                            <p>{achievement?.description ?? '-'}</p>
-                                        </TableCell>
+                                        {!hasNumeratorOrDenominator && (
+                                            <TableCell className="text-xs">
+                                                <p>{achievement?.description ?? '-'}</p>
+                                            </TableCell>
+                                        )}
                                     </>
                                 )}
                                
@@ -900,5 +911,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    

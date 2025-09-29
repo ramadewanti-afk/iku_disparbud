@@ -123,6 +123,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   const formula = form.watch("formula");
   const numeratorLabel = form.watch("numeratorLabel");
   const denominatorLabel = form.watch("denominatorLabel");
+  const hasNumeratorOrDenominator = numeratorLabel || denominatorLabel;
 
   const filteredTujuan = React.useMemo(() => tujuanData.filter(t => t.urusan === urusan), [urusan, tujuanData]);
   const filteredSasaran = React.useMemo(() => {
@@ -371,7 +372,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                     onChange={e => field.onChange(parseInt(e.target.value, 10) || 5)}
                                 />
                             )}
-                        />
+                         />
                         {form.formState.errors.planningPeriod && <p className="text-sm text-destructive">{form.formState.errors.planningPeriod.message}</p>}
                     </div>
                 </div>
@@ -401,25 +402,27 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                             )}
                                         />
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`target-description-${target.year}`}>Keterangan Target</Label>
-                                        <Controller
-                                            control={form.control}
-                                            name={`targets.${index}.description`}
-                                            render={({ field }) => (
-                                                <Textarea
-                                                    id={`target-description-${target.year}`}
-                                                    placeholder="Keterangan umum untuk target"
-                                                    value={field.value ?? ''}
-                                                    onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
-                                                    rows={1}
-                                                />
-                                            )}
-                                        />
-                                    </div>
+                                    {!hasNumeratorOrDenominator && (
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`target-description-${target.year}`}>Keterangan Target</Label>
+                                            <Controller
+                                                control={form.control}
+                                                name={`targets.${index}.description`}
+                                                render={({ field }) => (
+                                                    <Textarea
+                                                        id={`target-description-${target.year}`}
+                                                        placeholder="Keterangan umum untuk target"
+                                                        value={field.value ?? ''}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                        rows={1}
+                                                    />
+                                                )}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                                 
-                                {(numeratorLabel || denominatorLabel) && (
+                                {hasNumeratorOrDenominator && (
                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
                                         <div className="space-y-2">
                                             <Label htmlFor={`target-numerator-${target.year}`}>{numeratorLabel || "Pembilang"}</Label>
@@ -503,5 +506,3 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
     </header>
   );
 }
-
-    
