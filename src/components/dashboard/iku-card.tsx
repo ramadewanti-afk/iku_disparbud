@@ -794,3 +794,5 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
+
+    
