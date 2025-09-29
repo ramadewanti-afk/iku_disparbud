@@ -358,74 +358,78 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-4">
                         <Label>Target Tahunan</Label>
-                        <div className="flex space-x-4 overflow-x-auto pb-4">
+                        <div className="grid grid-cols-1 gap-4">
                             {form.getValues('targets').map((target, index) => (
-                                <div key={index} className="p-3 border rounded-md space-y-2 min-w-[240px]">
-                                    <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
-                                     <Controller
-                                        control={form.control}
-                                        name={`targets.${index}.value`}
-                                        render={({ field }) => (
-                                            <Input
-                                                id={`target-value-${target.year}`}
-                                                type="number"
-                                                step="any"
-                                                placeholder="Target"
-                                                value={field.value === null ? '' : String(field.value)}
-                                                onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                            />
+                               <div key={index} className="p-3 border rounded-md space-y-3">
+                                    <Label htmlFor={`target-${target.year}`} className="font-semibold">{target.year}</Label>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <Controller
+                                            control={form.control}
+                                            name={`targets.${index}.value`}
+                                            render={({ field }) => (
+                                                <Input
+                                                    id={`target-value-${target.year}`}
+                                                    type="number"
+                                                    step="any"
+                                                    placeholder="Target"
+                                                    value={field.value === null ? '' : String(field.value)}
+                                                    onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                />
+                                            )}
+                                        />
+                                        {(numeratorLabel || denominatorLabel) && (
+                                            <>
+                                                <Controller
+                                                    control={form.control}
+                                                    name={`targets.${index}.numerator`}
+                                                    render={({ field }) => (
+                                                        <Input
+                                                            id={`target-numerator-${target.year}`}
+                                                            type="number"
+                                                            step="any"
+                                                            placeholder={numeratorLabel || "Pembilang"}
+                                                            value={field.value === null ? '' : String(field.value)}
+                                                            onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                        />
+                                                    )}
+                                                />
+                                                <Controller
+                                                    control={form.control}
+                                                    name={`targets.${index}.denominator`}
+                                                    render={({ field }) => (
+                                                        <Input
+                                                            id={`target-denominator-${target.year}`}
+                                                            type="number"
+                                                            step="any"
+                                                            placeholder={denominatorLabel || "Penyebut"}
+                                                            value={field.value === null ? '' : String(field.value)}
+                                                            onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                        />
+                                                    )}
+                                                />
+                                            </>
                                         )}
-                                    />
-                                    {(numeratorLabel || denominatorLabel) && (
-                                        <div className="flex flex-col gap-2 pt-2 border-t">
-                                            <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
+                                         <div className={(numeratorLabel || denominatorLabel) ? 'md:col-span-2' : ''}>
                                             <Controller
                                                 control={form.control}
-                                                name={`targets.${index}.numerator`}
+                                                name={`targets.${index}.description`}
                                                 render={({ field }) => (
-                                                    <Input
-                                                        id={`target-numerator-${target.year}`}
-                                                        type="number"
-                                                        step="any"
-                                                        placeholder={numeratorLabel || "Pembilang"}
-                                                        value={field.value === null ? '' : String(field.value)}
-                                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-                                                    />
-                                                )}
-                                            />
-                                            <Controller
-                                                control={form.control}
-                                                name={`targets.${index}.denominator`}
-                                                render={({ field }) => (
-                                                    <Input
-                                                        id={`target-denominator-${target.year}`}
-                                                        type="number"
-                                                        step="any"
-                                                        placeholder={denominatorLabel || "Penyebut"}
-                                                        value={field.value === null ? '' : String(field.value)}
-                                                        onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                                    <Textarea
+                                                        id={`target-description-${target.year}`}
+                                                        placeholder="Keterangan"
+                                                        value={field.value ?? ''}
+                                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                        rows={2}
                                                     />
                                                 )}
                                             />
                                         </div>
-                                    )}
-                                    <div className="pt-2 border-t">
-                                        <Controller
-                                            control={form.control}
-                                            name={`targets.${index}.description`}
-                                            render={({ field }) => (
-                                                <Textarea
-                                                    id={`target-description-${target.year}`}
-                                                    placeholder="Keterangan"
-                                                    value={field.value ?? ''}
-                                                    onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
-                                                    rows={2}
-                                                />
-                                            )}
-                                        />
                                     </div>
+                                    {(numeratorLabel || denominatorLabel) && (
+                                        <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
+                                    )}
                                 </div>
                             ))}
                         </div>
@@ -804,5 +808,3 @@ export function IkuCard({ iku, isAdmin, onUpdate, onDelete, pageType = "indikato
         </Card>
     );
 }
-
-    
