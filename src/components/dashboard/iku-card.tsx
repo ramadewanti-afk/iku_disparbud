@@ -44,7 +44,7 @@ const ikuSchema = z.object({
     value: z.number().nullable(),
     numerator: z.number().nullable(),
     denominator: z.number().nullable(),
-    description: z.string().nullable().optional(),
+    description: z.string().nullable(),
   })).min(1),
 });
 
@@ -669,7 +669,7 @@ const IkuRealisasiTable = ({ iku, onUpdate, isAdmin }: { iku: IKUData, onUpdate:
                                         {hasNumeratorOrDenominator && <TableCell>{achievement?.numerator?.toLocaleString() ?? '-'}</TableCell>}
                                         {hasNumeratorOrDenominator && <TableCell>{achievement?.denominator?.toLocaleString() ?? '-'}</TableCell>}
                                         <TableCell>{percentage !== null ? `${percentage.toFixed(2)}%` : '-'}</TableCell>
-                                        <TableCell>{achievement?.description ?? targetItem.description ?? '-'}</TableCell>
+                                        <TableCell>{achievement?.description ?? '-'}</TableCell>
                                     </>
                                 )}
                                

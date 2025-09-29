@@ -50,7 +50,7 @@ const ikuSchema = z.object({
     value: z.number().nullable(),
     numerator: z.number().nullable(),
     denominator: z.number().nullable(),
-    description: z.string().nullable().optional(),
+    description: z.string().nullable(),
   })).min(1),
 });
 
