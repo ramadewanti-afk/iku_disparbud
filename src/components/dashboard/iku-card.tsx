@@ -195,7 +195,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="sm:max-w-[800px]">
+            <DialogContent className="sm:max-w-3xl">
                 <DialogHeader>
                     <DialogTitle>Edit Indikator Kinerja Utama</DialogTitle>
                     <DialogDescription>
@@ -358,11 +358,11 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                         </div>
                     </div>
 
-                    <div className="col-span-4 mt-4">
+                    <div className="space-y-2">
                         <Label>Target Tahunan</Label>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
+                        <div className="flex space-x-4 overflow-x-auto pb-4">
                             {form.getValues('targets').map((target, index) => (
-                                <div key={index} className="p-3 border rounded-md space-y-2">
+                                <div key={index} className="p-3 border rounded-md space-y-2 min-w-[240px]">
                                     <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
                                      <Controller
                                         control={form.control}
@@ -379,7 +379,7 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                         )}
                                     />
                                     {(numeratorLabel || denominatorLabel) && (
-                                        <div className="flex flex-col gap-2">
+                                        <div className="flex flex-col gap-2 pt-2 border-t">
                                             <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
                                             <Controller
                                                 control={form.control}
@@ -411,19 +411,21 @@ const EditIkuDialog = ({ iku, onUpdate, children }: { iku: IKUData; onUpdate: (d
                                             />
                                         </div>
                                     )}
-                                    <Controller
-                                        control={form.control}
-                                        name={`targets.${index}.description`}
-                                        render={({ field }) => (
-                                            <Textarea
-                                                id={`target-description-${target.year}`}
-                                                placeholder="Keterangan"
-                                                value={field.value ?? ''}
-                                                onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
-                                                rows={2}
-                                            />
-                                        )}
-                                    />
+                                    <div className="pt-2 border-t">
+                                        <Controller
+                                            control={form.control}
+                                            name={`targets.${index}.description`}
+                                            render={({ field }) => (
+                                                <Textarea
+                                                    id={`target-description-${target.year}`}
+                                                    placeholder="Keterangan"
+                                                    value={field.value ?? ''}
+                                                    onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                                    rows={2}
+                                                />
+                                            )}
+                                        />
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -538,7 +540,7 @@ const IkuDetailsTable = ({ iku }: { iku: IKUData }) => {
                         ) : (
                             <TableCell className="text-center italic text-muted-foreground">{iku.formula}</TableCell>
                         )}
-                        <TableCell className="text-center">{targetItem.description ?? '-'}</TableCell>
+                        <TableCell className="text-left">{targetItem.description ?? '-'}</TableCell>
                     </TableRow>
                 ))}
             </TableBody>

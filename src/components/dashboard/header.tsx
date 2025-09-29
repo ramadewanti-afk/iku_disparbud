@@ -374,11 +374,11 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                     </div>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-2">
                   <Label>Target Tahunan</Label>
-                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                   <div className="flex space-x-4 overflow-x-auto pb-4">
                     {form.getValues('targets').map((target, index) => (
-                      <div key={index} className="p-3 border rounded-md space-y-2">
+                      <div key={index} className="p-3 border rounded-md space-y-2 min-w-[240px]">
                         <Label htmlFor={`target-${target.year}`}>{target.year}</Label>
                         <Controller
                             control={form.control}
@@ -395,7 +395,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                             )}
                         />
                         {(numeratorLabel || denominatorLabel) && (
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-2 pt-2 border-t">
                                 <p className="text-xs text-muted-foreground italic mt-1">{formula}</p>
                                 <Controller
                                     control={form.control}
@@ -427,19 +427,21 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                 />
                             </div>
                         )}
-                        <Controller
-                            control={form.control}
-                            name={`targets.${index}.description`}
-                            render={({ field }) => (
-                                <Textarea
-                                    id={`target-description-${target.year}`}
-                                    placeholder="Keterangan"
-                                    value={field.value ?? ''}
-                                    onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
-                                    rows={2}
-                                />
-                            )}
-                        />
+                        <div className="pt-2 border-t">
+                            <Controller
+                                control={form.control}
+                                name={`targets.${index}.description`}
+                                render={({ field }) => (
+                                    <Textarea
+                                        id={`target-description-${target.year}`}
+                                        placeholder="Keterangan"
+                                        value={field.value ?? ''}
+                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                        rows={2}
+                                    />
+                                )}
+                            />
+                        </div>
                       </div>
                     ))}
                   </div>
