@@ -50,6 +50,7 @@ const ikuSchema = z.object({
     value: z.number().nullable(),
     numerator: z.number().nullable(),
     denominator: z.number().nullable(),
+    description: z.string().nullable().optional(),
   })).min(1),
 });
 
@@ -109,7 +110,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
       startYear: currentYear,
       planningPeriod: 5,
-      targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null })),
+      targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null, description: null })),
     },
   });
 
@@ -128,7 +129,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
   React.useEffect(() => {
     const period = planningPeriod && planningPeriod > 0 ? planningPeriod : 5;
     if (startYear && !isNaN(startYear)) {
-      form.setValue('targets', Array.from({ length: period }, (_, i) => ({ year: startYear + i, value: null, numerator: null, denominator: null })));
+      form.setValue('targets', Array.from({ length: period }, (_, i) => ({ year: startYear + i, value: null, numerator: null, denominator: null, description: null })));
     }
   }, [startYear, planningPeriod, form]);
 
@@ -161,7 +162,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
       urusan: values.urusan,
       penanggungJawab: values.penanggungJawab,
       targets: values.targets,
-      achievements: values.targets.map(t => ({ year: t.year, value: null, numerator: null, denominator: null })),
+      achievements: values.targets.map(t => ({ year: t.year, value: null, numerator: null, denominator: null, description: null })),
     };
 
     if (newIku.strategicGoal === undefined) {
@@ -182,7 +183,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
         penanggungJawab: bidangList.length > 0 ? bidangList[0] : "",
         startYear: currentYear,
         planningPeriod: 5,
-        targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null })),
+        targets: Array.from({ length: 5 }, (_, i) => ({ year: currentYear + i, value: null, numerator: null, denominator: null, description: null })),
     });
     setOpen(false);
   };
@@ -384,6 +385,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                 <Input
                                     id={`target-value-${target.year}`}
                                     type="number"
+                                    step="any"
                                     placeholder="Target"
                                     value={field.value === null ? '' : field.value}
                                     onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
@@ -399,6 +401,7 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                     <Input
                                         id={`target-numerator-${target.year}`}
                                         type="number"
+                                        step="any"
                                         placeholder="Pembilang"
                                         value={field.value === null ? '' : field.value}
                                         onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
@@ -412,9 +415,23 @@ export function Header({ isAdmin, addIku }: HeaderProps) {
                                     <Input
                                         id={`target-denominator-${target.year}`}
                                         type="number"
+                                        step="any"
                                         placeholder="Penyebut"
                                         value={field.value === null ? '' : field.value}
                                         onChange={e => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                                    />
+                                )}
+                            />
+                             <Controller
+                                control={form.control}
+                                name={`targets.${index}.description`}
+                                render={({ field }) => (
+                                    <Textarea
+                                        id={`target-description-${target.year}`}
+                                        placeholder="Keterangan"
+                                        value={field.value ?? ''}
+                                        onChange={e => field.onChange(e.target.value === '' ? null : e.target.value)}
+                                        rows={2}
                                     />
                                 )}
                             />

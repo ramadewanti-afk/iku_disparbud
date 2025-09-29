@@ -12,8 +12,8 @@ export type IKUData = {
   denominatorLabel?: string;
   urusan: string;
   penanggungJawab: string;
-  targets: { year: number; value: number | null, numerator: number | null, denominator: number | null }[];
-  achievements: { year: number; value: number | null, numerator: number | null, denominator: number | null }[];
+  targets: { year: number; value: number | null, numerator: number | null, denominator: number | null, description?: string | null }[];
+  achievements: { year: number; value: number | null, numerator: number | null, denominator: number | null, description?: string | null }[];
 };
 
 export type TujuanData = {
